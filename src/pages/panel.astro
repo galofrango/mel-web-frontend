@@ -114,7 +114,7 @@ if (import.meta.env.DEV && porMedir.length) {
   }
   const medidos = porMedir.filter((id) => tecnico[id]).length;
   if (medidos) {
-    writeFileSync(RUTA_TECNICO, JSON.stringify(tecnico, null, 2) + '\n');
+    writeFileSync(RUTA_TECNICO, JSON.stringify(tecnico, null, 1) + '\n');
     console.log(`[panel] medidos ${medidos} carteles nuevos y guardados en flyer_tecnico.json`);
   }
 }

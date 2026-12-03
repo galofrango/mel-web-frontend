@@ -2494,5 +2494,70 @@
   "alfa": false,
   "gris": false,
   "bytes": 91713
+ },
+ "1YiCk2v0gtUO8KL2wOfcu-p3zN7OiVe7X": {
+  "tipo": "jpeg",
+  "px": [
+   2954,
+   2953
+  ],
+  "comp": 3,
+  "noSrgb": false,
+  "perfil": "sRGB IEC61966-2.1",
+  "alfa": false,
+  "gris": false,
+  "bytes": 4695527
+ },
+ "1vcW3WjwYHr5X6iqFq3anOCFue6ZngDEm": {
+  "tipo": "jpeg",
+  "px": [
+   1418,
+   1418
+  ],
+  "comp": 3,
+  "noSrgb": false,
+  "perfil": "sRGB IEC61966-2.1",
+  "alfa": false,
+  "gris": false,
+  "bytes": 3421252
+ },
+ "1HCshtARmt8WK7advg8DdgaL4ZPrL7Wov": {
+  "tipo": "jpeg",
+  "px": [
+   2954,
+   2953
+  ],
+  "comp": 3,
+  "noSrgb": false,
+  "perfil": "sRGB IEC61966-2.1",
+  "alfa": false,
+  "gris": false,
+  "bytes": 10622537
+ },
+ "1mn5qUcS1MW4W_x9h_tDrxz0_Dg1qC5cB": {
+  "tipo": "jpeg",
+  "px": [
+   1080,
+   1350
+  ],
+  "comp": 3,
+  "noSrgb": false,
+  "perfil": "sRGB IEC61966-2.1",
+  "alfa": false,
+  "gris": false,
+  "bytes": 1448117
+ },
+ "15Wn8X1Owaxkx5NKOkdEEAcuP1P4grpaX": {
+  "tipo": "jpeg",
+  "px": [
+   2954,
+   2953
+  ],
+  "comp": 3,
+  "noSrgb": false,
+  "perfil": "sRGB IEC61966-2.1",
+  "alfa": false,
+  "gris": false,
+  "bytes": 9316510
  }
 }

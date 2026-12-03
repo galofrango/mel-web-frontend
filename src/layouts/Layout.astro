@@ -8,12 +8,24 @@ interface Props {
   description?: string;
   // Imagen de la vista previa al compartir el enlace (D-303). `ancho` y `alto`
   // son los píxeles REALES de esa URL: con ellos WhatsApp y compañía reservan
-  // la caja sin tener que descargarla antes. Sin imagen, la tarjeta sale solo
-  // con texto.
-  imagen?: { url: string; ancho?: number; alto?: number; alt: string };
+  // la caja sin tener que descargarla antes. La página que no da la suya (todas
+  // menos la ficha) sale con la del sitio, `public/compartir.png` (D-352).
+  imagen?: { url: string; ancho?: number; alto?: number; alt: string; tipo?: string };
 }
 
-const { title, description = "Memoria Electrónica Leonesa - Preservando el patrimonio y la historia de León.", imagen } = Astro.props;
+const {
+  title,
+  description = "Cartografía digital de la escena musical electrónica en León a través del diseño gráfico",
+  // URL absoluta: los rastreadores no resuelven una relativa. El dominio sale de
+  // `site`, como `canonical`. Si se cambia el PNG, ancho y alto con él.
+  imagen = {
+    url: new URL('/compartir.png', Astro.site).href,
+    ancho: 1200,
+    alto: 630,
+    alt: 'Memoria Electrónica Leonesa',
+    tipo: 'image/png',
+  },
+} = Astro.props;
 const tituloCompleto = `${title} | Memoria Electrónica Leonesa`;
 // La dirección «oficial» de la página, sin la parte de `?search=…`: las
 // variantes de una misma ficha cuentan como UNA para los buscadores y las
@@ -47,8 +59,8 @@ const canonica = Astro.response.status === 404 ? null : new URL(Astro.url.pathna
 
     <!-- Vista previa al compartir el enlace (D-303): la leen WhatsApp, Telegram,
          Facebook, X, Slack… (`og:` es el estándar Open Graph; `twitter:` lo
-         que X sigue pidiendo aparte). Solo el título, la descripción y, si la
-         página la da, la imagen. -->
+         que X sigue pidiendo aparte). Solo el título, la descripción y la imagen
+         (la del cartel en la ficha; la del sitio en el resto, D-352). -->
     <meta property="og:site_name" content="Memoria Electrónica Leonesa" />
     <meta property="og:locale" content="es_ES" />
     <meta property="og:type" content="website" />
@@ -57,7 +69,7 @@ const canonica = Astro.response.status === 404 ? null : new URL(Astro.url.pathna
     {canonica && <meta property="og:url" content={canonica} />}
     {imagen && <>
       <meta property="og:image" content={imagen.url} />
-      <meta property="og:image:type" content="image/jpeg" />
+      <meta property="og:image:type" content={imagen.tipo ?? 'image/jpeg'} />
       {imagen.ancho && imagen.alto ? <>
         <meta property="og:image:width" content={String(imagen.ancho)} />
         <meta property="og:image:height" content={String(imagen.alto)} />

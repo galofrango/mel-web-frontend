@@ -5981,6 +5981,8 @@ paso previo al botón de compartir (orden del propietario, 02/10/2026).
   (Google no amplía: un original de 600 px sale a 600). La opción 2 —una tarjeta apaisada 1200×630 generada, con el cartel entero y los datos— la vio en una simulación el 02/10/2026: le gusta, pero se queda con la 1. Idea aparcada.
 - **Portada, Info y Exposiciones**: sin imagen hasta que el propietario pase una fija;
   mientras, tarjeta de solo texto (`twitter:card` = `summary`).
+  > **Superado por D-352** (03/12/2026): ya hay imagen fija, `public/compartir.png`, y
+  > descripción nueva por defecto; todas las páginas salen con tarjeta grande.
 - **Dirección oficial**: `site: 'https://melweb.vercel.app'` en `astro.config.mjs`; de
   ahí salen `canonical`, `og:url`, `robots.txt` y el sitemap. Sin la parte `?search=…`:
   todas las variantes de una ficha cuentan como una. **Con dominio propio, se cambia solo
@@ -7743,3 +7745,31 @@ subrayado y el color ya bastan para saber que es un enlace.
 **Sentido del subrayado** (mismo día, propietario): crece hacia la flecha. En los enlaces alineados a la derecha
 (flecha a la izquierda; hoy solo «Anterior») va de derecha a izquierda: `origin-right` en `Link.astro` cuando
 `alignment="Right"`.
+
+## D-352 · Todas las páginas se comparten con imagen (la del sitio, fuera de la ficha)
+
+**Contexto**: desde D-303 solo la ficha pasaba `imagen` a `Layout.astro`. La portada, Info,
+Exposiciones y el 404 se compartían sin `og:image` (tarjeta pequeña de solo texto) y con la
+descripción genérica del Layout («Preservando el patrimonio y la historia de León»). El
+propietario quiere que cualquier enlace del sitio salga como una tarjeta grande, al estilo
+de vinylhunter.app: imagen 1200×630, `og:image:alt`, `twitter:card` = `summary_large_image`
+y una descripción propia (03/12/2026).
+
+**Decisión** (`Layout.astro`):
+- **Imagen por defecto**: `public/compartir.png`, 1200×630, ~25 KB, exportada tal cual del
+  marco de Figma «og:image Imagen de la web al compartir» (1488:22024). Para cambiarla, se
+  exporta de nuevo y se sustituye el PNG; si cambia de tamaño, también `ancho` y `alto` en
+  el Layout. URL absoluta construida desde `site` (`new URL('/compartir.png', Astro.site)`),
+  como `canonical`: los rastreadores no resuelven una relativa.
+  `alt`: «Memoria Electrónica Leonesa» (propietario: sin «Logotipo de»).
+- **La ficha no cambia**: sigue pasando su cartel (JPEG de 800 px, D-303). El valor por
+  defecto solo entra cuando la página no da imagen, también en una ficha sin cartel visible.
+- **`og:image:type`** deja de estar fijo en `image/jpeg`: la imagen lleva su `tipo`
+  (`image/png` la del sitio); sin él, JPEG, que es lo que da la ficha.
+- **Descripción por defecto**: «Cartografía digital de la escena musical electrónica en
+  León a través del diseño gráfico» (texto del propietario). Es también el
+  `<meta name="description">` de las páginas que no dan la suya.
+- Con imagen siempre presente, `twitter:card` sale siempre `summary_large_image`.
+
+**Sin verificar**: la vista previa real, por lo mismo que en D-303 (solo en producción).
+Las apps guardan la vista previa de un enlace ya compartido; para probar, `?v=2`.
