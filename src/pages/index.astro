@@ -4350,6 +4350,10 @@ const tags = [
               <td class="border-l border-r border-mel-border bg-mel-bg-primary px-4 py-2 typo-body-roman text-mel-text-secondary marquee-cell min-w-[136px]">
                 ${(() => { const sd = celdaSinDato(item.lugar); return sd
                   ? `<a href="${AYUDA_HREF}" class="marquee-inner search-cell-link cell-ayuda">${AYUDA_TEXTO}<span class="table-link-underline"></span></a>`
+                  : !parseCoords(item.coordenadas)
+                  // Sin pin no hay a dónde llevar (D-355): «Streaming», o una
+                  // «Localización Secreta» sin dirección, van como texto.
+                  ? `<span class="marquee-inner">${escHtml(item.lugar)}</span>`
                   : `<span class="marquee-inner search-cell-link location-cell-link" data-location="${escHtml(item.lugar)}">${escHtml(item.lugar)}<span class="table-link-underline"></span></span>`; })()}
               </td>
               <td class="border-l border-r border-mel-border bg-mel-bg-primary px-4 py-2 typo-body-roman text-mel-text-secondary marquee-cell min-w-[136px]">
@@ -4868,59 +4872,42 @@ const tags = [
     return coordStr;
   }
 
-  // Coordinates parser for map markers
-  function parseCoords(coordStr, locality) {
-    if (!coordStr && !locality) return null;
-    const cleanCoord = coordStr ? coordStr.trim().toLowerCase() : '';
+  // Coordinates parser for map markers.
+  //
+  // Sin dirección en la columna G, no hay pin (D-355). Hasta el 16/12/2026
+  // había aquí un respaldo por LOCALIDAD —León, San Andrés del Rabanedo y
+  // Santa Olaja de Porma, puestos en el centro del pueblo— que sobrevivió a
+  // D-184 y al final solo colocaba MEL-00204, una «Localización Secreta» sin
+  // dirección, en el centro de León. Y el panel decía que no salía en el mapa.
+  //
+  // GEMELA de `tieneUbicacion()` en mel.ts (regla 7): si cambian los formatos
+  // aceptados, hay que tocar las dos.
+  function parseCoords(coordStr) {
+    if (!coordStr) return null;
 
     // Google Maps share link: prefer the precise pinned point (!3d..!4d..)
     // over the @lat,lng that follows the place name, which is just the
     // map viewport's center at share time and can be noticeably off from
     // the actual pin for a zoomed-out share.
-    if (coordStr && GOOGLE_MAPS_URL_RE.test(coordStr)) {
+    if (GOOGLE_MAPS_URL_RE.test(coordStr)) {
       const preciseMatch = coordStr.match(/!3d(-?\d+\.?\d*)!4d(-?\d+\.?\d*)/);
       if (preciseMatch) return [parseFloat(preciseMatch[1]), parseFloat(preciseMatch[2])];
       const viewportMatch = coordStr.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
       if (viewportMatch) return [parseFloat(viewportMatch[1]), parseFloat(viewportMatch[2])];
     }
-    const cleanLoc = locality ? locality.trim().toLowerCase() : '';
-    
-    // Respaldo por LOCALIDAD, y nada más. Las direcciones concretas de cada
-    // garito vivían aquí —14 entradas geocodificadas a mano— y eran la única
-    // forma de colocar 31 de los 51 eventos. Se borraron el 02/08/2026, cuando
-    // la columna G de la hoja pasó a llevar la URL larga de Google Maps, que ya
-    // trae la dirección Y las coordenadas (D-184).
-    //
-    // No se conserva "por si acaso": un respaldo que rescata en silencio es
-    // exactamente lo que tuvo escondido durante meses que la mitad del mapa
-    // dependiera del código. Que falle a la vista, y que el panel lo diga.
-    const dict = {
-      'león': [42.5987, -5.5671],
-      'leon': [42.5987, -5.5671],
-      'san andrés del rabanedo': [42.6105, -5.6147],
-      'santa olaja de porma': [42.6322, -5.4055],
-    };
-    
-    if (cleanCoord && dict[cleanCoord]) return dict[cleanCoord];
-    
-    if (coordStr) {
-      const dmsRegex = /(\d+)°\s*(\d+)'\s*([\d.]+)"\s*([NS])\s*(\d+)°\s*(\d+)'\s*([\d.]+)"\s*([EW])/i;
-      const match = coordStr.match(dmsRegex);
-      if (match) {
-        let lat = parseInt(match[1]) + parseInt(match[2]) / 60 + parseFloat(match[3]) / 3600;
-        if (match[4].toUpperCase() === 'S') lat = -lat;
-        let lng = parseInt(match[5]) + parseInt(match[6]) / 60 + parseFloat(match[7]) / 3600;
-        if (match[8].toUpperCase() === 'W') lng = -lng;
-        return [lat, lng];
-      }
-      const decRegex = /(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/;
-      const decMatch = coordStr.match(decRegex);
-      if (decMatch) return [parseFloat(decMatch[1]), parseFloat(decMatch[2])];
+
+    const dmsRegex = /(\d+)°\s*(\d+)'\s*([\d.]+)"\s*([NS])\s*(\d+)°\s*(\d+)'\s*([\d.]+)"\s*([EW])/i;
+    const match = coordStr.match(dmsRegex);
+    if (match) {
+      let lat = parseInt(match[1]) + parseInt(match[2]) / 60 + parseFloat(match[3]) / 3600;
+      if (match[4].toUpperCase() === 'S') lat = -lat;
+      let lng = parseInt(match[5]) + parseInt(match[6]) / 60 + parseFloat(match[7]) / 3600;
+      if (match[8].toUpperCase() === 'W') lng = -lng;
+      return [lat, lng];
     }
-    
-    // Only fall back to locality if coordStr is empty
-    if (!cleanCoord && cleanLoc && dict[cleanLoc]) return dict[cleanLoc];
-    
+    const decMatch = coordStr.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+    if (decMatch) return [parseFloat(decMatch[1]), parseFloat(decMatch[2])];
+
     return null;
   }
 
@@ -6078,7 +6065,7 @@ const tags = [
     // Group by location key for clustering (using item.coordenadas!)
     const locationGroups = {};
     filtered.forEach(item => {
-      const coords = parseCoords(item.coordenadas, item.localidad);
+      const coords = parseCoords(item.coordenadas);
       if (!coords) return;
       // Round coords to group nearby points
       const locKey = `${coords[0].toFixed(4)},${coords[1].toFixed(4)}`;
@@ -7548,7 +7535,7 @@ const tags = [
     const banner = document.getElementById('info-banner');
     const texto = document.getElementById('info-banner-texto');
     if (!banner || !texto) return;
-    const sinUbicar = filtered.filter(it => !parseCoords(it.coordenadas, it.localidad)).length;
+    const sinUbicar = filtered.filter(it => !parseCoords(it.coordenadas)).length;
     banner.dataset.vacio = sinUbicar < 1 ? 'true' : 'false';
     if (sinUbicar < 1) return;
     texto.textContent = sinUbicar === 1

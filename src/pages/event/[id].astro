@@ -7,7 +7,7 @@ import BotonCompartir from '../../components/BotonCompartir.astro';
 import Whisper from '../../components/Whisper.astro';
 import IconButton from '../../components/IconButton.astro';
 import AdaptiveTagsRow from '../../components/AdaptiveTagsRow.astro';
-import { fetchEvents, extractDriveImage, srcSetDrive, formatFechaDMY, enlazar } from '../../lib/mel';
+import { fetchEvents, extractDriveImage, srcSetDrive, formatFechaDMY, enlazar, tieneUbicacion } from '../../lib/mel';
 import flyerTecnico from '../../data/flyer_tecnico.json';
 
 // SSR route (server-rendered per request, see astro.config.mjs) — reads the
@@ -201,7 +201,10 @@ const PROMOTORES = sinPromotor
 // se construye aparte porque puede llevar varios enlaces (multi), no uno.
 const TAGS_EVENTO = [
   { label: 'Fecha',     display: dateDisplay,      buscar: null },
-  { label: 'Lugar',     display: locationDisplay,  buscar: `/?view=mapa&location=${encodeURIComponent(eventData.location)}` },
+  // Sin pin no hay a dónde llevar (D-355): «Streaming», o una «Localización
+  // Secreta» sin dirección, se quedan en texto. Antes llevaban al mapa y o no
+  // abrían nada o abrían OTRO punto con el mismo nombre.
+  { label: 'Lugar',     display: locationDisplay,  buscar: tieneUbicacion(eventsList[eventIndex].coordenadas) ? `/?view=mapa&location=${encodeURIComponent(eventData.location)}` : null },
   { label: 'Localidad', display: localityDisplay,  buscar: `/?search=${encodeURIComponent(eventData.locality)}` },
   { label: 'Diseño',    display: designerDisplay,  buscar: `/?search=${encodeURIComponent(eventData.designer)}` },
 ].map(t => ({

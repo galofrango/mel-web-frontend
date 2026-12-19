@@ -3053,7 +3053,7 @@ grados y ya funcionaban.
 **Resultado, medido sin diccionario:** 31 eventos por URL con pin preciso, 17 por
 grados, 3 sin ubicar (los que ponen «Desconocido» de verdad). El mapa pasó de 16
 marcadores a 17. Y el diccionario de direcciones **se borró**; queda solo el
-respaldo por localidad, que es otro mecanismo.
+respaldo por localidad, que es otro mecanismo. *(Retirado también el 16/12/2026: ver D-355.)*
 
 **No se conserva "por si acaso"**, y es la lección: un respaldo que rescata en
 silencio tuvo escondido durante meses que la mitad del mapa dependía del código.
@@ -7931,3 +7931,33 @@ dos columnas.
 - **No cambia nada en el sitio**: el CSS ya tenía estos valores. Solo se corrigen
   comentarios de `global.css` (`.typo-h3`, `.typo-h4`) que describían divergencias ya
   resueltas.
+
+## D-355 · Sin dirección, no hay pin. Y «Lugar» solo enlaza al mapa si el evento está en él
+
+**Contexto (16/12/2026).** MEL-00204 («Leroy Se Mort + Le Prince Harry») salía en el
+mapa, en el centro de León, aunque es una «Localización Secreta» con la columna G
+vacía. Lo colocaba el **respaldo por localidad** de `parseCoords()`: una lista
+escrita a mano con León, San Andrés del Rabanedo y Santa Olaja de Porma que, si la
+columna G estaba vacía y la localidad coincidía letra por letra, ponía el pin en el
+centro del municipio. Nació el 17/07/2026 (`fec188f`), cuando la columna G llegaba
+sin coordenadas por el chip de Sheets y hacía falta tapar huecos; D-184 borró el
+diccionario de direcciones pero dejó este. A esas alturas solo colocaba MEL-00204
+(«S. Andrés del Rabanedo», abreviado, ya no coincidía), y además contradecía al
+panel, que con `tieneUbicacion()` decía que ese evento **no** salía en el mapa.
+
+Segundo síntoma: el enlace de «Lugar» lleva a `/?view=mapa&location=<nombre>`, y el
+mapa busca el punto **por nombre**. Hay tres pins distintos que se llaman
+«Localización Secreta» (las REC), así que desde MEL-00204 se abría otro evento. Y
+desde «Streaming» se enlazaba a un mapa donde no había nada.
+
+**Decisión del propietario.**
+- **Sin dirección en la columna G, no hay pin**, ponga lo que ponga la localidad.
+  Se borra el respaldo entero; `parseCoords(coordStr)` ya no recibe la localidad.
+- **«Lugar» solo es enlace al mapa si el evento tiene pin**: en la ficha
+  (`tieneUbicacion()`, en servidor) y en la vista Lista (`parseCoords()`, en
+  cliente — gemelas, regla 7). Si no, se pinta como texto.
+
+**Lo que se deja a propósito.** Las «Localización Secreta» que SÍ tienen dirección
+(REC 2019, REC 4, Rave de RECyes) siguen en el mapa y con enlace, aunque el enlace
+por nombre pueda abrir otra de las tres. Pendiente de hablarlo el propietario con
+su socio: si un sitio secreto debe tener pin.
