@@ -7833,3 +7833,101 @@ lance sin esa revisión.
 - Lo escrito por `POST` **no dispara `onEdit`** de la hoja, así que lo que haría solo al
   elegir un Lugar (rellenar localidad y dirección desde la pestaña «Locales») hay que
   ponerlo en la misma escritura.
+
+## D-354 · Figma copia la escala tipográfica del CSS: tokens con valor propio, interletrado alineado y fuera las escalas primitivas
+
+**Contexto**: en el archivo de Figma (`BuItQAgdEVZaTSeFjZwRNZ`) los 22 tokens de la
+colección **«Device (Sizes)»** (modos Mobile y Desktop: tamaño e interlineado de los
+once estilos) apuntaban a variables primitivas de dos escalas que convivían,
+**«Galo's»** y **«Major Third (1,250)»**, y se mezclaban dentro de una misma familia:
+H0 tiraba de Galo's en móvil y de Major Third en escritorio, OVERLINE al revés. Seis
+tokens ya llevaban el número a pelo porque ese valor no existía en ninguna de las dos.
+Y el interletrado de cuatro estilos no coincidía con el CSS (04/12/2026).
+
+**Decisión** (del propietario, aplicada en Figma el 04/12/2026):
+
+1. **Los 22 tokens de «Device (Sizes)» pasan a tener valores numéricos**, no alias a
+   primitivas. La escala tipográfica **deja de definirse por un ratio**: la fuente de
+   verdad son las once clases `.typo-*` de `src/styles/global.css`, y Figma las
+   replica. Los valores están en la tabla de [design-system.md](design-system.md#tipografía);
+   no se copian aquí para no tener dos.
+2. **El interletrado ya no diverge.** Los once estilos de texto se alinean con el CSS y
+   quedan todos en porcentaje: H4 de −0,8 px (−4%) a **−2%**, Button de −2 a **−1%**,
+   Lead de −2 a **−1%**, Caption de −1 a **0%**. Los otros siete ya coincidían.
+   De dónde venía cada diferencia:
+   - Lead, Body y Button los bajó de −0.02em a −0.01em **solo en el CSS** el commit
+     `9a9216e` (30/07/2026, auditoría del DS, D-158 «Auditoría de color y texto»).
+     Body ya estaba en −1% en Figma; Lead y Button se quedaron en −2%.
+   - Caption nació con 0em en el CSS el 16/07 y Figma nunca lo siguió.
+   - H4 se escribió en el CSS cuando Figma no tenía estilo H4, y se le puso −2% por
+     continuar la escala; el estilo de Figma apareció después con −4%.
+
+   El interletrado es el **único dato tipográfico que Figma no deja ligar a una
+   variable**: vive escrito dentro del estilo, y por eso se descolgó sin que nada
+   avisara. Si se cambia en un lado, hay que cambiarlo a mano en el otro.
+3. **El interlineado de Body Roman se queda en 24, y no es un descuido.** Body Roman
+   (Lora) tiene 24 donde Body (Space Grotesk) tiene 28, y en Figma se ve apretado al
+   pintarlo como párrafo. En producción no, porque **Lora no forma párrafos en ninguna
+   parte del sitio**: se usa en enlaces, fechas, celdas de tabla y direcciones. El único
+   bloque de Lora con varias líneas es la lista de artistas de la ficha
+   (`#detail-artistas` en `event/[id].astro`), y no es un párrafo sino un contenedor
+   `flex-wrap` con `gap-y-1`: cajas de 24 px más 4 px de hueco entre filas. Medido en
+   melweb.vercel.app a 375 px, las tres filas arrancan en 551, 579 y 607: **28 px de
+   paso, el mismo ritmo que el párrafo en Space Grotesk**. Con el token a 28 ese bloque
+   pasaría a 32 y rompería la coincidencia.
+
+   Tampoco son duplicación por descuido los dos sitios del código que llevan el 24
+   escrito a mano:
+   - `h-[24px] leading-[24px]` en `TagWithLink.astro` es un **centrado vertical**: esa
+     caja no puede ser flex (D-228: la marquesina calcula su recorrido con `-100%`
+     sobre el ancho de su propio contenido, un contenedor flex lo blockifica y el
+     recorrido sale 0).
+   - Las réplicas en JS de los tags llevan fuente, tamaño, interlineado y tracking como
+     utilidades explícitas por **D-062**: el CSS con ámbito de Astro nunca alcanza al
+     HTML inyectado con `innerHTML`.
+4. **Se borra la carpeta «Font/Font Scales» entera, 26 variables**: la escala
+   «Major Third (1,250)» completa (9), los ocho «Font/Line Height/line-height 12…64» y
+   los nueve tamaños de «Galo's». «Primitive Elements» pasa de 79 variables a 53; en la
+   carpeta Font solo quedan las dos familias.
+   Veintiuna no las usaba nadie (comprobado nodo a nodo en las 16 páginas del archivo).
+   Las otras cinco (Galo's 14, 15, 16, 18 y 22) estaban ligadas a **1.730 nodos** de
+   pantallas y componentes de MEL, pero mal aplicadas: como tamaño de textos sueltos
+   sin estilo y, la de 22, como radio de esquina. El propietario decidió borrarlas
+   igualmente: **esos nodos conservan su valor y solo pierden el enlace**.
+5. **Las dos variables de familia se usan las dos.** «Font Family 1 (Sans)» = Space
+   Grotesk, que ya usaban nueve estilos y 2.211 nodos; «Font Family 2 (Roman)» = Lora,
+   que no usaba nadie. Ahora «MEL Typo/Body Roman (Lora)» liga su familia a la segunda
+   y «MEL Typo/OVERLINE» a la primera (las dos la llevaban escrita a mano). Sin cambio
+   visual. **Los once estilos tienen sus tres variables**: familia, tamaño e
+   interlineado.
+
+**Motivo**: dos escalas por ratio que ninguna clase del CSS seguía entera solo servían
+para que un mismo estilo cambiara de origen según el ancho, y para esconder los valores
+reales detrás de un alias. Con números propios, comparar Figma con `global.css` es leer
+dos columnas.
+
+**Consecuencias**:
+- **Un solo valor cambió en los tokens**: «Line Height/H3» en escritorio, de 32 a 28,
+  para igualar `.typo-h3`, que no tiene media query (D-159 «`typo-h3` deja de escalar»).
+  Esa decisión sigue en pie; lo que desaparece es la divergencia. Los otros 21 ya coincidían con el CSS.
+- **Ámbitos (scopes)**: las variables de «Primitive Elements» y «Device (Sizes)» salen
+  de `ALL_SCOPES` — colores a relleno y color de trazo, espaciado a hueco y tamaño,
+  familias a familia de fuente, tamaños a tamaño de fuente, interlineados a
+  interlineado. No cambia ningún píxel; al elegir un color ya no salen los tamaños de
+  fuente.
+- **Se borran dos estilos de texto que el sitio no usaba**: «MEL Typo/Body Roman
+  (Merriweather)» y «(Garamond)». Quedan once, todos ligados a «Device (Sizes)»
+  (comprobado después de cada cambio).
+- **La tabla «Text Styles Specs»** (nodo 1530:42738, página Basic Components) documenta
+  los once estilos con columnas Style, Font, Size móvil, Size escritorio, Line height
+  móvil, Line height escritorio, Tracking (%), Weight y Clase CSS. Los pesos coinciden
+  con el `font-weight` del CSS en los once (comprobados uno a uno).
+- **Queda cerrada la lista «Lo que hay que corregir EN FIGMA»** de D-158 «Auditoría de
+  color y texto»:
+  interlineados de Lead, Body y Button a 28, Caption de escritorio a 14/18 e
+  interletrado de Lead y Button a −1%.
+- **Sin tocar, a propósito**: el modo «Black» de las variables semánticas. Fue un
+  experimento y no existe en el CSS.
+- **No cambia nada en el sitio**: el CSS ya tenía estos valores. Solo se corrigen
+  comentarios de `global.css` (`.typo-h3`, `.typo-h4`) que describían divergencias ya
+  resueltas.

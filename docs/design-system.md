@@ -93,45 +93,49 @@ Fuentes del proyecto:
 - **Space Grotesk**: Tipografía Sans para la interfaz de usuario (UI, títulos, botones, badges).
 - **Lora**: Tipografía Serif para valores de datos, enlaces principales y contenido narrativo.
 
-Clases utilitarias `typo-*` en `global.css` (responsive, diseño móvil primero con overrides en `md`):
+Clases utilitarias `typo-*` en `global.css` (diseño móvil primero, con overrides a partir de `md`, 768px).
+**Son la fuente de verdad de la escala**: Figma las replica en la colección de
+variables «Device (Sizes)», con valores numéricos propios y sin escala por ratio
+detrás (D-354, 04/12/2026). Tamaño, interlineado, interletrado y peso coinciden en
+los once estilos; si se cambia uno en un lado, se cambia en el otro.
 
-> **Interletrado e interlineado**: Lead, Body y Button comparten **−1%** y **28**,
-> los dos valores de Body, por decisión del propietario (30/07/2026). El 28 se
-> afinó en su día para que el bloque de texto pesara lo mismo que Body Roman;
-> Lead y Button se habían quedado en 26. El interletrado sale de Figma, que
-> tenía Lead y Button en −2% y Body en −1%.
+| Clase | Estilo de Figma | Fuente · peso | Tamaño móvil / escritorio | Interlineado móvil / escritorio | Interletrado | Uso principal |
+| --- | --- | --- | --- | --- | --- | --- |
+| `typo-h0` | H0 | Sans · 700 | 40 / 49 | 40 / 48 | −4% | Título de sección de página |
+| `typo-h1` | H1 | Sans · 700 | 32 / 39 | 40 / 40 | −3% | — (definido, aún sin uso) |
+| `typo-h2` | H2 | Sans · 700 | 28 / 31 | 32 / 32 | −2% | Títulos grandes: estados vacíos, ficha, panel del mapa |
+| `typo-h3` | H3 | Sans · 700 | 22 / 22 | 28 / 28 | −2% | Fila del header: "Menú", buscador, título de páginas sin buscador. **No escala** (D-159) |
+| `typo-h4` | H4 | Sans · 700 | 20 / 20 | 24 / 24 | −2% | Títulos de acordeón |
+| `typo-lead` | Lead | Sans · 500 | 17 / 16 | 28 / 28 | −1% | Texto de introducción y resúmenes |
+| `typo-body-sans` | Body | Sans · 400 | 17 / 16 | 28 / 28 | −1% | Cuerpo de texto Sans estándar |
+| `typo-body-roman` | Body Roman (Lora) | Lora · 500 | 16 / 15 | 24 / 24 | +1% | Valores de datos, celdas y enlaces de artistas |
+| `typo-button` | Button | Sans · 700 | 17 / 16 | 28 / 28 | −1% | Texto interno de botones de acción |
+| `typo-caption` | Caption | Sans · 500 | 16 / 14 | 20 / 18 | 0% | Captions, notas, badges, whisper y botón «Compartir» |
+| `typo-overline` | OVERLINE | Sans · 700 · mayúsculas | 13 / 12 | 16 / 16 | +12% | Etiquetas superiores de datos (*OVERLINE*) |
+
+Valores en px; en Figma, los estilos se llaman «MEL Typo/…». Lead, Body y Button
+comparten −1% y 28 por decisión del propietario (30/07/2026, D-158 «Auditoría de
+color y texto»).
+
+> **El 24 de Body Roman no es un descuido.** En Figma, pintado como párrafo, se ve
+> apretado al lado del 28 de Body; en el sitio Lora nunca forma párrafos. Su único
+> bloque de varias líneas, la lista de artistas de la ficha, es un `flex-wrap` con
+> `gap-y-1`: 24 + 4 = 28 px de paso, el mismo ritmo que Body. Subirlo a 28 lo
+> rompería. Detalle y medición en D-354.
 >
-> **Dónde manda cada uno.** Los INTERLINEADOS de Lead, Body y Button (28)
-> y el escritorio de Caption (14/18) se ajustaron aquí después de dibujar
-> el DS y **no se actualizaron en Figma**, que sigue diciendo 24 y 13/16. Manda
-> este fichero; Figma es lo que hay que corregir. Los TAMAÑOS y el
-> INTERLETRADO, en cambio, salen de Figma. Verificado contra el archivo el
-> 30/07/2026 y contra el historial de git (`a9ddb2b`, `abee25c`, `072792d`).
+> **El interletrado es el único dato que Figma no liga a una variable**: vive dentro
+> de cada estilo de texto. Por eso se descolgó una vez sin que nada avisara (D-354):
+> al cambiarlo, hay que cambiarlo a mano en los dos sitios.
 
-### Licencias del sistema
+### Dónde nos saltamos el sistema de diseño
 
-Tres sitios se salen del DS **a propósito**. No son descuidos y no hay que
+Estos sitios se salen del DS **a propósito**. No son descuidos y no hay que
 "arreglarlos" en la próxima pasada:
 
 | Dónde | Qué usa | Por qué |
 |---|---|---|
 | Título del header **en reposo** (`HeaderTitle.astro`) | Sans 22/28 · **600** · `text-tertiary`, a pelo | El **peso 600 no existe en el DS**, y `typo-h3` (700) le gana a un `font-semibold` puesto al lado, así que este elemento no puede usar la clase. El resto de la fila —"Menú", campo del buscador, texto buscado y el título de las páginas sin buscador— **sí usa `typo-h3`**. El 600 viene de decisiones abiertas en [insights.md](insights.md): contraste aplazado y el interletrado del "efecto arroz glutinoso". Se normaliza cuando eso se cierre |
 | Placeholder de ese mismo campo | **20px · peso 400** (`placeholder:text-[20px] placeholder:font-normal`) | Más pequeño y más fino que el texto escrito (22/700), para que se distinga lo tecleado de la invitación a teclear |
-
-
-| Clase Utilitaria | Móvil | Desktop (≥768px) | Uso principal |
-| --- | --- | --- | --- |
-| `typo-h0` | Sans 40/40 · 700 · −4% | 49/48px | Título de sección de página |
-| `typo-h1` | Sans 32/40 · 700 · −3% | 39/40px | — (definido, aún sin uso) |
-| `typo-h2` | Sans 28/32 · 700 · −2% | 31/32px | Títulos grandes: estados vacíos, ficha, panel del mapa |
-| `typo-h4` | Sans 20/24 · 700 · −2% | 20/24px | Títulos de acordeón |
-| `typo-lead` | Sans 17/28 · 500 · **−1%** | 16/28px | Texto de introducción y resúmenes |
-| `typo-body-sans` | Sans 17/28 · 400 · **−1%** | 16/28px | Cuerpo de texto Sans estándar |
-| `typo-body-roman` | Lora 16/24 · 500 · +1% | 15/24px | Valores de datos, celdas y enlaces de artistas |
-| `typo-h3` | Sans 22/28 · 700 · −2% | **22/28 (no escala)** | Fila del header: "Menú", buscador, título de páginas sin buscador |
-| `typo-caption` | Sans 16/20 · 500 | 14/18px | Captions, notas, badges, whisper y botón «Compartir» |
-| `typo-overline` | Sans 13/16 · 700 · +12% · uppercase | 12px | Etiquetas superiores de datos (*OVERLINE*) |
-| `typo-button` | Sans 17/28 · 700 · **−1%** | 16/28px | Texto interno de botones de acción |
 
 ---
 

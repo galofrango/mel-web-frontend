@@ -414,16 +414,10 @@ button:disabled { cursor: not-allowed; }
   }
 }
 
-/* H0–H2 y H4 faltaban en el CSS aunque llevan tiempo en el DS de Figma y en el
-   marcado (escritos a pelo). Tamaños y interlineados de la tabla Device (Sizes);
-   interletrado de los estilos "MEL Typo", donde Figma lo guarda en porcentaje:
-   H0 −4, H1 −3, H2 −2.
-
-   H4 es el caso raro: existe como TAMAÑO en Figma (20/24 en los dos anchos) pero
-   NO tiene estilo de texto, así que no hay interletrado oficial. Se le pone −2%,
-   que es lo que sigue en la escala (H2 y H3 son −2%). El único sitio que lo usa
-   hoy —el título de acordeón de info.astro— lleva −4%, que es el de H0 y parece
-   un descuido; con esta clase se corrige. */
+/* H0–H2 y H4 faltaban en el CSS aunque llevaban tiempo en el DS de Figma y en el
+   marcado (escritos a pelo). Desde D-354 (04/12/2026) estas clases son la fuente
+   de verdad de la escala y Figma las replica: «Device (Sizes)» para tamaño e
+   interlineado, los estilos «MEL Typo» (en %) para el interletrado. */
 .typo-h0 {
   font-family: var(--font-sans);
   font-size: 40px;
@@ -475,9 +469,9 @@ button:disabled { cursor: not-allowed; }
 }
 
 /* NO escala en escritorio, y es a propósito (decisión del propietario,
-   30/07/2026). Figma tiene H3 en 25/32 para escritorio, pero su único consumidor
-   real es la fila del header —título del sitio, "Menú", campo del buscador— y
-   esa fila NO puede crecer: si lo hace, el título salta de tamaño al navegar
+   30/07/2026; Figma también es 22/28 en los dos anchos desde D-354). Su único
+   consumidor real es la fila del header —título del sitio, "Menú", campo del
+   buscador— y esa fila NO puede crecer: si lo hace, el título salta de tamaño al navegar
    entre páginas o al pulsar el buscador (regla 10). Se probó con el escalado
    puesto y "Menú" salía visiblemente mayor que "Memoria Electrónica Leonesa".
    Cuando aparezca un H3 que sí deba escalar, esto se replantea. */
