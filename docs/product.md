@@ -2,7 +2,7 @@
 
 ## Visión del Proyecto
 
-**Memoria Electrónica Leonesa (MEL)** es un archivo digital dedicado a rescatar, preservar y difundir la historia de la música electrónica en la provincia de León (España) durante el periodo 2004–2019.
+**Memoria Electrónica Leonesa (MEL)** es un archivo digital dedicado a rescatar, preservar y difundir la historia de la música electrónica en la provincia de León (España) sin año de corte: el archivo llega hasta el último cartel incorporado (2000–2026 el 04/12/2026).
 
 A diferencia de los archivos musicales tradicionales centrados únicamente en audios o listados de canciones, el enfoque diferenciador de MEL es contar esta historia **a través del diseño gráfico**: flyers, carteles, entradas y material promocional de eventos emblemáticos (como festivales en Valdepiélago, salas históricas como *The Mouseroom*, o colectivos como *Ravers 7.5*).
 
@@ -35,7 +35,7 @@ El diseño gráfico de los flyers es el verdadero **protagonista visual** del pr
   - **Lista**: Tabla técnica ordenable por columnas con animación *marquee* al pasar el ratón y filtros directos desde cualquier celda.
 - **Filtrado Avanzado en Tiempo Real**:
   - **Buscador multitérmino** (`HeaderTitle`) de 4 estados con expansión animada de ancho.
-  - **Slider temporal** (2004–2019) con doble control arrastrable.
+  - **Slider temporal** con doble control arrastrable; el rango sale de los datos.
 - **Detalle de Evento Adaptativo**:
   - Experiencia en dos capas: página estática con URL canónica (`/event/[id]`) y overlay modal SPA instantáneo (`?detail=MEL-XXXX`).
   - Carrusel de imágenes, visualizador en pantalla completa (*lightbox*), etiquetas conectadas y botón de compartir (hoja del sistema en el teléfono, copiar enlace en escritorio).

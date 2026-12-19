@@ -67,7 +67,9 @@ Cada **fila = una imagen** de un evento. Columnas mapeadas (índice → campo):
 | 11 | `carruselOrder` | Orden de la imagen dentro del carrusel del evento |
 | 13 | `disenador` | Autor / Diseñador del flyer |
 | 21 | `formato` | Tipo de pieza (PNG, Flyer, Cartel...) |
-| 25 | `ocr` | Texto extraído por OCR |
+| 25 | `ocr` | Columna Z, que en la hoja se llama **«Otros»**. El nombre `ocr` es histórico: la web la lee y no la pinta en ningún sitio |
+
+**Cómo se llenan estas columnas**: el menú MEL de la hoja crea la fila con el enlace a Drive y el `MEL-XXX`; fecha, lugar, dirección y artistas los rellena después una conversación con Claude a través de `Claude.gs`, y el propietario revisa cada ficha. El flujo completo y sus reglas, en [D-353](decisions.md#d-353--cómo-se-cataloga-cada-cartel-el-menú-mel-crea-la-fila-y-una-conversación-con-claude-rellena-el-resto-claudegs).
 
 Las filas se **agrupan por `evento + fecha`** formando objetos de evento con una lista de imágenes en `carruselItems[]` (ordenadas por `carruselOrder`), y se ordenan cronológicamente. Valores centinela tratados como deshabilitados/sin dato: `desconocido`, `no detallados`, `varios`, `SIN FECHA`.
 
@@ -165,7 +167,7 @@ Página de la Sala de Exposiciones. Implementa el componente `<EmptyState varian
 | `<EmptyState />` | Sistema de estados vacíos (variantes `construction` y `no-results`). Utiliza una imagen en B/N combinada con una capa superior `bg-[var(--mel-primitive-le-900)]` en modo `mix-blend-screen` para lograr un tinte fotográfico duotono. |
 | `<IntroLogo />` | Entrada de la portada (D-341): capa a pantalla completa con la marca en SVG (rayas en V que bajan por una ventana con forma de M y frenan en el logo) y, desde 768 px, el texto. Una vez por visita y solo si la visita empieza en la portada: lo decide el `<head>` de `Layout.astro` (clase `mel-intro` en `<html>`, memoria de la pestaña `mel-visita`). Solo CSS más un script en línea que la quita al acabar o al tocar. Sustituye a la intro CMYK (`IntroAnimation`, retirada). |
 | `<HeaderTitle />` | Buscador tipográfico de 4 estados (*default*, *placeholder*, *filling*, *filled*) con animación de ancho en píxeles medidos y emisión del evento `mel-search`. |
-| `<TimeSlider />` | Selector de rango de años (2004–2019) con dos tiradores arrastrables. Los eventos de ventana se gestionan con `AbortController` para una desvinculación limpia. |
+| `<TimeSlider />` | Selector de rango de años (el rango sale de los datos, `rangoDeAnios()`; 2000–2026 el 04/12/2026) con dos tiradores arrastrables. Los eventos de ventana se gestionan con `AbortController` para una desvinculación limpia. |
 | `<ToggleSelector />` | Selector de vistas (*Galería / Mapa / Lista*) con indicador deslizante mediante `transform`. |
 | `<SideMenu />` | Menú lateral deslizable con selector de tema, disparo de la intro y enlaces de navegación. |
 | `<TagWithLink />` | Etiqueta de metadata (*OVERLINE + Valor*) con truncado mediante `ellipsis` indispensable. |

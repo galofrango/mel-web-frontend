@@ -1,6 +1,6 @@
 # Memoria Electrónica Leonesa (MEL)
 
-Archivo digital de la historia de la música electrónica en León (España), contada **a través del diseño gráfico**: flyers, carteles y material promocional de los eventos celebrados entre 2004 y 2019 (festivales como el FIV de Valdepiélago, fiestas de Ravers 7.5, The Mouseroom, etc.).
+Archivo digital de la historia de la música electrónica en León (España), contada **a través del diseño gráfico**: flyers, carteles y material promocional de los eventos celebrados en León, sin año de corte —hoy, de 2000 a 2026— (festivales como el FIV de Valdepiélago, fiestas de Ravers 7.5, The Mouseroom, etc.).
 
 El proyecto es una aplicación web construida con **Astro (SSR)** que lee sus datos en vivo desde una hoja de **Google Sheets** (que actúa como CMS) y muestra el archivo en tres vistas: **Galería**, **Mapa** y **Lista**, con página de detalle por evento, página de información del proyecto y una intro animada.
 
@@ -55,7 +55,7 @@ No hay variables de entorno: la hoja de Google Sheets es pública (lectura vía 
 - **Mapa**: Google Maps con clustering de marcadores por localización y panel lateral de eventos por lugar.
 - **Lista**: Tabla ordenable con enlaces que alimentan el buscador, celdas con marquee/ellipsis y fila adaptada para estados vacíos.
 - **Buscador con estados** (`HeaderTitle` de 4 estados: título ⇄ input ⇄ término fijado) que filtra todas las vistas.
-- **Slider temporal** (2004–2019) que filtra por rango de años.
+- **Slider temporal** que filtra por rango de años; el rango sale de los datos.
 - **Detalle de evento**: Carrusel de imágenes, lightbox con zoom, tags enlazados, navegación Anterior/Siguiente (también con flechas del teclado) y botón de compartir.
 - **Overlay SPA** de detalle sobre la home (URL compartible vía `?detail=MEL-XXXX`).
 - **Intro animada CMYK** (aberración cromática interactiva con despegue ease-in sin desaceleración final).

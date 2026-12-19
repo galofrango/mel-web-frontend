@@ -7773,3 +7773,63 @@ y una descripción propia (03/12/2026).
 
 **Sin verificar**: la vista previa real, por lo mismo que en D-303 (solo en producción).
 Las apps guardan la vista previa de un enlace ya compartido; para probar, `?v=2`.
+
+## D-353 · Cómo se cataloga cada cartel: el menú MEL crea la fila y una conversación con Claude rellena el resto (`Claude.gs`)
+
+**Contexto**: la documentación contaba que la hoja de Google Sheets es la base de
+datos y qué columnas lee la web (`mapSheetRow()` en `src/lib/mel.ts`), pero no cómo
+se llenan. Una fila nueva solo trae lo que pone el script; fecha, lugar y artistas
+salen de un segundo proceso que no estaba escrito en ninguna página (04/12/2026).
+
+**Decisión**: el catálogo tiene dos pasos, y los dos viven en el mismo proyecto de
+Apps Script de la hoja.
+
+1. **El menú MEL de la hoja** detecta los carteles nuevos en Drive, crea una fila por
+   archivo y rellena nombre de archivo, miniatura, enlace a Drive (`c[2]`) y número
+   de referencia (`MEL-XXX`, `c[10]`). La fila nace **sin fecha, sin lugar y sin
+   artistas**.
+2. **El resto lo rellena una conversación con Claude** a través de `Claude.gs`, un
+   segundo archivo del proyecto publicado como **aplicación web y protegido con un
+   token**. Por `GET` devuelve las filas incompletas; por `POST` escribe celdas
+   concretas de esas filas. **No está en el menú MEL** y solo se usa cuando el
+   propietario abre esa conversación. La URL y el token no están en el repositorio y
+   no deben estarlo.
+
+Lo que hace Claude dentro de ese flujo:
+
+- **Fecha.** Si el cartel no la trae, se deduce: el día de la semana que anuncia, el
+  aniversario de un ciclo, los años en activo de un DJ. Una fecha deducida se dice en
+  las notas del ejemplar.
+- **Dirección (columna G).** Enlace de Google Maps de la **dirección**, no de la ficha
+  del local: el local cierra o cambia de nombre y el pin acabaría en otro negocio; la
+  calle sigue ahí.
+- **Artistas.** Cada nombre se escribe **con el aspecto de su nombre principal** en la
+  pestaña **«Glosario Artistas»** de la hoja: «Dj. Pepo» siempre con «Dj.»,
+  «Grammaphunk» nunca. Lo que **no** se hace es cambiar un alias por el nombre
+  principal: si el cartel usa otro nombre artístico, va ese y detrás «aka» y el
+  principal («Sony Crocket aka Jotón»). Antes de escribir se lee el Glosario; cada
+  artista nuevo se añade, con sus otros nombres artísticos (columna B) y sus erratas
+  o variantes (columna C).
+- **Impresión o pantalla.** Por la resolución y el peso del archivo se deduce si la
+  pieza es arte final de imprenta o imagen para pantalla. Las de **300 ppp** se avisan
+  para que el propietario las copie a la carpeta **Artes Finales**.
+
+Avisos que da el proceso y que **resuelve el propietario**, no Claude:
+
+- piezas de **fuera de León**;
+- **duplicados**;
+- pares de **anverso y reverso**, que hay que numerar en el carrusel (`c[11]`).
+
+**Revisión del propietario**, ficha por ficha, antes de darla por buena.
+
+**Motivo**: el script crea filas sin criterio y en lote; deducir una fecha, elegir qué
+dirección vale o leer un nombre en un cartel pide criterio, y ese criterio lo pone una
+conversación que el propietario revisa. Separarlo del menú MEL evita que alguien lo
+lance sin esa revisión.
+
+**Consecuencias**:
+- La web no sabe nada de este flujo: lee la hoja como siempre. Lo que escribe
+  `Claude.gs` llega a la web igual que lo escrito a mano.
+- Lo escrito por `POST` **no dispara `onEdit`** de la hoja, así que lo que haría solo al
+  elegir un Lugar (rellenar localidad y dirección desde la pestaña «Locales») hay que
+  ponerlo en la misma escritura.

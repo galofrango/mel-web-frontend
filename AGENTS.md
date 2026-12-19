@@ -29,7 +29,7 @@ Lee este documento primero; después, consulta según la tarea:
 
 ## Qué es este proyecto
 
-**Memoria Electrónica Leonesa (MEL)** es un archivo web de flyers y carteles de la escena electrónica de León (2004–2019). El idioma de la interfaz y del contenido es **español**.
+**Memoria Electrónica Leonesa (MEL)** es un archivo web de flyers y carteles de la escena electrónica de León, sin año de corte: el rango sale de los datos (2000–2026 el 04/12/2026). El idioma de la interfaz y del contenido es **español**.
 
 No existe base de datos ni backend propio. Los datos se leen en cada request desde una hoja pública de Google Sheets.
 
@@ -109,7 +109,10 @@ Los datos se mapean por índice de columna (`c[n]`). Propiedades resultantes en 
 | `c[16]` | `existeOriginal` | Si existe el flyer físico original |
 | `c[21]` | `formato` | Tipo de pieza (p. ej. `"Flyer"`) |
 | `c[24]` | `notasArchivo` | Notas internas de archivo |
-| `c[25]` | `ocr` | Texto extraído por OCR de la imagen |
+| `c[25]` | `ocr` | Columna Z, **«Otros»** en la hoja. El nombre `ocr` es histórico; se lee y no se pinta |
+| `c[26]` | `notasOcultas` | Columna AA, «Notas desde el panel» (`/panel`) |
+
+> **Quién rellena cada columna**: el menú MEL crea la fila (enlace a Drive, `MEL-XXX`); el resto lo escribe una conversación con Claude vía `Claude.gs` y lo revisa el propietario → [D-353](docs/decisions.md#d-353--cómo-se-cataloga-cada-cartel-el-menú-mel-crea-la-fila-y-una-conversación-con-claude-rellena-el-resto-claudegs).
 
 > Índices intermedios (`c[1]`, `c[12]`, `c[14]–c[15]`, `c[17]–c[20]`, `c[22]–c[23]`) están en la hoja pero no se usan actualmente.
 
