@@ -1,0 +1,368 @@
+{
+  "monochrome": true,
+  "variant": "dark",
+  "styles": [
+    {
+      "id": "infrastructure",
+      "geometry": {
+        "visible": false
+      },
+      "label": {
+        "visible": false,
+        "textFillOpacity": 1,
+        "textFillColor": "#f7f3f5"
+      }
+    },
+    {
+      "id": "infrastructure.building",
+      "geometry": {
+        "visible": false
+      },
+      "label": {
+        "visible": false
+      }
+    },
+    {
+      "id": "infrastructure.businessCorridor",
+      "geometry": {
+        "visible": false,
+        "fillOpacity": 1,
+        "fillColor": "#ff0000"
+      }
+    },
+    {
+      "id": "infrastructure.railwayTrack",
+      "geometry": {
+        "visible": true,
+        "fillOpacity": 1,
+        "fillColor": "#3d292d"
+      }
+    },
+    {
+      "id": "infrastructure.roadNetwork",
+      "geometry": {
+        "visible": true,
+        "fillOpacity": 1,
+        "fillColor": "#d4c4c7",
+        "strokeOpacity": 0,
+        "strokeColor": "#d4c4c7"
+      },
+      "label": {
+        "visible": {
+          "z00": false,
+          "z16": true
+        },
+        "textFillOpacity": 1,
+        "textFillColor": "#191012",
+        "textStrokeOpacity": 0,
+        "textStrokeColor": "#e9e0e2"
+      }
+    },
+    {
+      "id": "infrastructure.roadNetwork.noTraffic",
+      "geometry": {
+        "visible": true,
+        "fillOpacity": 1,
+        "fillColor": "#493136"
+      },
+      "label": {
+        "visible": {
+          "z00": false,
+          "z19": true
+        },
+        "textFillOpacity": 1,
+        "textFillColor": "#191012",
+        "textStrokeOpacity": 0,
+        "textStrokeColor": "#e9e0e2"
+      }
+    },
+    {
+      "id": "infrastructure.roadNetwork.noTraffic.trail",
+      "label": {
+        "visible": {
+          "z00": false,
+          "z19": true
+        }
+      }
+    },
+    {
+      "id": "infrastructure.roadNetwork.parkingAisle",
+      "geometry": {
+        "visible": true
+      }
+    },
+    {
+      "id": "infrastructure.roadNetwork.road",
+      "geometry": {
+        "visible": true,
+        "fillOpacity": 1,
+        "fillColor": "#d4c4c7",
+        "strokeWidth": 0
+      }
+    },
+    {
+      "id": "infrastructure.roadNetwork.road.arterial",
+      "geometry": {
+        "visible": true,
+        "strokeWidth": 0
+      },
+      "label": {
+        "visible": {
+          "z00": false,
+          "z16": true
+        },
+        "textFillOpacity": 1,
+        "textFillColor": "#191012",
+        "textStrokeOpacity": 0,
+        "textStrokeColor": "#e9e0e2"
+      }
+    },
+    {
+      "id": "infrastructure.roadNetwork.road.local",
+      "geometry": {
+        "fillOpacity": 1,
+        "fillColor": "#493136",
+        "strokeOpacity": 0,
+        "strokeColor": "#000000",
+        "strokeWidth": 0
+      },
+      "label": {
+        "visible": {
+          "z00": false,
+          "z18": true
+        },
+        "textFillOpacity": 1,
+        "textFillColor": "#191012",
+        "textStrokeOpacity": 0,
+        "textStrokeColor": "#e9e0e2"
+      }
+    },
+    {
+      "id": "infrastructure.roadNetwork.road.noOutlet",
+      "geometry": {
+        "visible": true,
+        "fillOpacity": 1,
+        "fillColor": "#493136",
+        "strokeOpacity": 0,
+        "strokeColor": "#090909"
+      },
+      "label": {
+        "visible": {
+          "z00": false,
+          "z18": true
+        },
+        "textFillOpacity": 1,
+        "textFillColor": "#191012",
+        "textStrokeOpacity": 0,
+        "textStrokeColor": "#e9e0e2"
+      }
+    },
+    {
+      "id": "infrastructure.roadNetwork.roadDetail",
+      "geometry": {
+        "visible": true
+      },
+      "label": {
+        "visible": true,
+        "textFillOpacity": 1,
+        "textFillColor": "#191012"
+      }
+    },
+    {
+      "id": "infrastructure.roadNetwork.roadDetail.directionArrow",
+      "label": {
+        "visible": false
+      }
+    },
+    {
+      "id": "infrastructure.roadNetwork.roadDetail.intersection",
+      "label": {
+        "visible": false
+      }
+    },
+    {
+      "id": "infrastructure.roadNetwork.roadDetail.surface",
+      "label": {
+        "visible": false
+      }
+    },
+    {
+      "id": "infrastructure.roadNetwork.roadShield",
+      "label": {
+        "visible": false
+      }
+    },
+    {
+      "id": "infrastructure.roadNetwork.roadSign",
+      "label": {
+        "visible": false,
+        "pinFillColor": "#671122"
+      }
+    },
+    {
+      "id": "infrastructure.transitStation",
+      "label": {
+        "visible": false
+      }
+    },
+    {
+      "id": "infrastructure.urbanArea",
+      "geometry": {
+        "fillOpacity": 1,
+        "fillColor": "#2c070e"
+      }
+    },
+    {
+      "id": "natural",
+      "geometry": {
+        "visible": false
+      },
+      "label": {
+        "visible": false,
+        "textFillOpacity": 1,
+        "textFillColor": "#191012",
+        "textStrokeOpacity": 1,
+        "textStrokeColor": "#f7f3f5"
+      }
+    },
+    {
+      "id": "natural.archipelago",
+      "label": {
+        "visible": false,
+        "textFillOpacity": 1,
+        "textFillColor": "#ff0000",
+        "textStrokeOpacity": 0.7,
+        "textStrokeColor": "#ff0000"
+      }
+    },
+    {
+      "id": "natural.base",
+      "geometry": {
+        "visible": true,
+        "fillOpacity": 1,
+        "fillColor": "#190609"
+      }
+    },
+    {
+      "id": "natural.continent",
+      "label": {
+        "visible": false
+      }
+    },
+    {
+      "id": "natural.island",
+      "label": {
+        "visible": false
+      }
+    },
+    {
+      "id": "natural.land",
+      "geometry": {
+        "visible": true,
+        "fillOpacity": 1,
+        "fillColor": "#190609"
+      }
+    },
+    {
+      "id": "natural.land.landCover",
+      "geometry": {
+        "fillOpacity": 1,
+        "fillColor": "#f7f3f5"
+      }
+    },
+    {
+      "id": "natural.land.landCover.crops",
+      "geometry": {
+        "visible": false,
+        "fillOpacity": 1,
+        "fillColor": "#ff0000"
+      }
+    },
+    {
+      "id": "natural.land.landCover.dryCrops",
+      "geometry": {
+        "visible": false
+      }
+    },
+    {
+      "id": "natural.land.landCover.forest",
+      "geometry": {
+        "visible": false
+      }
+    },
+    {
+      "id": "natural.land.landCover.ice",
+      "geometry": {
+        "visible": false
+      }
+    },
+    {
+      "id": "natural.land.landCover.sand",
+      "geometry": {
+        "visible": false,
+        "fillOpacity": 1,
+        "fillColor": "#ff0000"
+      }
+    },
+    {
+      "id": "natural.land.landCover.shrub",
+      "geometry": {
+        "visible": false,
+        "fillOpacity": 1,
+        "fillColor": "#ff0000"
+      }
+    },
+    {
+      "id": "natural.land.landCover.tundra",
+      "geometry": {
+        "visible": false
+      }
+    },
+    {
+      "id": "natural.water",
+      "geometry": {
+        "visible": true,
+        "fillOpacity": 1,
+        "fillColor": "#5f3a41"
+      },
+      "label": {
+        "visible": false
+      }
+    },
+    {
+      "id": "pointOfInterest",
+      "geometry": {
+        "visible": false,
+        "fillOpacity": 1,
+        "fillColor": "#ff0000"
+      },
+      "label": {
+        "visible": false
+      }
+    },
+    {
+      "id": "pointOfInterest.transit",
+      "geometry": {
+        "visible": false
+      },
+      "label": {
+        "visible": false
+      }
+    },
+    {
+      "id": "political",
+      "geometry": {
+        "visible": true
+      }
+    },
+    {
+      "id": "political.neighborhood",
+      "label": {
+        "textFillOpacity": 1,
+        "textFillColor": "#f7f3f5",
+        "textStrokeOpacity": 1,
+        "textStrokeColor": "#190609"
+      }
+    }
+  ]
+}

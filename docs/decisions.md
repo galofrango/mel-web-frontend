@@ -7961,3 +7961,60 @@ desde «Streaming» se enlazaba a un mapa donde no había nada.
 (REC 2019, REC 4, Rave de RECyes) siguen en el mapa y con enlace, aunque el enlace
 por nombre pueda abrir otra de las tres. Pendiente de hablarlo el propietario con
 su socio: si un sitio secreto debe tener pin.
+
+
+
+## D-356 · Retoque de los estilos del mapa en Google (claro y oscuro) y edificios 3D descartados
+
+**Contexto (16/12/2026).** Ajuste de los dos estilos de Google Maps que usa el ID de
+mapa de la web (`972db64e35393894d465ef68`): «MEL Light V1» (`1c4216d35fe3502728f2b831`)
+y «MEL Dark V1» (`1c4216d35fe35027a5243264`), en el proyecto
+`gmp-demo-project-056964016`. Se hizo en la consola de Google, no en el código. Los
+dos están **publicados** y comprobados en producción a zoom 19 junto a El Gran Café
+(Calle Recoletas, Calle Serranos y C/ San Pelayo).
+
+**Lo que quedó publicado en los dos.**
+- **Nombres de calle por zoom**: vías principales (`roadNetwork` y `road.arterial`)
+  desde el 16; calles normales (`road.local`) y «sin salida» (`road.noOutlet`) desde
+  el 18; peatonales (`noTraffic`) desde el 19. Google mete en «sin salida» muchas
+  calles normales (Murias de Paredes, el Ensanche); antes no salían nunca.
+- **Ningún borde**: ni en las calles (`strokeOpacity 0`) ni en las letras
+  (`textStrokeOpacity 0`). Se probó un borde de letra claro y se descartó: crece
+  desde el centro de la letra y la emborrona. Google deja elegir el borde por tipo
+  de vía, pero no su grosor ni su estilo.
+- **Peatonales sin semáforos ni flechas**: sus nombres viven en
+  `roadNetwork.roadDetail`, que hay que hacer visible; eso trae semáforos y
+  flechas de sentido desde el 16, que se ocultan uno a uno con `label {visible:false}`
+  en `roadDetail.surface`, `.intersection` y `.directionArrow`.
+- **Sin carteles de carretera** (N-630, LE-20…): `roadShield` solo admite
+  visibilidad y zoom; el color no se puede tocar (el JSON rechaza `pinFillColor`,
+  `textFill*`, etc.) y con `monochrome` salen grises. El propietario los quitó.
+- **Oscuro**: todas las calles en `#d4c4c7` (antes las principales eran más claras y
+  competían con los marcadores), letra `#191012`. **Claro**: colores de calle sin
+  tocar, letra `#f7f3f5`.
+- Lo que no se puede controlar y se acepta: el punteado que Google dibuja en
+  algunas calles a zoom 19–20 (parte de `roadDetail`; no son pasos de cebra).
+
+**Edificios 3D: probados y descartados.** En el estilo oscuro no existe el ajuste;
+Google solo deja elegir 2D/3D en el estilo claro, y el oscuro del mismo ID de mapa
+hereda el *tipo* pero no la *visibilidad* ([documentación](https://developers.google.com/maps/documentation/javascript/cloud-customization/building-style)).
+Se publicó un rato el claro con 3D y edificios sin color propio (blancos como el
+fondo). Razones del propietario para quitarlo:
+- los nombres de las calles de detrás se pintan **por encima** de los edificios
+  que deberían taparlas;
+- los marcadores son HTML y quedan encima de todo, como apoyados en los tejados;
+- Google aplica sus propios colores y degradados, difíciles de manejar;
+- es muy suave, pero son polígonos de poca resolución.
+
+Vuelto a 2D y `infrastructure.building` oculto, publicado y comprobado en la web.
+El 3D sigue explorándose aparte con MapLibre, en `_material/mapa-3d/` (fuera del repo).
+
+**Copia de seguridad.** El JSON publicado de cada estilo está en
+`docs/estilos-mapa/` (`MEL-Light-V1.json`, `MEL-Dark-V1.json`), comprobado byte a byte
+contra la consola. Lo que **no** va en el JSON y hay que reponer a mano si se
+restaura: en el engranaje del claro, Edificios **2D**, Puntos de referencia
+**Ilustrado**, Densidad de POI **Predeterminada**. Para restaurar: pestaña JSON del
+editor de estilos → pegar → Aplicar → Guardar → Publicar.
+
+**Pendiente**, en el código y con su versión: `maxZoom` 20–21 y `minZoom` 8–9 en
+`createGoogleMapInstance()` (`index.astro`).

@@ -55,6 +55,7 @@
   - **Sin verificar**: si los servidores de Google ponen cookies propias de tercero al cargar el mapa o las fuentes; desde este entorno no se ven.
   - **Vías para tener menos que declarar**: (1) alojar Lora y Space Grotesk en nuestro dominio → **hecho en la rama `feat/fuentes-propias` (D-284), pendiente de commit/despliegue**; (2) copiar el script del agrupador de marcadores (`unpkg.com`, `Layout.astro`) a nuestro dominio → **hecho en D-291 (30/09/2026), pendiente de desplegar**. Con ambas solo quedarían Google Maps y las imágenes de Drive.
   - El texto conviene revisarlo con alguien que conozca la normativa española/europea (LSSI y RGPD): este apunte es un inventario técnico, no asesoramiento legal.
+- **Límites de zoom del mapa** (propietario, 16/12/2026): `maxZoom` 20–21 y `minZoom` 8–9 en `createGoogleMapInstance()` (`index.astro`), con su commit y subida de versión. Es lo último del retoque de los estilos del mapa (D-356).
 - **Sala de Exposiciones (`/exposiciones`)**: Actualmente muestra el estado vacante `<EmptyState variant="construction" />`. Pendiente de definir los contenidos definitivos por parte del equipo editorial.
 - **Fotografías del Equipo en `/info`**: Requiere que las celdas de imagen en la pestaña de la hoja contengan URLs públicas de Google Drive o enlaces directos.
 
