@@ -1309,5 +1309,124 @@
    "tipo": "jpeg",
    "perfil": null
   }
+ },
+ {
+  "fecha": "2026-12-03T18:59:03.439Z",
+  "idMel": "MEL-00200",
+  "acciones": [
+   "enorme"
+  ],
+  "antes": {
+   "bytes": 4695527,
+   "tipo": "jpeg",
+   "perfil": "sRGB IEC61966-2.1"
+  },
+  "despues": {
+   "bytes": 2341233,
+   "tipo": "jpeg",
+   "perfil": null
+  }
+ },
+ {
+  "fecha": "2026-12-03T18:59:07.534Z",
+  "idMel": "MEL-00201",
+  "acciones": [
+   "enorme"
+  ],
+  "antes": {
+   "bytes": 9316510,
+   "tipo": "jpeg",
+   "perfil": "sRGB IEC61966-2.1"
+  },
+  "despues": {
+   "bytes": 3336412,
+   "tipo": "jpeg",
+   "perfil": null
+  }
+ },
+ {
+  "fecha": "2026-12-03T18:59:11.717Z",
+  "idMel": "MEL-00202",
+  "acciones": [
+   "enorme"
+  ],
+  "antes": {
+   "bytes": 10622537,
+   "tipo": "jpeg",
+   "perfil": "sRGB IEC61966-2.1"
+  },
+  "despues": {
+   "bytes": 3520193,
+   "tipo": "jpeg",
+   "perfil": null
+  }
+ },
+ {
+  "fecha": "2026-12-03T18:59:31.470Z",
+  "idMel": "MEL-00202",
+  "acciones": [
+   "pesado"
+  ],
+  "antes": {
+   "bytes": 3520193,
+   "tipo": "jpeg",
+   "perfil": null
+  },
+  "despues": {
+   "bytes": 2045346,
+   "tipo": "jpeg",
+   "perfil": null
+  }
+ },
+ {
+  "fecha": "2026-12-03T18:59:34.672Z",
+  "idMel": "MEL-00203",
+  "acciones": [
+   "pesado"
+  ],
+  "antes": {
+   "bytes": 3421252,
+   "tipo": "jpeg",
+   "perfil": "sRGB IEC61966-2.1"
+  },
+  "despues": {
+   "bytes": 1534146,
+   "tipo": "jpeg",
+   "perfil": null
+  }
+ },
+ {
+  "fecha": "2026-12-03T18:59:38.565Z",
+  "idMel": "MEL-00201",
+  "acciones": [
+   "pesado"
+  ],
+  "antes": {
+   "bytes": 3336412,
+   "tipo": "jpeg",
+   "perfil": null
+  },
+  "despues": {
+   "bytes": 1967166,
+   "tipo": "jpeg",
+   "perfil": null
+  }
+ },
+ {
+  "fecha": "2026-12-03T18:59:41.888Z",
+  "idMel": "MEL-00200",
+  "acciones": [
+   "pesado"
+  ],
+  "antes": {
+   "bytes": 2341233,
+   "tipo": "jpeg",
+   "perfil": null
+  },
+  "despues": {
+   "bytes": 1931133,
+   "tipo": "jpeg",
+   "perfil": null
+  }
  }
 ]

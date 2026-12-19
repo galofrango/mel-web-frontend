@@ -2498,15 +2498,15 @@
  "1YiCk2v0gtUO8KL2wOfcu-p3zN7OiVe7X": {
   "tipo": "jpeg",
   "px": [
-   2954,
-   2953
+   2400,
+   2399
   ],
   "comp": 3,
   "noSrgb": false,
-  "perfil": "sRGB IEC61966-2.1",
+  "perfil": null,
   "alfa": false,
   "gris": false,
-  "bytes": 4695527
+  "bytes": 1931133
  },
  "1vcW3WjwYHr5X6iqFq3anOCFue6ZngDEm": {
   "tipo": "jpeg",
@@ -2516,23 +2516,23 @@
   ],
   "comp": 3,
   "noSrgb": false,
-  "perfil": "sRGB IEC61966-2.1",
+  "perfil": null,
   "alfa": false,
   "gris": false,
-  "bytes": 3421252
+  "bytes": 1534146
  },
  "1HCshtARmt8WK7advg8DdgaL4ZPrL7Wov": {
   "tipo": "jpeg",
   "px": [
-   2954,
-   2953
+   2400,
+   2399
   ],
   "comp": 3,
   "noSrgb": false,
-  "perfil": "sRGB IEC61966-2.1",
+  "perfil": null,
   "alfa": false,
   "gris": false,
-  "bytes": 10622537
+  "bytes": 2045346
  },
  "1mn5qUcS1MW4W_x9h_tDrxz0_Dg1qC5cB": {
   "tipo": "jpeg",
@@ -2550,14 +2550,14 @@
  "15Wn8X1Owaxkx5NKOkdEEAcuP1P4grpaX": {
   "tipo": "jpeg",
   "px": [
-   2954,
-   2953
+   2400,
+   2399
   ],
   "comp": 3,
   "noSrgb": false,
-  "perfil": "sRGB IEC61966-2.1",
+  "perfil": null,
   "alfa": false,
   "gris": false,
-  "bytes": 9316510
+  "bytes": 1967166
  }
 }
