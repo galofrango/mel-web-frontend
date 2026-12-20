@@ -9,6 +9,7 @@ import Icon from './Icon.astro';
 // cada subida a producción (ver "Versionado" en docs/development.md). Antes
 // era un «v1.0» escrito aquí a mano que nadie tocaba.
 import { version } from '../../package.json';
+import { PRIMARIO_ESTADOS } from '../lib/ds';
 ---
 
 <!-- Side Menu Backdrop Overlay (Dimming) -->
@@ -86,7 +87,7 @@ import { version } from '../../package.json';
     <!-- Color Mode Toggle Button (Moon/Sun) -->
     <button 
       id="color-mode-toggle"
-      class="w-10 h-10 bg-mel-bg-tinted text-mel-text-on-tinted flex items-center justify-center cursor-pointer hover:bg-mel-bg-red hover:text-mel-text-on-red transition-colors shrink-0 shadow-[var(--mel-shadow-sm)] border-none"
+      class={`w-10 h-10 flex items-center justify-center cursor-pointer transition-colors shrink-0 ${PRIMARIO_ESTADOS}`}
       aria-label="Cambiar modo color"
       data-node-id="550:69887"
     >

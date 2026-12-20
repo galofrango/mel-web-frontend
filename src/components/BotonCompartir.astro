@@ -2,7 +2,9 @@
 /**
  * BotonCompartir — «Button / Share», Figma 1356:62123 (D-306).
  *
- * Estados: Resting (borde y texto action-tinted), Hover = mancha de tinta
+ * Texto Lead y 40px de alto (D-358, «Button» Outline Tinted 40 de Figma).
+ *
+ * Estados: Resting (borde y texto tinted), Hover = mancha de tinta
  * (D-333, solo con ratón o con el foco del teclado) y Active = «Copiado» (fondo
  * action-red, texto text-on-action y el icono convertido en ✓). El hover y
  * el Active los pone el script de la ficha con las clases `mel-tinta-dentro` y
@@ -34,7 +36,7 @@ const { id, class: className = '' } = Astro.props;
 <button
   id={id}
   type="button"
-  class={`boton-compartir typo-caption cursor-pointer select-none outline-none ${className}`}
+  class={`boton-compartir typo-lead cursor-pointer select-none mel-foco ${className}`}
   data-node-id="1356:62123"
 >
   <!-- `aria-live`: un lector de pantalla anuncia el «Copiado». -->
@@ -68,18 +70,21 @@ const { id, class: className = '' } = Astro.props;
 
   .boton-compartir {
     --tinta-x: 68px;
-    --tinta-y: 21px;
+    --tinta-y: 20px;
     position: relative;
     isolation: isolate;
     overflow: hidden;
     display: inline-flex;
     align-items: center;
-    justify-content: center;
+    /* D-358: pegado a la DERECHA. El ancho es fijo y lo que se respeta es el
+       hueco del icono (16px hasta el borde de fuera: 15 de relleno + 1 de
+       borde); el texto se come el relleno de la izquierda. Así el icono no se
+       mueve al pasar a «Copiado», que es más corto. */
+    justify-content: flex-end;
     gap: 8px;
     width: 136px;
-    /* 11 y no 12: en Figma el borde va POR DENTRO de la caja (42 px de alto
-       con 14/18 de letra); en CSS suma, así que se le resta al relleno. */
-    padding: 11px 16px;
+    height: 40px;
+    padding: 0 15px 0 8px;
     border: 1px solid var(--mel-border-tinted);
     background-color: transparent;
     color: var(--mel-text-tinted);
@@ -131,9 +136,10 @@ const { id, class: className = '' } = Astro.props;
     inset: 0;
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-end;
     gap: 8px;
-    color: var(--mel-text-on-tinted);
+    padding-right: 15px;
+    color: var(--mel-text-on-red);
     clip-path: circle(var(--tinta-r) at var(--tinta-x) var(--tinta-y));
   }
 
@@ -144,7 +150,7 @@ const { id, class: className = '' } = Astro.props;
   .boton-compartir:global(.mel-copiado) {
     background-color: var(--mel-bg-red);
     border-color: var(--mel-border-red);
-    color: var(--mel-text-on-tinted);
+    color: var(--mel-text-on-red);
     transition:
       background-color 0.35s cubic-bezier(0.4, 0, 0.2, 1),
       border-color 0.35s cubic-bezier(0.4, 0, 0.2, 1),
@@ -160,8 +166,4 @@ const { id, class: className = '' } = Astro.props;
     }
   }
 
-  .boton-compartir:focus-visible {
-    outline: 2px solid var(--mel-border-red);
-    outline-offset: 2px;
-  }
 </style>

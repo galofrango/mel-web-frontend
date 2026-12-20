@@ -89,8 +89,14 @@
   --mel-shadow-handle: 0px 4px 4px rgb(var(--mel-shadow-rgb) / 0.32);
   --mel-shadow-menu: 0px 8px 32px rgb(var(--mel-shadow-rgb) / 0.24);
   --mel-shadow-marker-active: 0px 4px 16px rgb(var(--mel-shadow-rgb) / 0.32);
-  --mel-shadow-toggle-inset: inset 0 0 8px rgb(var(--mel-shadow-rgb) / 0.16);
   --mel-shadow-flyer-label: 0px -4px 10px rgb(var(--mel-shadow-rgb) / 0.15);
+
+  /* Effects de Figma (D-358): sombras geométricas del color de su dueño al 16%
+     (`Effects/Shadow/Tinted`, `Effects/Shadow/Red`). Hoy las usan los
+     marcadores del mapa. Siguen al tema solas: `--mel-bg-tinted` y
+     `--mel-bg-red` ya cambian en `.dark`. */
+  --mel-shadow-tinted: color-mix(in srgb, var(--mel-bg-tinted) 16%, transparent);
+  --mel-shadow-red: color-mix(in srgb, var(--mel-bg-red) 16%, transparent);
 
   /* Equivalentes a las utilidades genéricas de Tailwind (misma geometría),
      recoloreadas al primitivo del sitio en vez del negro por defecto. */
@@ -1311,4 +1317,13 @@ html::view-transition-new(mel-slider) {
 [data-mel-tocable].mel-pulsado .mel-link-active {
   color: var(--mel-text-red);
   transition: none;
+}
+
+/* Anillo de foco de los botones (D-358, Figma «State=Focus»): 2px del color
+   `border-focus` a 2px del botón. Solo con teclado (`:focus-visible`): con
+   ratón o dedo no sale. Lo llevan los estados de `lib/ds.ts` y los botones
+   que no los usan; para cambiar el anillo de todos, aquí. */
+.mel-foco:focus-visible {
+  outline: 2px solid var(--mel-border-focus);
+  outline-offset: 2px;
 }

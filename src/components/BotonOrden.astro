@@ -18,8 +18,10 @@
  * archivos sueltos porque se cambian los tres a la vez desde JS y así no hay
  * que ir a buscarlos a otro sitio.
  */
+import { PRIMARIO_ESTADOS } from '../lib/ds';
 ---
 
+<!-- Estados y sin sombra: «Button» Filled Tinted 48 de Figma (D-358). -->
 <!-- `fixed` y no `sticky`: la galería y la lista son contenedores con scroll
      propio, así que un pegajoso se quedaría dentro de su caja. A 16px del borde
      derecho y 32px del inferior (Figma).
@@ -39,7 +41,7 @@
   id="boton-orden"
   type="button"
   data-visible="false"
-  class="fixed right-[16px] bottom-[32px] z-[120] size-[48px] items-center justify-center backdrop-blur-[2px] shadow-[var(--mel-shadow-button)] bg-mel-bg-tinted hover:bg-mel-bg-red active:bg-mel-bg-soft-brown text-mel-text-on-tinted transition-colors duration-200 cursor-pointer select-none"
+  class={`fixed right-[16px] bottom-[32px] z-[120] size-[48px] items-center justify-center backdrop-blur-[2px] transition-colors duration-200 cursor-pointer select-none ${PRIMARIO_ESTADOS}`}
   data-node-id="1085:47259"
 >
   <!-- Los tres iconos viajan en el marcado y JS solo enseña uno. Así no hay que

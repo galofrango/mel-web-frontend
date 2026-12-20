@@ -8061,3 +8061,58 @@ arreglar un color de botón sin cambiar los enlaces.
 **Verificación**: `npm run build`; cada clase de color usada en `src/` existe en el CSS
 compilado (comprobado una a una); portada en claro y oscuro, y el botón del estado
 vacío en oscuro con su hover rojo y texto oscuro.
+
+## D-358 · Botones con los estados de Figma, sin sombra; marcadores y selector al día
+
+**Contexto (20/12/2026).** El componente «Button» de Figma (111:3929) se rehízo con
+el propietario: estados Resting / Hover / Pressed / Focus / Disabled por tono, borde
+de 1px en todos, tallas 48 y 40, texto Lead y sin sombra «hasta nueva orden». La web
+lo copia.
+
+**Dónde se cambia un color de botón.** En `src/lib/ds.ts`: `PRIMARIO_ESTADOS`
+(Filled Tinted) y `PHANTOM_ESTADOS` (Ghost Tinted). Todos los botones con relleno
+tinted tiran de ahí: `IconButton`, `BotonOrden`, el botón del estado vacío, el de
+modo de color del menú lateral y la X del visor de la ficha (estos dos últimos
+estaban escritos a mano con su propio hover). El anillo de foco es la clase
+`.mel-foco` de `global.css` (2px `border-focus` a 2px del botón, solo con teclado).
+
+**Lo que se ve distinto.**
+- **Hover de los botones tinted**: ya no salta al rojo; aclara el mismo tono (LE 700
+  de día, LE 200 de noche) y el pulsado lo oscurece (LE 900 / LE 50). Es lo que dice
+  Figma para «Filled Tinted».
+- **Botones fantasma** (los iconos sueltos de cabecera): en hover sale la placa
+  `bg-tinted-ghost` detrás y el icono pasa a `text-subtle`; pulsado, placa y
+  `text-default`. Antes el hover solo ponía el icono en rojo.
+- **Sin sombra** en IconButton, BotonOrden, botón del estado vacío, botón de modo de
+  color, X del visor y la pieza activa del selector Galería/Mapa/Lista.
+- **Botón del estado vacío**: texto Lead (era `typo-button`), 48px de alto (eran 52).
+- **Compartir**: texto Lead, 40px de alto, 136 de ancho fijo y alineado a la
+  DERECHA — el icono queda siempre a 16px del borde y el texto se come el relleno de
+  la izquierda, así el icono no se mueve al pasar a «Copiado». El texto sobre la
+  tinta y sobre «Copiado» pasa a `text-on-red`.
+- **Selector Galería/Mapa/Lista** (Figma «Toggle Selector V1»): fuera el grabado
+  interior y el borde; en su lugar un trazo exterior de 4px del color del fondo
+  (`outline`, que no ocupa sitio, como el «Outside» de Figma). Pulsado de las
+  pestañas inactivas: placa `surface-far`.
+- **Marcadores del mapa**: la sombra plana es del color de su dueño al 16%
+  (`--mel-shadow-tinted` en reposo, `--mel-shadow-red` en hover y activo; Figma
+  `Effects/Shadow/*`) con el desenfoque de Figma. Antes era TINTED 400 al 40% y LE 400
+  al 24/40%. En modo oscuro sigue oculta (D-243): el token de Figma daría una mancha
+  clara sobre el mapa oscuro, que es justo lo que D-243 quitó.
+
+**Arreglo de paso.** Al botón del estado «sin resultados» le faltaba un espacio entre
+`empty-state-clear-btn` y `inline-flex`, así que no tenía ninguna de las dos clases:
+no se dibujaba como botón y su clic no limpiaba la búsqueda en el sitio (navegaba a la
+portada). Ahora sí.
+
+**Lo que no entra.** Las tallas 48/40 del IconButton y los iconos nuevos van con
+D-359. `PHANTOM_ESTADOS_GRUPO` (hueco de icono del Menu Item) no se toca: en Figma es
+otro componente. Los botones de `/panel` (herramienta interna) siguen como estaban. El
+halo de los grupos de marcadores de Figma no existe aún en la web (diseño del cluster
+pendiente).
+
+**Verificación**: build; clases nuevas presentes en el CSS compilado; en Chromium,
+botón del estado vacío (48px, Lead, sin sombra, hover y anillo de foco con teclado),
+selector y Compartir medidos (136×40, icono a 16px) con su tinta; en WebKit, ficha con
+Compartir en hover y portada en oscuro. Los marcadores no se pudieron ver en local
+(Google Maps no carga en el puerto de pruebas): se comprueban en producción.

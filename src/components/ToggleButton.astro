@@ -11,7 +11,7 @@ const { label, active = false, dataView = "", class: className = "" } = Astro.pr
 <button 
   class:list={[
     "toggle-btn",
-    "flex items-center justify-center h-[48px] flex-1 min-w-0 cursor-pointer border-none outline-none bg-transparent transition-all duration-200 relative",
+    "flex items-center justify-center h-[48px] flex-1 min-w-0 cursor-pointer border-none bg-transparent mel-foco transition-all duration-200 relative",
     active ? "toggle-btn-active" : "toggle-btn-inactive",
     className
   ]}
@@ -32,5 +32,9 @@ const { label, active = false, dataView = "", class: className = "" } = Astro.pr
 <style>
   .toggle-btn-inactive:hover span {
     color: var(--mel-text-tinted);
+  }
+  /* Pulsado (Figma «Button / Toggle V1», State=Pressed): placa surface-far. */
+  .toggle-btn-inactive:active {
+    background-color: var(--mel-surface-far);
   }
 </style>

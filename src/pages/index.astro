@@ -1305,7 +1305,10 @@ const tags = [
     right: 11%;
     bottom: -4px;
     height: 8px;
-    background-color: color-mix(in srgb, var(--mel-primitive-tinted-400) 40%, transparent);
+    /* D-358: el color de su dueño al 16% (Figma `Effects/Shadow/Tinted`) y el
+       desenfoque de 2 de Figma, que en CSS es la mitad. */
+    background-color: var(--mel-shadow-tinted);
+    filter: blur(1px);
     clip-path: polygon(10% 0, 90% 0, 100% 100%, 0% 100%);
     pointer-events: none;
     /* Acompaña al despegue del marcador (D-240) con la misma duración y
@@ -1358,8 +1361,8 @@ const tags = [
        original (D-250, afinado por el propietario desde el 60% del primer
        intento; antes eran solo 4px por lado y apenas se notaba): en reposo
        ocupa el 78% del wrapper (11% de margen por lado), así que el 72% de
-       eso son 56,2% de ancho → 21,9% de margen por cada lado, centrada. Y 16 puntos menos de opacidad (40% → 24%), para que se lea
-       como que queda más lejos y más pequeña. Va aquí dentro, con el resto
+       eso son 56,2% de ancho → 21,9% de margen por cada lado, centrada. Desde D-358 no se aclara: pasa al rojo al 16%
+       como en Figma (antes bajaba de 40% a 24%). Va aquí dentro, con el resto
        del realce de ratón: fuera del media query, el "hover" que el móvil
        simula al tocar la dejaría encogida y clara hasta el siguiente toque
        en otro sitio (la misma trampa de D-232). El estado `.active` no
@@ -1368,7 +1371,7 @@ const tags = [
     .mel-marker-wrapper:hover .mel-marker-shadow {
       left: 21.9%;
       right: 21.9%;
-      background-color: color-mix(in srgb, var(--mel-primitive-le-400) 24%, transparent);
+      background-color: var(--mel-shadow-red);
     }
   }
 
@@ -1387,7 +1390,7 @@ const tags = [
      aclara — eso es propio del hover, que es un realce de paso; el activo es
      un estado que se queda. El hover vive en el media query de arriba. */
   .mel-marker-wrapper.active .mel-marker-shadow {
-    background-color: color-mix(in srgb, var(--mel-primitive-le-400) 40%, transparent);
+    background-color: var(--mel-shadow-red);
   }
 
   /* MODO OSCURO (D-243). La sombra plana desaparece en TODOS los estados: es

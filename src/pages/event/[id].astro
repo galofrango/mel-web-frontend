@@ -291,6 +291,7 @@ const imagenCompartir = urlCompartir ? {
   alt: `Cartel de ${eventData.title}`,
 } : undefined;
 
+import { PRIMARIO_ESTADOS } from '../../lib/ds';
 ---
 <Layout title={eventData.title} description={descripcionCompartir || undefined} imagen={imagenCompartir}>
   <!-- El compás del morphing del cartel: 0,5 s y esta curva. Va con `set:html` porque el nombre
@@ -747,7 +748,7 @@ const imagenCompartir = urlCompartir ? {
         <!-- Close Button (40px, offset half-outside the top-right corner) -->
         <button
           id="overlay-close-btn"
-          class="absolute -top-5 -right-5 max-[479px]:top-[calc(env(safe-area-inset-top)+12px)] max-[479px]:right-4 w-10 h-10 bg-mel-bg-tinted text-mel-text-on-tinted hover:bg-mel-bg-red flex items-center justify-center shadow-[0px_4px_8px_rgba(38,31,31,0.32)] border-none cursor-pointer z-50 transition-colors"
+          class={`absolute -top-5 -right-5 max-[479px]:top-[calc(env(safe-area-inset-top)+12px)] max-[479px]:right-4 w-10 h-10 flex items-center justify-center cursor-pointer z-50 transition-colors ${PRIMARIO_ESTADOS}`}
           aria-label="Cerrar vista grande"
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">

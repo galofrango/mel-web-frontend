@@ -7,19 +7,23 @@ interface Props {
 
 const { class: className = "" } = Astro.props;
 ---
+<!-- D-358 (Figma «Toggle Selector V1»): sin grabado interior, sin borde y sin
+     sombra en la pieza activa. En su lugar, un trazo EXTERIOR de 4px del mismo
+     color del fondo (en Figma, `Surface/Mid` 4px «Outside»): `outline` y no
+     `border` porque no ocupa sitio, igual que el trazo exterior de Figma. -->
 <div 
   class:list={[
     "toggle-selector relative flex items-center bg-mel-surface-mid select-none h-[48px] w-full min-w-[320px]",
     className
   ]}
-  style="border: 1px solid var(--mel-border-default); box-shadow: var(--mel-shadow-toggle-inset);"
+  style="outline: 4px solid var(--mel-surface-mid);"
   id="toggle-selector-container"
   data-node-id="Toggle Selector V1"
 >
   <!-- Sliding active indicator background -->
   <div 
     id="toggle-active-indicator" 
-    class="absolute top-0 bottom-0 left-0 w-1/3 bg-mel-bg-tinted shadow-[var(--mel-shadow-button)] transition-transform duration-300 ease-out z-5"
+    class="absolute top-0 bottom-0 left-0 w-1/3 bg-mel-bg-tinted transition-transform duration-300 ease-out z-5"
     style="transform: translate3d(0,0,0);"
   ></div>
 

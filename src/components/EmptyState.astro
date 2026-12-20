@@ -60,6 +60,7 @@ const displayDescription = description ?? cfg.description;
 const displayButtonText = buttonText ?? cfg.button;
 const imageSrc = cfg.image;
 const imgFitClass = cfg.fit;
+import { PRIMARIO_ESTADOS } from '../lib/ds';
 ---
 
 <div 
@@ -113,12 +114,13 @@ const imgFitClass = cfg.fit;
     </p>
   </div>
 
-  <!-- Action Button -->
+  <!-- Action Button — «Button» de Figma, Filled Tinted 48 (D-358): texto Lead,
+       48px de alto, sin sombra; estados en `lib/ds.ts`. -->
   {showButton && (
     <a
       href={buttonLink}
       id={variant === "construction" ? "empty-state-back-btn" : undefined}
-      class={`typo-button ${variant ==="no-results" ?"empty-state-clear-btn" :""}inline-flex gap-[8px] items-center justify-center px-[24px] py-[12px] bg-mel-bg-tinted border border-mel-border-tinted text-mel-text-on-tinted no-underline hover:bg-mel-bg-red hover:border-mel-border-red hover:text-mel-text-on-red transition-colors duration-200 cursor-pointer shadow-[var(--mel-shadow-sm)]`}
+      class={`typo-lead ${variant ==="no-results" ?"empty-state-clear-btn " :""}inline-flex gap-[8px] items-center justify-center h-[48px] px-mel-24 no-underline transition-colors duration-200 cursor-pointer ${PRIMARIO_ESTADOS}`}
       data-node-id="821:72737"
       data-name="Button"
     >
