@@ -9,16 +9,14 @@
  *   teléfono, cambiar solo el color del icono no avisaba de nada).
  * Los colores de cada estado viven en `lib/ds.ts` (D-358).
  *
- * Size norms:
- * - size=40: Houses a 24px icon with 3px stroke width
- * - size=24: Houses a 16px icon with 2px stroke width
+ * Tallas: 48 (icono de 32) y 40 (icono de 24). Iconos Material (Icon.astro).
  */
 import Icon from './Icon.astro';
 import { PHANTOM_ESTADOS, PRIMARIO_ESTADOS } from '../lib/ds';
 
 interface Props {
-  icon: 'x' | 'search' | 'chevron-left' | 'chevron-right' | 'menu' | 'share';
-  size?: 40 | 24;
+  icon: string;
+  size?: 48 | 40;
   type?: 'primary' | 'phantom';
   variant?: 'ghost' | 'outline'; // Legacy mapping
   class?: string;
@@ -45,10 +43,10 @@ const {
 // Determine final DS type
 const finalType = propType || (variant === 'ghost' ? 'phantom' : 'primary');
 
-// Determine dimensions
-const sizeClasses = size === 40 ? 'w-10 h-10' : 'w-6 h-6';
-const iconSize = size === 40 ? 24 : 16;
-const strokeWidth = size === 40 ? 3 : 2;
+// Tallas de Figma (D-359): 48 con Icon/32 y 40 con Icon/24. La de 24 se retiró:
+// donde iba, Figma pone ahora el icono suelto.
+const sizeClasses = size === 48 ? 'w-12 h-12' : 'w-10 h-10';
+const iconSize = size === 48 ? 32 : 24;
 
 // Tokens de estado (Resting/Hover/Pressed según Figma 111:3929). Viven en
 // `lib/ds.ts` y no aquí porque MenuItem.astro necesita los mismos y no puede
@@ -65,7 +63,7 @@ const variantClasses = finalType === 'primary'
     class={`flex items-center justify-center cursor-pointer transition-all duration-200 shrink-0 no-underline ${sizeClasses} ${variantClasses} ${className}`}
     aria-label={ariaLabel}
   >
-    <Icon icon={icon} size={iconSize} strokeWidth={strokeWidth} />
+    <Icon icon={icon} size={iconSize} />
   </a>
 ) : (
   <button
@@ -74,6 +72,6 @@ const variantClasses = finalType === 'primary'
     aria-label={ariaLabel}
     data-mel-instantaneo={instantaneo ? '' : undefined}
   >
-    <Icon icon={icon} size={iconSize} strokeWidth={strokeWidth} />
+    <Icon icon={icon} size={iconSize} />
   </button>
 )}

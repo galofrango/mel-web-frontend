@@ -62,7 +62,7 @@ import { PRIMARIO_ESTADOS } from '../lib/ds';
           </p>
         </div>
         <div class="w-6 h-6 flex items-center justify-center shrink-0 text-mel-text-tinted group-hover:text-mel-text-red group-active:text-mel-text-red transition-colors duration-200">
-          <Icon icon="chevron-right" size={16} strokeWidth={2} />
+          <Icon icon="chevron_right" size={24} />
         </div>
         <div class="absolute bottom-0 left-[24px] right-[24px] h-[1px] bg-mel-border-default"></div>
       </a>
@@ -75,7 +75,7 @@ import { PRIMARIO_ESTADOS } from '../lib/ds';
           </p>
         </div>
         <div class="w-6 h-6 flex items-center justify-center shrink-0 text-mel-text-tinted group-hover:text-mel-text-red group-active:text-mel-text-red transition-colors duration-200">
-          <Icon icon="chevron-right" size={16} strokeWidth={2} />
+          <Icon icon="chevron_right" size={24} />
         </div>
         <div class="absolute bottom-0 left-[24px] right-[24px] h-[1px] bg-mel-border-default"></div>
       </a>
@@ -91,22 +91,9 @@ import { PRIMARIO_ESTADOS } from '../lib/ds';
       aria-label="Cambiar modo color"
       data-node-id="550:69887"
     >
-      <!-- Lucide Moon Icon (Active in Light theme) -->
-      <svg class="moon-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
-      </svg>
-      <!-- Lucide Sun Icon (Active in Dark theme) -->
-      <svg class="sun-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="4"></circle>
-        <path d="M12 2v2"></path>
-        <path d="M12 20v2"></path>
-        <path d="m4.93 4.93 1.41 1.41"></path>
-        <path d="m17.66 17.66 1.41 1.41"></path>
-        <path d="M2 12h2"></path>
-        <path d="M20 12h2"></path>
-        <path d="m6.34 17.66-1.41 1.41"></path>
-        <path d="m19.07 4.93-1.41 1.41"></path>
-      </svg>
+      <!-- Luna en claro y sol en oscuro (Material dark_mode / light_mode, D-359). -->
+      <span class="moon-icon"><Icon icon="dark_mode" size={24} /></span>
+      <span class="sun-icon"><Icon icon="light_mode" size={24} /></span>
     </button>
     
     <!-- Copy Text -->
@@ -235,11 +222,11 @@ import { PRIMARIO_ESTADOS } from '../lib/ds';
     display: none;
   }
   #color-mode-toggle .moon-icon {
-    display: block;
+    display: flex;
   }
 
   :global(.dark) #color-mode-toggle .sun-icon {
-    display: block !important;
+    display: flex !important;
   }
   :global(.dark) #color-mode-toggle .moon-icon {
     display: none !important;

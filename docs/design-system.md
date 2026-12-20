@@ -66,6 +66,17 @@ El modo oscuro se activa mediante la clase `.dark` en la etiqueta `<html>`, pers
 
 ---
 
+## Iconos (D-359)
+
+**Material Symbols Sharp**, el conjunto «Icon» de Figma (1649:25987): 20 iconos, escritos por su nombre (`close`, `search`, `chevron_right`, `clock_arrow_down`…) con la fuente `MEL Iconos`, que los convierte en dibujo. Es un recorte propio de 9 KB con solo esos 20, servido desde nuestro dominio (`public/vendor/material-symbols-sharp-v388/`, con un LEEME para rehacerlo); **nunca** desde fonts.googleapis.com (RGPD). Un nombre que no esté en el recorte sale como texto: para un icono nuevo, rehacer el recorte.
+
+- Componente: `<Icon icon="close" size={24} />`. En HTML hecho desde JS: `<span class="mel-icono" style="font-size:16px" aria-hidden="true">arrow_upward</span>`.
+- Tallas como Figma: Icon/32 (Medium, en botones de 48), Icon/24, Icon/20 (botones con texto) e Icon/16 (cabecera de tabla). El grosor óptico (eje opsz) sigue al tamaño solo.
+- **Grado −25 en oscuro** (`.dark .mel-icono` en `global.css`): un icono claro sobre fondo oscuro parece más grueso; Material lo compensa.
+- Quedan dibujados a mano, porque no son iconos del conjunto: los triángulos del deslizador, el punto de las etiquetas, las flechitas de `Link`, el logotipo y los iconos de `/panel`.
+
+---
+
 ## Sombras, Dims y Elevaciones
 
 **Un único primitivo para TODAS las sombras y scrims del sitio: Tinted 950** (`hsla(345,20%,8%)` ≈ `#181012`). No se usan negros sueltos (`rgba(0,0,0,…)`) ni granates ad-hoc (`rgba(38,31,31,…)`, `rgba(25,6,9,…)`, etc.): quedaron unificados. Definido en `global.css` como canales separados por espacio para poder variar la opacidad con la sintaxis `rgb(… / alpha)`:
@@ -241,14 +252,14 @@ ficha, donde hay una sola.
 | `<TagWithLink />` | Default / Disabled | Etiqueta de metadata (*OVERLINE + Valor*) con truncado mediante `ellipsis` obligatorio. |
 | `<Link />` | Default / Hover / Disabled | Enlace Lora con subrayado animado `scaleX` (0→1) en hover e icono de chevron deslizante opcional. |
 | `<BotonCompartir />` | Resting / Hover / Active («Copiado») | Figma 1356:62123 (D-306). Borde `bg-tinted`; hover `bg-red` (solo puntero fino); Active con fondo `bg-red`, texto `text-on-tinted` y el icono convertido en ✓. **Ancho fijo de 136 px en todos los estados** (base 8). Solo escritorio (lg+): copia el enlace oficial de la ficha. *Sustituye a `<LikeButton />` («Me presta»), retirado en D-306 hasta decidir qué hacer con él; recuperable desde v1.4.0.* |
-| Icono `share` (`Icon.astro`) | Compartir ⇄ ✓ | Lucide «share» cuya punta (3 puntos) se transforma en la ✓ de Lucide «check» (3 puntos) con SMIL en 300 ms; caja y palo se desvanecen con la clase `mel-copiado` en un antepasado. Con «reducir movimiento», cambio sin animación. Primer icono animado del sitio: es el patrón para los siguientes (D-306). |
+| Icono `share` (`Icon.astro`, D-359) | Compartir ⇄ ✓ | Dos iconos Material apilados (`ios_share` y `check`); con `.mel-copiado` en el botón uno se funde en el otro (300 ms de ida, 500 de vuelta). Sustituye a la animación SMIL de D-306. |
 | `<SideMenu />` | Abierto / Cerrado | Panel lateral deslizable (496px) con selector de tema, disparo de intro y badge *"Nuevo"*. |
 | `<FlyerCard />` | Resting / Hover | Tarjeta de la galería con escala ligera `scale-[1.02]` en reposo → `1.04` en hover, overlay de rayas y barra inferior informativa. |
 | `<EventCardList />` | Default / Hover | Fila compacta de evento (miniatura 56×56 en fit sobre fondo secundario, título, fecha, chevron). Réplica JS en `buildEventCardListHtml()`. Usada en el panel del mapa y en la Lista en móvil. |
 | `<BottomSheetHeader />` | — | Cabecera decorativa reutilizable de bottom sheets (Figma `269:11222`): tirador **rectangular** (80×5, sin redondear) + pliegue diagonal en la esquina superior derecha. El recorte del pliegue lo aporta el `clip-path` del contenedor del sheet; el componente pinta el tirador y la sombra del pliegue (SVG `feGaussianBlur`, `mix-blend-multiply`). Escala en horizontal sin límite. **Nada redondeado.** |
 | Interruptor de `/panel` (D-189) | Apagado / Encendido / Desactivado | Rótulo (H4) + carril de 80×32 (`surface-mid`, borde por `outline` para que el carril mida 80 exactos) con manija de 40×32 en `bg-tinted`, sombra y check blanco. Se desplaza con `transform: translateX(40px)` — nunca con `left` (regla 2). **Todo su estado visual cuelga de `aria-checked`**, en `global.css`: el aspecto y lo que se anuncia salen del mismo atributo. No es un componente `.astro` todavía; hoy solo existe en `panel.astro` (Figma 1249:58237). |
 | Globo de notas de `/panel` (D-188) | Abierto / Cerrado | `<div popover>` nativo con el formato del banner de sección (`banner-warning-bg` + borde `banner-warning-border`), 440px de ancho y `white-space: pre-wrap`. Capa superior del navegador — imprescindible: la tabla scrollea en horizontal y una caja dentro de una celda saldría recortada. Se ancla **por bordes** a su botón (`right`/`bottom`), porque al colocarlo aún no tiene medidas. |
-| `<IconButton />` (D-081, D-358) | `type`: Primary / Phantom · `size`: 40 / 24 · Resting / Hover / Pressed / Focus / Disabled | Figma «Button» (`111:3929`). Primary = Filled Tinted, Phantom = Ghost Tinted; los colores de cada estado viven en `src/lib/ds.ts` (`PRIMARIO_ESTADOS`, `PHANTOM_ESTADOS`), que comparten todos los botones tinted del sitio. Sin sombra (D-358). Borde de 1px transparente y anillo de foco `.mel-foco`. `size=40` aloja icono de 24px; `size=24`, de 16px. Prop `href` opcional renderiza `<a>`. Icono puro sin botón en `<Icon />` (p. ej. `MenuItem.astro`). |
+| `<IconButton />` (D-081, D-358) | `type`: Primary / Phantom · `size`: 48 / 40 · Resting / Hover / Pressed / Focus / Disabled | Figma «Button» (`111:3929`). Primary = Filled Tinted, Phantom = Ghost Tinted; los colores de cada estado viven en `src/lib/ds.ts` (`PRIMARIO_ESTADOS`, `PHANTOM_ESTADOS`), que comparten todos los botones tinted del sitio. Sin sombra (D-358). Borde de 1px transparente y anillo de foco `.mel-foco`. `size=48` aloja icono de 32px (Medium) y `size=40`, de 24px (D-359; la talla 24 se retiró). Prop `href` opcional renderiza `<a>`. Icono puro sin botón en `<Icon />` (p. ej. `MenuItem.astro`). |
 
 ---
 

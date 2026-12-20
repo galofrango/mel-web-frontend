@@ -1327,3 +1327,64 @@ html::view-transition-new(mel-slider) {
   outline: 2px solid var(--mel-border-focus);
   outline-offset: 2px;
 }
+
+/* Iconos (D-359): Material Symbols Sharp, recorte propio de 20 iconos servido
+   desde nuestro dominio (ver el LEEME de la carpeta). El nombre de familia va
+   escrito a mano y es correcto: esta fuente NO pasa por `fonts` de Astro, así
+   que no lleva sufijo (la regla 17 de AGENTS.md es para Space Grotesk y Lora).
+   `block`: mientras carga no se ve nada, en vez del nombre del icono en texto.
+   Se precarga en Layout.astro. */
+@font-face {
+  font-family: 'MEL Iconos';
+  src: url('/vendor/material-symbols-sharp-v388/mel-iconos.woff2') format('woff2');
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: block;
+}
+
+.mel-icono {
+  font-family: 'MEL Iconos';
+  font-weight: 400;
+  font-style: normal;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  overflow: hidden;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  flex-shrink: 0;
+  user-select: none;
+  font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+  font-variation-settings: 'GRAD' 0;
+}
+/* Grado −25 de noche: un icono claro sobre fondo oscuro parece más grueso de lo
+   que es; Material lo compensa adelgazándolo un poco. */
+.dark .mel-icono {
+  font-variation-settings: 'GRAD' -25;
+}
+
+/* Compartir ⇄ ✓ (D-359): los dos iconos apilados; con `.mel-copiado` en el
+   botón, uno se funde en el otro. Ida 300 ms, vuelta 500 (D-328). */
+.mel-icono-compartir {
+  display: inline-grid;
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+}
+.mel-icono-compartir > .mel-icono {
+  grid-area: 1 / 1;
+  font-size: inherit;
+  font-weight: inherit;
+  transition: opacity 500ms ease;
+}
+.mel-compartir-check { opacity: 0; }
+.mel-copiado .mel-compartir-flecha { opacity: 0; transition-duration: 300ms; }
+.mel-copiado .mel-compartir-check { opacity: 1; transition-duration: 300ms; }
+@media (prefers-reduced-motion: reduce) {
+  .mel-icono-compartir > .mel-icono { transition: none; }
+}

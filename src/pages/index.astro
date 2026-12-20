@@ -849,7 +849,7 @@ const tags = [
                   <div class="flex items-center justify-between gap-1">
                     <span>evento</span>
                     <span class="sort-icon text-mel-text-tinted shrink-0">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 15 12 20 17 15"></polyline><polyline points="7 9 12 4 17 9"></polyline></svg>
+                      <span class="mel-icono" style="font-size:16px" aria-hidden="true">unfold_more</span>
                     </span>
                   </div>
                 </th>
@@ -857,7 +857,7 @@ const tags = [
                   <div class="flex items-center justify-between gap-1">
                     <span>fecha</span>
                     <span class="sort-icon text-mel-text-tinted shrink-0">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 15 12 20 17 15"></polyline><polyline points="7 9 12 4 17 9"></polyline></svg>
+                      <span class="mel-icono" style="font-size:16px" aria-hidden="true">unfold_more</span>
                     </span>
                   </div>
                 </th>
@@ -865,7 +865,7 @@ const tags = [
                   <div class="flex items-center justify-between gap-1">
                     <span>lugar</span>
                     <span class="sort-icon text-mel-text-tinted shrink-0">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 15 12 20 17 15"></polyline><polyline points="7 9 12 4 17 9"></polyline></svg>
+                      <span class="mel-icono" style="font-size:16px" aria-hidden="true">unfold_more</span>
                     </span>
                   </div>
                 </th>
@@ -873,7 +873,7 @@ const tags = [
                   <div class="flex items-center justify-between gap-1">
                     <span>localidad</span>
                     <span class="sort-icon text-mel-text-tinted shrink-0">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 15 12 20 17 15"></polyline><polyline points="7 9 12 4 17 9"></polyline></svg>
+                      <span class="mel-icono" style="font-size:16px" aria-hidden="true">unfold_more</span>
                     </span>
                   </div>
                 </th>
@@ -881,7 +881,7 @@ const tags = [
                   <div class="flex items-center justify-between gap-1">
                     <span>organiza</span>
                     <span class="sort-icon text-mel-text-tinted shrink-0">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 15 12 20 17 15"></polyline><polyline points="7 9 12 4 17 9"></polyline></svg>
+                      <span class="mel-icono" style="font-size:16px" aria-hidden="true">unfold_more</span>
                     </span>
                   </div>
                 </th>
@@ -889,7 +889,7 @@ const tags = [
                   <div class="flex items-center justify-between gap-1">
                     <span>diseño</span>
                     <span class="sort-icon text-mel-text-tinted shrink-0">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 15 12 20 17 15"></polyline><polyline points="7 9 12 4 17 9"></polyline></svg>
+                      <span class="mel-icono" style="font-size:16px" aria-hidden="true">unfold_more</span>
                     </span>
                   </div>
                 </th>
@@ -2065,7 +2065,7 @@ const tags = [
         <p class="typo-body-roman text-mel-text-subtle">${escHtml(formatFechaDMY(evt.fecha))}</p>
       </div>
       <div class="shrink-0 size-[24px] flex items-center justify-center text-mel-text-tinted group-hover:text-mel-text-red group-active:text-mel-text-red transition-colors duration-200">
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 12L10 8L6 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="mel-icono" style="font-size:24px" aria-hidden="true">chevron_right</span>
       </div>
       ${showDivider ? '<div class="absolute bottom-[0.5px] h-0 left-6 right-6 sm:left-12 sm:right-12 lg:left-6 lg:right-6 border-b border-mel-border-default"></div>' : ''}
     `;
@@ -4340,7 +4340,7 @@ const tags = [
                   </div>
                   <span class="typo-lead text-mel-text-tinted hover:text-mel-text-red transition-colors duration-200 cursor-pointer event-title-link marquee-cell flex-1 min-w-0" data-id="${item.idMel}">
                     <span class="marquee-inner">${escHtml(item.evento)}<span class="table-link-underline"></span></span>
-                    <svg class="title-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    <span class="mel-icono title-chevron" style="font-size:16px" aria-hidden="true">chevron_right</span>
                   </span>
                 </div>
               </td>
@@ -7628,11 +7628,11 @@ const tags = [
       if (h.dataset.col === currentSortCol) {
         iconSpan.className = 'sort-icon text-mel-text-red shrink-0';
         iconSpan.innerHTML = currentSortDir === 'asc'
-          ? `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>`
-          : `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>`;
+          ? `<span class="mel-icono" style="font-size:16px" aria-hidden="true">arrow_upward</span>`
+          : `<span class="mel-icono" style="font-size:16px" aria-hidden="true">arrow_downward</span>`;
       } else {
         iconSpan.className = 'sort-icon text-mel-text-tinted shrink-0';
-        iconSpan.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 15 12 20 17 15"></polyline><polyline points="7 9 12 4 17 9"></polyline></svg>`;
+        iconSpan.innerHTML = `<span class="mel-icono" style="font-size:16px" aria-hidden="true">unfold_more</span>`;
       }
     });
   }

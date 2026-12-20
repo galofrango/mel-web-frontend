@@ -1,89 +1,48 @@
 ---
 /**
- * Icon.astro
- * Raw Lucide-style icon paths (lucide.dev, MIT), hand-copied as inline SVG —
- * no external icon font/library dependency. Shared by IconButton.astro (which
- * wraps one of these in the DS button chrome) and by MenuItem.astro (which
- * needs the bare icon markup, not a nested <button>, since it's already a
- * button itself — nesting interactive elements is invalid HTML).
+ * Icon.astro — iconos Material Symbols Sharp (D-359), el conjunto «Icon» de
+ * Figma (1649:25987).
+ *
+ * Cada icono es su NOMBRE escrito con la fuente `MEL Iconos` (global.css): la
+ * fuente lo convierte en el dibujo (ligadura). Es un recorte propio de 9 KB con
+ * solo los 20 iconos que usamos, servido desde nuestro dominio
+ * (`public/vendor/material-symbols-sharp-v388/`). Para un icono nuevo hay que
+ * volver a pedir el recorte: un nombre que no está en él sale como texto.
+ *
+ * Tamaño = `size` en px. El grosor óptico (eje opsz) sigue al tamaño solo, y
+ * el grado (GRAD −25 en oscuro) lo pone `.dark` en global.css. Como Figma:
+ * Icon/32 es Medium (500); Icon/24, /20 y /16, Regular.
+ *
+ * Los nombres viejos (`x`, `chevron-left`…) se aceptan para no tocar cada
+ * llamada; el resto se escribe ya con el nombre de Material.
+ *
+ * `share` lleva dos iconos apilados (ios_share y check): con la clase
+ * `mel-copiado` en un antepasado se funde al ✓ (CSS de global.css). Sustituye a
+ * la animación SMIL de D-306, que Galo dio por prescindible.
  */
 interface Props {
-  icon: 'x' | 'search' | 'chevron-left' | 'chevron-right' | 'menu' | 'share';
+  icon: string;
   size?: number;
-  strokeWidth?: number;
   class?: string;
 }
 
-const { icon, size = 24, strokeWidth = 2, class: className = '' } = Astro.props;
+const { icon, size = 24, class: className = '' } = Astro.props;
 
-// Compartir (lucide «share») que se transforma en ✓ (lucide «check»), D-306.
-// La punta de la flecha y la ✓ son las dos una línea de TRES puntos, así
-// que una se convierte en la otra punto a punto: (8,6)→(4,12),
-// (12,2)→(9,17), (16,6)→(20,6). La caja y el palo se desvanecen (CSS, con
-// la clase `mel-copiado` en cualquier antepasado). La animación es SMIL
-// (`<animate>`) y no CSS porque los puntos de una línea no se pueden
-// animar con CSS en Safari; SMIL sí, en todos. La arranca quien la usa,
-// con `beginElement()` sobre `.mel-a-check` o `.mel-a-share` (ver
-// `transformarIconoCompartir` en event/[id].astro).
+const ALIAS: Record<string, string> = {
+  'x': 'close',
+  'chevron-left': 'chevron_left',
+  'chevron-right': 'chevron_right',
+  'share': 'ios_share',
+};
+const nombre = ALIAS[icon] ?? icon;
+const estilo = `font-size:${size}px;${size >= 32 ? 'font-weight:500;' : ''}`;
 ---
 
-{icon === 'x' && (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width={strokeWidth} stroke-linecap="round" stroke-linejoin="round" class={className}>
-    <line x1="18" y1="6" x2="6" y2="18"></line>
-    <line x1="6" y1="6" x2="18" y2="18"></line>
-  </svg>
+{icon === 'share' ? (
+  <span class={`mel-icono-compartir ${className}`} style={estilo} aria-hidden="true">
+    <span class="mel-icono mel-compartir-flecha">ios_share</span>
+    <span class="mel-icono mel-compartir-check">check</span>
+  </span>
+) : (
+  <span class={`mel-icono ${className}`} style={estilo} aria-hidden="true">{nombre}</span>
 )}
-{icon === 'search' && (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width={strokeWidth} stroke-linecap="round" stroke-linejoin="round" class={className}>
-    <circle cx="11" cy="11" r="8"></circle>
-    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-  </svg>
-)}
-{icon === 'chevron-left' && (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width={strokeWidth} stroke-linecap="round" stroke-linejoin="round" class={className}>
-    <polyline points="15 18 9 12 15 6"></polyline>
-  </svg>
-)}
-{icon === 'chevron-right' && (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width={strokeWidth} stroke-linecap="round" stroke-linejoin="round" class={className}>
-    <polyline points="9 18 15 12 9 6"></polyline>
-  </svg>
-)}
-{icon === 'menu' && (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width={strokeWidth} stroke-linecap="round" stroke-linejoin="round" class={className}>
-    <line x1="3" y1="12" x2="21" y2="12"></line>
-    <line x1="3" y1="6" x2="21" y2="6"></line>
-    <line x1="3" y1="18" x2="21" y2="18"></line>
-  </svg>
-)}
-{icon === 'share' && (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width={strokeWidth} stroke-linecap="round" stroke-linejoin="round" class={`mel-icono-compartir ${className}`} aria-hidden="true">
-    <path class="mel-compartir-caja" d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
-    <line class="mel-compartir-palo" x1="12" y1="2" x2="12" y2="15"></line>
-    <polyline points="8 6 12 2 16 6">
-      <animate class="mel-a-check" attributeName="points" to="4 12 9 17 20 6" dur="300ms" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.2 0 0 1"></animate>
-      <animate class="mel-a-share" attributeName="points" to="8 6 12 2 16 6" dur="500ms" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.2 0 0 1"></animate>
-    </polyline>
-  </svg>
-)}
-
-<style>
-  /* La caja y el palo se van más rápido de lo que dura la transformación (300
-     ms), para que la ✓ se forme ya sola; y vuelven con algo de retraso, cuando
-     la punta ya ha subido (la vuelta dura 500 ms, D-328). */
-  .mel-compartir-caja,
-  .mel-compartir-palo {
-    transition: opacity 400ms ease-out 200ms;
-  }
-  :global(.mel-copiado) .mel-compartir-caja,
-  :global(.mel-copiado) .mel-compartir-palo {
-    opacity: 0;
-    transition: opacity 150ms ease-out;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .mel-compartir-caja,
-    .mel-compartir-palo {
-      transition: none !important;
-    }
-  }
-</style>

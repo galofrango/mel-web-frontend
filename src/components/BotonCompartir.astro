@@ -41,14 +41,14 @@ const { id, class: className = '' } = Astro.props;
 >
   <!-- `aria-live`: un lector de pantalla anuncia el «Copiado». -->
   <span class="boton-compartir-texto" aria-live="polite">Compartir</span>
-  <Icon icon="share" size={16} strokeWidth={2} class="shrink-0" />
+  <Icon icon="share" size={20} />
   <!-- La mancha: capa de color con la copia del texto. Escondida para los
        lectores de pantalla (el texto de verdad es el de arriba). -->
   <span class="boton-compartir-tinta" aria-hidden="true">
     <span class="boton-compartir-tinta-marco"><span class="boton-compartir-tinta-fondo"></span></span>
     <span class="boton-compartir-tinta-encima">
       <span class="boton-compartir-texto">Compartir</span>
-      <Icon icon="share" size={16} strokeWidth={2} class="shrink-0" />
+      <Icon icon="share" size={20} />
     </span>
   </span>
   <svg width="0" height="0" class="absolute" aria-hidden="true" focusable="false">

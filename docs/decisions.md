@@ -8116,3 +8116,47 @@ botón del estado vacío (48px, Lead, sin sombra, hover y anillo de foco con tec
 selector y Compartir medidos (136×40, icono a 16px) con su tinta; en WebKit, ficha con
 Compartir en hover y portada en oscuro. Los marcadores no se pudieron ver en local
 (Google Maps no carga en el puerto de pruebas): se comprueban en producción.
+
+## D-359 · Iconos Material Symbols Sharp servidos desde casa
+
+**Contexto (20/12/2026).** En Figma el conjunto «Icon» (1649:25987) pasó de Lucide a
+Material Symbols Sharp el 19/12 (Lucide descartado a medio plazo). La web dibujaba
+sus iconos a mano en SVG, copiados de Lucide. Ahora usa los mismos de Figma.
+
+**Cómo.** Una fuente: cada icono es su nombre en inglés (`close`, `search`…) y la
+fuente lo convierte en el dibujo. Se pidió a Google Fonts UNA vez un recorte con
+solo los 20 iconos del conjunto (9,2 KB, ejes de grosor óptico, peso 400–500 y
+grado), y se guarda en `public/vendor/material-symbols-sharp-v388/` con un LEEME
+que dice cómo rehacerlo. La web nunca llama a Google: mandar la IP de cada visita a
+fonts.googleapis.com es un problema de RGPD (el mismo motivo de D-284). Se precarga
+en `Layout.astro` y usa `font-display: block` para que mientras llega no asome el
+nombre del icono en texto.
+
+**Por qué fuente y no SVG sueltos.** Un SVG suelto pesa ~350 B, pero pierde dos
+ejes que Galo quería: el grosor óptico (el icono de 16 no es el de 32 encogido) y el
+grado, que de noche se baja a −25 para que el icono claro no parezca más gordo. Con
+la fuente las dos cosas son una línea de CSS.
+
+**Qué cambia en la web.**
+- `Icon.astro` reescrito: `<span class="mel-icono">nombre</span>` con el tamaño en px;
+  acepta los nombres viejos (`x`, `chevron-left`…) por alias.
+- **IconButton** con las tallas de Figma: 48 (icono de 32, Medium) y 40 (icono de 24).
+  La de 24 se retira.
+- **Botón de ordenar**: `clock_arrow_down` (ascendente), `shuffle` y `clock_arrow_up`
+  (descendente), a 32.
+- **Luna/sol** del menú: `dark_mode` / `light_mode`.
+- **Iconos sueltos** donde Figma ya no pone botón: chevrons de las tarjetas de la Lista
+  y del menú lateral a 24 (siguen cambiando de color con el estado, como hasta ahora);
+  cabecera de la tabla a 16 (`unfold_more`, `arrow_upward`, `arrow_downward`);
+  chevron del título en la tabla; chevron del acordeón de Info (`expand_more`); X del
+  visor de la ficha.
+- **Compartir ⇄ ✓**: fuera la animación SMIL de D-306 (Galo: se podía quitar). Ahora
+  son dos iconos apilados que se funden con la clase `mel-copiado`.
+
+**Lo que no entra.** Iconos que no son del conjunto: triángulos del deslizador, punto
+de las etiquetas, flechitas de `Link`, logotipo y los de `/panel`.
+
+**Verificación**: build; los 20 nombres se convierten en un solo dibujo de 1em
+(medido en Chromium, ninguno sale como texto); menú lateral en claro y oscuro (grado
+−25 aplicado), tabla con orden por fecha, Lista y botón de ordenar en móvil, Compartir
+⇄ ✓; en WebKit, Lista e Info en oscuro.

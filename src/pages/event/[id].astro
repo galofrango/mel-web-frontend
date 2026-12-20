@@ -292,6 +292,7 @@ const imagenCompartir = urlCompartir ? {
 } : undefined;
 
 import { PRIMARIO_ESTADOS } from '../../lib/ds';
+import Icon from '../../components/Icon.astro';
 ---
 <Layout title={eventData.title} description={descripcionCompartir || undefined} imagen={imagenCompartir}>
   <!-- El compás del morphing del cartel: 0,5 s y esta curva. Va con `set:html` porque el nombre
@@ -751,10 +752,7 @@ import { PRIMARIO_ESTADOS } from '../../lib/ds';
           class={`absolute -top-5 -right-5 max-[479px]:top-[calc(env(safe-area-inset-top)+12px)] max-[479px]:right-4 w-10 h-10 flex items-center justify-center cursor-pointer z-50 transition-colors ${PRIMARIO_ESTADOS}`}
           aria-label="Cerrar vista grande"
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
+          <Icon icon="close" size={24} />
         </button>
 
         <!-- Image Box: fills the modal, sliding track mirrors the main carousel's transition (no autoplay here) -->
@@ -1419,20 +1417,12 @@ import { PRIMARIO_ESTADOS } from '../../lib/ds';
       relojAviso = setTimeout(() => { w.dataset.visible = 'false'; }, 3000);
     }
 
-    // Compartir ⇄ ✓ (ver el icono `share` de Icon.astro). La ida en 300 ms y la
-    // vuelta en 500, más suave (D-328). Con «reducir movimiento» la animación
-    // dura 1 ms: es un cambio de golpe. No se escriben
-    // los puntos a mano porque, si ya corrió una animación con `fill="freeze"`,
-    // su valor congelado taparía lo escrito.
-    // El botón de escritorio lleva DOS iconos (el suyo y la copia de la mancha
-    // de tinta, D-333): se transforman los dos a la vez.
+    // Compartir ⇄ ✓ (D-359): basta con la clase; el fundido entre los dos
+    // iconos lo hace el CSS (`.mel-icono-compartir` en global.css). Antes era
+    // una animación SMIL de la flecha a la ✓ (D-306), retirada con el cambio a
+    // los iconos Material.
     function transformarIconoCompartir(boton, aCheck) {
       boton.classList.toggle('mel-copiado', aCheck);
-      const reducir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      boton.querySelectorAll(aCheck ? '.mel-a-check' : '.mel-a-share').forEach((anim) => {
-        anim.setAttribute('dur', reducir ? '1ms' : aCheck ? '300ms' : '500ms');
-        anim.beginElement();
-      });
     }
 
     const COPIADO_MS = 2000;

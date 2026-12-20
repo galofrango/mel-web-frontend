@@ -14,11 +14,12 @@
  * empezar. El barajado va en segundo lugar a propósito, "para que la gracia se
  * pille lo antes posible".
  *
- * Los tres iconos son los del Figma, copiados trazo a trazo. Van aquí y no como
- * archivos sueltos porque se cambian los tres a la vez desde JS y así no hay
- * que ir a buscarlos a otro sitio.
+ * Los tres iconos son Material (D-359): clock_arrow_down (orden ascendente),
+ * shuffle y clock_arrow_up (descendente), a 32 como el Icon Button de 48 de
+ * Figma. Viajan los tres en el marcado y el CSS enseña solo uno.
  */
 import { PRIMARIO_ESTADOS } from '../lib/ds';
+import Icon from './Icon.astro';
 ---
 
 <!-- Estados y sin sombra: «Button» Filled Tinted 48 de Figma (D-358). -->
@@ -53,34 +54,9 @@ import { PRIMARIO_ESTADOS } from '../lib/ds';
        occidental bajar es avanzar en el tiempo (ir hacia el futuro) y subir es
        retroceder hacia el pasado. Manda esa metáfora, no el nombre técnico del
        criterio de ordenación. -->
-  <svg data-icono="asc" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"
-       stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M14 18L18 22L22 18" />
-    <path d="M16 2V6" />
-    <path d="M18 14V22" />
-    <path d="M21 11.354V6C21 5.46957 20.7893 4.96086 20.4142 4.58579C20.0391 4.21071 19.5304 4 19 4H5C4.46957 4 3.96086 4.21071 3.58579 4.58579C3.21071 4.96086 3 5.46957 3 6V20C3 20.5304 3.21071 21.0391 3.58579 21.4142C3.96086 21.7893 4.46957 22 5 22H12.343" />
-    <path d="M3 10H21" />
-    <path d="M8 2V6" />
-  </svg>
-
-  <svg data-icono="shuffle" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"
-       stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M18 14L22 18L18 22" />
-    <path d="M18 2L22 6L18 10" />
-    <path d="M2 18H3.973C4.61949 18.0044 5.25742 17.8521 5.83215 17.556C6.40687 17.2599 6.90127 16.829 7.273 16.3L12.727 7.7C13.0987 7.17105 13.5931 6.74008 14.1679 6.44401C14.7426 6.14794 15.3805 5.99558 16.027 6H22" />
-    <path d="M2 6H3.972C4.71746 5.99481 5.44954 6.19805 6.08564 6.58678C6.72174 6.9755 7.23655 7.53426 7.572 8.2" />
-    <path d="M22 18H15.959C15.3036 17.9933 14.6598 17.8257 14.0844 17.5118C13.509 17.1979 13.0195 16.7474 12.659 16.2L12.3 15.75" />
-  </svg>
-
-  <svg data-icono="desc" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"
-       stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M14 18L18 14L22 18" />
-    <path d="M16 2V6" />
-    <path d="M18 22V14" />
-    <path d="M21 11.343V6C21 5.46957 20.7893 4.96086 20.4142 4.58579C20.0391 4.21071 19.5304 4 19 4H5C4.46957 4 3.96086 4.21071 3.58579 4.58579C3.21071 4.96086 3 5.46957 3 6V20C3 20.5304 3.21071 21.0391 3.58579 21.4142C3.96086 21.7893 4.46957 22 5 22H14" />
-    <path d="M3 10H21" />
-    <path d="M8 2V6" />
-  </svg>
+  <span data-icono="asc"><Icon icon="clock_arrow_down" size={32} /></span>
+  <span data-icono="shuffle"><Icon icon="shuffle" size={32} /></span>
+  <span data-icono="desc"><Icon icon="clock_arrow_up" size={32} /></span>
 </button>
 
 <style is:global>
@@ -106,12 +82,12 @@ import { PRIMARIO_ESTADOS } from '../lib/ds';
   }
 
   /* Solo se ve el icono de la acción siguiente. */
-  #boton-orden svg {
+  #boton-orden [data-icono] {
     display: none;
   }
-  #boton-orden[data-siguiente="asc"] svg[data-icono="asc"],
-  #boton-orden[data-siguiente="shuffle"] svg[data-icono="shuffle"],
-  #boton-orden[data-siguiente="desc"] svg[data-icono="desc"] {
-    display: block;
+  #boton-orden[data-siguiente="asc"] [data-icono="asc"],
+  #boton-orden[data-siguiente="shuffle"] [data-icono="shuffle"],
+  #boton-orden[data-siguiente="desc"] [data-icono="desc"] {
+    display: flex;
   }
 </style>
