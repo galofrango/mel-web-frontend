@@ -39,7 +39,7 @@
  * ven las tarjetas cuando llegan a las cuatro líneas, así que una tarjeta con
  * menos avisos deja el hueco debajo del desglose, no encima. Es a propósito.
  *
- * `activa` decide el estado visual (bg-tertiary + borde action-primary +
+ * `activa` decide el estado visual (bg-tertiary + borde action-red +
  * sombra vs. bg-secondary + borde border). Hoy siempre llega en `false`: sin
  * JS todavía no hay ningún filtro aplicado, así que ninguna tarjeta filtra
  * nada — pero la prop existe porque el propio componente define los dos
@@ -98,22 +98,22 @@ const { nivel, overline, cifra, lineas, desbordamiento, activa = false,
         filtra = true, franja, pie = null, porcentaje = null } = Astro.props;
 
 // El borde de la tarjeta activa lleva SU color de gravedad, no el rojo de
-// acción: con `action-primary` fijo, la de «Bajo rendimiento» salía con franja
+// acción: con `action-red` fijo, la de «Bajo rendimiento» salía con franja
 // ámbar y borde granate, dos colores diciendo cosas distintas de lo mismo.
 const BORDE_ACTIVO: Record<1 | 2, string> = {
-  1: 'border-mel-banner-error-border',
-  2: 'border-mel-banner-warning-border',
+  1: 'border-mel-border-banner-error',
+  2: 'border-mel-border-banner-warning',
 };
 const estadoClase = activa
-  ? `bg-mel-bg-tertiary ${franja ? 'border-mel-banner-success-border' : BORDE_ACTIVO[nivel]} shadow-[var(--mel-shadow-button)]`
-  : 'bg-mel-bg-secondary border-mel-border';
+  ? `bg-mel-surface-far ${franja ? 'border-mel-border-banner-positive' : BORDE_ACTIVO[nivel]} shadow-[var(--mel-shadow-button)]`
+  : 'bg-mel-surface-mid border-mel-border-default';
 
 // Ver comentario de cabecera: barra absoluta de 8px por nivel, independiente
 // de si la tarjeta está activa o no (el color de gravedad no es un estado,
 // es un dato). Ahora es clase de FONDO (`bg-`), no de borde.
 const FRANJA_GRAVEDAD: Record<1 | 2, string> = {
-  1: 'bg-mel-banner-error-border',
-  2: 'bg-mel-banner-warning-border',
+  1: 'bg-mel-border-banner-error',
+  2: 'bg-mel-border-banner-warning',
 };
 const claseFranja = franja ?? FRANJA_GRAVEDAD[nivel];
 const Etiqueta = filtra ? 'button' : 'div';
@@ -126,11 +126,11 @@ const Etiqueta = filtra ? 'button' : 'div';
   data-activa={filtra ? (activa ? 'true' : 'false') : undefined}
   aria-pressed={filtra ? (activa ? 'true' : 'false') : undefined}
 >
-  <span class="typo-overline text-mel-text-primary">{overline}</span>
+  <span class="typo-overline text-mel-text-default">{overline}</span>
 
   <span class="flex items-baseline gap-3">
-    <span class="cifra typo-h1 text-mel-text-primary">{cifra}</span>
-    {porcentaje !== null && <span class="pct typo-h3 text-mel-text-secondary">({porcentaje}%)</span>}
+    <span class="cifra typo-h1 text-mel-text-default">{cifra}</span>
+    {porcentaje !== null && <span class="pct typo-h3 text-mel-text-subtle">({porcentaje}%)</span>}
   </span>
 
   {/* Sin `gap`: el hueco entre líneas va DENTRO de cada una (`.lin` en
@@ -143,21 +143,21 @@ const Etiqueta = filtra ? 'button' : 'div';
             data-clave={linea.clave}
             data-oculta={linea.visible ? undefined : 'true'}
             aria-hidden={linea.visible ? undefined : 'true'}>
-        <span class="typo-caption text-mel-text-primary truncate">{linea.titulo}</span>
-        <span class="typo-caption text-mel-text-primary shrink-0">{linea.cifra}</span>
+        <span class="typo-caption text-mel-text-default truncate">{linea.titulo}</span>
+        <span class="typo-caption text-mel-text-default shrink-0">{linea.cifra}</span>
       </span>
     ))}
     {desbordamiento !== null && (
       <span class="lin lin-desb flex items-baseline justify-between gap-4 w-full"
             data-oculta={desbordamiento > 0 ? undefined : 'true'}
             aria-hidden={desbordamiento > 0 ? undefined : 'true'}>
-        <span class="typo-caption text-mel-text-secondary truncate">Otras incidencias</span>
-        <span class="typo-caption text-mel-text-secondary shrink-0">+{desbordamiento}</span>
+        <span class="typo-caption text-mel-text-subtle truncate">Otras incidencias</span>
+        <span class="typo-caption text-mel-text-subtle shrink-0">+{desbordamiento}</span>
       </span>
     )}
   </span>
 
-  {pie && <span class="typo-caption text-mel-text-tertiary">{pie}</span>}
+  {pie && <span class="typo-caption text-mel-text-disabled">{pie}</span>}
 
   <span class={`absolute top-[-1px] bottom-[-1px] left-[-1px] w-2 ${claseFranja}`} aria-hidden="true"></span>
 </Etiqueta>

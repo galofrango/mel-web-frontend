@@ -38,7 +38,7 @@ const { id, tags, class: className = '' } = Astro.props;
 <div id={id} class={`adaptive-tags-row highlights-flex-content min-w-0 flex gap-8 items-center overflow-x-auto no-scrollbar ${className}`}>
   {tags.map((tag) => (
     <div class="highlight-unit shrink-0 flex items-center gap-6 min-w-0">
-      <div class="h-12 w-px bg-mel-border shrink-0"></div>
+      <div class="h-12 w-px bg-mel-border-default shrink-0"></div>
       {/* No shrink-0 here (D-067) — the highlight-unit above is capped at
           max-width:176px (D-061); without room to shrink, this tag rendered
           at its own full natural content width regardless of that cap,

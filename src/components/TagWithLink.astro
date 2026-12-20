@@ -50,7 +50,7 @@ const widthClass = hasWidth ? '' : 'w-[184px]';
 // see D-043) unless hideBorder is requested. NO vertical padding in either
 // mode: every Tag is exactly 48px tall (16px label + 8px gap + 24px value) so
 // the border-l divider between tags is also exactly 48px.
-const borderClass = hideBorder ? 'px-0 py-0' : 'border-l border-mel-border px-8 py-0';
+const borderClass = hideBorder ? 'px-0 py-0' : 'border-l border-mel-border-default px-8 py-0';
 ---
 <div 
   class={`filter-tag flex flex-col gap-2 relative ${widthClass} ${borderClass} bg-transparent transition-all duration-200 ${isRight ? "items-end text-right" : isCenter ? "items-center text-center" : "items-start text-left"} ${className}`}
@@ -59,13 +59,13 @@ const borderClass = hideBorder ? 'px-0 py-0' : 'border-l border-mel-border px-8 
 >
   <div class={`flex gap-1 items-center relative shrink-0 ${isRight ? "justify-end" : ""}`}>
     {titleIcon && (
-      <div class="flex items-center justify-center shrink-0 w-4 h-4 text-mel-text-primary">
+      <div class="flex items-center justify-center shrink-0 w-4 h-4 text-mel-text-default">
         <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
           <circle cx="6" cy="6" r="3" fill="currentColor"/>
         </svg>
       </div>
     )}
-    <span class="typo-overline text-mel-text-primary whitespace-nowrap">
+    <span class="typo-overline text-mel-text-default whitespace-nowrap">
       {label}
     </span>
   </div>
@@ -93,9 +93,9 @@ const borderClass = hideBorder ? 'px-0 py-0' : 'border-l border-mel-border px-8 
             {m.href ? (
               <Link href={m.href} state={state} ariaLabel={m.ariaLabel} hideChevron={true}>{m.texto}</Link>
             ) : (
-              <span class="text-mel-text-secondary">{m.texto}</span>
+              <span class="text-mel-text-subtle">{m.texto}</span>
             )}
-            {idx < multi.length - 1 && <span class="text-mel-text-secondary mr-1">,</span>}
+            {idx < multi.length - 1 && <span class="text-mel-text-subtle mr-1">,</span>}
           </span>
         ))}
       </div>
@@ -104,7 +104,7 @@ const borderClass = hideBorder ? 'px-0 py-0' : 'border-l border-mel-border px-8 
         <span class="tag-count-val marquee-inner">{count}</span>
       </Link>
     ) : (
-      <span class={`tag-count-val marquee-inner w-full typo-body-roman ${state === 'Disabled' ? "text-mel-text-tertiary select-text" : "text-mel-text-secondary select-text"}`}>
+      <span class={`tag-count-val marquee-inner w-full typo-body-roman ${state === 'Disabled' ? "text-mel-text-disabled select-text" : "text-mel-text-subtle select-text"}`}>
         {count}
       </span>
     )}

@@ -120,11 +120,11 @@ const canonica = Astro.response.status === 404 ? null : new URL(Astro.url.pathna
         } else {
           document.documentElement.classList.remove('dark');
         }
-        // Color de la barra de Chrome en Android (D-337): el bg-primary de cada
-        // modo (tinted-50 / le-950 en global.css). Tras una navegación suave la
+        // Color de la barra de Chrome en Android (D-337): el surface-close de cada
+        // modo (tinted-50 / tinted-950 en global.css, D-357). Tras una navegación suave la
         // etiqueta llega del SSR con el claro, por eso se repite en after-swap.
         document.querySelector('meta[name="theme-color"]')
-          ?.setAttribute('content', savedScheme === 'dark' ? '#190609' : '#F6F3F5');
+          ?.setAttribute('content', savedScheme === 'dark' ? '#181012' : '#F6F3F5');
       }
       applyTheme();
       document.addEventListener('astro:after-swap', applyTheme);
@@ -637,7 +637,7 @@ const canonica = Astro.response.status === 404 ? null : new URL(Astro.url.pathna
       })();
     </script>
   </head>
-  <body class="bg-mel-bg-primary text-mel-text-primary font-sans min-h-full flex flex-col selection:bg-mel-action-secondary selection:text-white transition-colors duration-300">
+  <body class="bg-mel-surface-close text-mel-text-default font-sans min-h-full flex flex-col selection:bg-mel-bg-tinted selection:text-white transition-colors duration-300">
     <slot />
   </body>
 </html>

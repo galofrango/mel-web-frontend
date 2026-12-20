@@ -23,7 +23,7 @@ const { label, active = false, dataView = "", class: className = "" } = Astro.pr
       interletrado, así que solo cambia el grosor y no salta nada de sitio. */}
   <span class:list={[
     "overflow-hidden text-ellipsis whitespace-nowrap relative z-10 transition-colors duration-200",
-    active ? "typo-button text-mel-text-on-action" : "typo-lead text-mel-text-secondary"
+    active ? "typo-button text-mel-text-on-tinted" : "typo-lead text-mel-text-subtle"
   ]}>
     {label}
   </span>
@@ -31,6 +31,6 @@ const { label, active = false, dataView = "", class: className = "" } = Astro.pr
 
 <style>
   .toggle-btn-inactive:hover span {
-    color: var(--mel-action-secondary);
+    color: var(--mel-text-tinted);
   }
 </style>

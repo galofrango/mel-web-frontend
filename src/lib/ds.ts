@@ -25,17 +25,17 @@
  */
 
 export const PHANTOM_ESTADOS =
-  'text-mel-action-secondary hover:text-mel-action-primary ' +
-  'active:bg-mel-bg-secondary active:text-mel-action-secondary ' +
-  '[&.mel-pulsado]:bg-mel-bg-secondary [&.mel-pulsado]:text-mel-action-secondary';
+  'text-mel-text-tinted hover:text-mel-text-red ' +
+  'active:bg-mel-surface-mid active:text-mel-text-tinted ' +
+  '[&.mel-pulsado]:bg-mel-surface-mid [&.mel-pulsado]:text-mel-text-tinted';
 
 export const PHANTOM_ESTADOS_GRUPO =
-  'text-mel-action-secondary group-hover:text-mel-action-primary ' +
-  'group-active:bg-mel-bg-secondary group-active:text-mel-action-secondary ' +
-  'group-[.mel-pulsado]:bg-mel-bg-secondary group-[.mel-pulsado]:text-mel-action-secondary';
+  'text-mel-text-tinted group-hover:text-mel-text-red ' +
+  'group-active:bg-mel-surface-mid group-active:text-mel-text-tinted ' +
+  'group-[.mel-pulsado]:bg-mel-surface-mid group-[.mel-pulsado]:text-mel-text-tinted';
 
 export const PRIMARIO_ESTADOS =
-  'bg-mel-action-secondary text-mel-text-on-action ' +
-  'hover:bg-mel-action-primary hover:text-mel-text-on-action-primary ' +
-  'active:bg-mel-text-tertiary active:text-mel-text-on-action ' +
-  '[&.mel-pulsado]:bg-mel-text-tertiary [&.mel-pulsado]:text-mel-text-on-action';
+  'bg-mel-bg-tinted text-mel-text-on-tinted ' +
+  'hover:bg-mel-bg-red hover:text-mel-text-on-red ' +
+  'active:bg-mel-text-disabled active:text-mel-text-on-tinted ' +
+  '[&.mel-pulsado]:bg-mel-text-disabled [&.mel-pulsado]:text-mel-text-on-tinted';

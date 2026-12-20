@@ -111,35 +111,72 @@
      esta, y tener dos escalas —una hablada y otra en el código— es garantía de
      equivocarse al pedir "un espacio S". Se pudo cambiar sin romper nada porque
      de los seis tokens solo se usaba uno en el marcado (ver mel-m más abajo). */
-  --mel-spacing-xs: 8px;
-  --mel-spacing-s: 16px;
-  --mel-spacing-m: 24px;
-  --mel-spacing-l: 32px;
-  --mel-spacing-xl: 40px;
+  /* D-357: los espaciados se llaman por su valor en píxeles, igual que en
+     Figma (`Spacing/4`…`Spacing/32`). Con tallas (XS, S, M…) cada lista tenía
+     su escala y la de Figma ya necesitaba un «SM» para el 12; con números no
+     hay nada que traducir ni hueco que inventar. El 40 solo existe aquí. */
+  --mel-space-4: 4px;
+  --mel-space-8: 8px;
+  --mel-space-12: 12px;
+  --mel-space-16: 16px;
+  --mel-space-24: 24px;
+  --mel-space-32: 32px;
+  --mel-space-40: 40px;
 
   /* ==========================================================================
      COLOR MODE SEMANTIC VARIABLES (LIGHT DEFAULT)
      ========================================================================= */
   
-  /* Background */
-  --mel-bg-primary: var(--mel-primitive-tinted-50);       /* TINTED 50 */
-  --mel-bg-secondary: var(--mel-primitive-tinted-100);    /* TINTED 100 */
-  --mel-bg-tertiary: var(--mel-primitive-tinted-200);     /* TINTED 200 */
+  /* D-357 — Nomenclatura de Figma (colección «Color Mode»), traducida tal cual:
+     `Surface/Mid` → `--mel-surface-mid`, `Background/Red/Hover` →
+     `--mel-bg-red-hover`, `Text/On Red` → `--mel-text-on-red`. Los colores se
+     agrupan por LO QUE PINTAN (fondo de pantalla, relleno, texto e iconos,
+     borde) y no por «acción»: antes `action-red` servía a la vez de fondo de
+     botón, de texto de enlace y de borde, y no había forma de cambiar uno sin
+     los otros. Ya no existen primary/secondary/tertiary: el rojo se llama
+     «red», el oscuro de la marca «tinted» y el marrón suave «soft-brown».
+     Varias variables valen hoy lo mismo (bg-red, text-red, border-red): es el
+     precio de separarlas por papel, y es justo lo que permite tocar una sola. */
 
-  /* Text */
-  --mel-text-primary: var(--mel-primitive-le-950);        /* LE 950 */
-  --mel-text-secondary: var(--mel-primitive-tinted-600);  /* TINTED 600 */
-  --mel-text-tertiary: var(--mel-primitive-tinted-400);   /* TINTED 400 */
-  --mel-text-on-action: var(--mel-primitive-tinted-50);    /* TINTED 50 */
-  --mel-text-on-action-primary: var(--mel-primitive-le-50); /* LE 50 (Always light over Action-Primary) */
+  /* Surface — fondos de pantalla, de lo más cercano a lo más lejano */
+  --mel-surface-close: var(--mel-primitive-tinted-50);    /* TINTED 50 */
+  --mel-surface-mid: var(--mel-primitive-tinted-100);     /* TINTED 100 */
+  --mel-surface-far: var(--mel-primitive-tinted-200);     /* TINTED 200 */
 
-  /* Action */
-  --mel-action-primary: var(--mel-primitive-le-500);      /* LE 500 (ORIG) */
-  --mel-action-secondary: var(--mel-primitive-le-800);    /* LE 800 */
-  --mel-action-tertiary: var(--mel-primitive-tinted-500);  /* TINTED 500 */
+  /* Text — texto E ICONOS */
+  --mel-text-default: var(--mel-primitive-le-950);        /* LE 950 */
+  --mel-text-subtle: var(--mel-primitive-tinted-600);     /* TINTED 600 */
+  --mel-text-disabled: var(--mel-primitive-tinted-400);   /* TINTED 400 */
+  --mel-text-soft-brown: var(--mel-primitive-tinted-500); /* TINTED 500 (iconos, chevrons) */
+  --mel-text-tinted: var(--mel-primitive-le-800);         /* LE 800 */
+  --mel-text-red: var(--mel-primitive-le-500);            /* LE 500 */
+  --mel-text-red-hover: var(--mel-primitive-le-400);      /* LE 400 */
+  --mel-text-red-pressed: var(--mel-primitive-le-600);    /* LE 600 */
+  --mel-text-on-tinted: var(--mel-primitive-tinted-50);   /* TINTED 50 */
+  /* Sobre el rojo. En claro es claro; en oscuro el rojo sube a LE 300 y el
+     texto pasa a oscuro, como sobre el tinted («norma de la sencillez»). */
+  --mel-text-on-red: var(--mel-primitive-tinted-50);      /* TINTED 50 */
+
+  /* Background — rellenos de botones y piezas, con sus estados */
+  --mel-bg-tinted: var(--mel-primitive-le-800);           /* LE 800 */
+  --mel-bg-tinted-hover: var(--mel-primitive-le-700);     /* LE 700 */
+  --mel-bg-tinted-pressed: var(--mel-primitive-le-900);   /* LE 900 */
+  --mel-bg-tinted-ghost: var(--mel-surface-mid);          /* fondo del Ghost Tinted */
+  --mel-bg-red: var(--mel-primitive-le-500);              /* LE 500 (ORIG) */
+  --mel-bg-red-hover: var(--mel-primitive-le-400);        /* LE 400 */
+  --mel-bg-red-pressed: var(--mel-primitive-le-600);      /* LE 600 */
+  --mel-bg-red-ghost: var(--mel-primitive-le-100);        /* LE 100, fondo del Ghost Red */
+  --mel-bg-disabled: var(--mel-surface-far);
+  --mel-bg-soft-brown: var(--mel-primitive-tinted-500);   /* TINTED 500 */
+  --mel-bg-cluster: var(--mel-primitive-le-700);          /* LE 700 */
 
   /* Border */
-  --mel-border: var(--mel-primitive-tinted-200);          /* TINTED 200 */
+  --mel-border-default: var(--mel-primitive-tinted-200);  /* TINTED 200 */
+  --mel-border-tinted: var(--mel-primitive-le-800);       /* LE 800 */
+  --mel-border-red: var(--mel-primitive-le-500);          /* LE 500 */
+  --mel-border-focus: var(--mel-bg-red);                  /* anillo de foco */
+  --mel-border-disabled: var(--mel-surface-far);
+  --mel-border-soft-brown: var(--mel-primitive-tinted-500);
 
   /* Banner — la familia de los avisos del panel. Los nombres son traducción
      literal de las variables de Figma (`Border/Banner Error`,
@@ -156,15 +193,15 @@
 
      Estos cuatro NO cambian con el tema (ver el bloque `.dark`): un aviso tiene
      que leerse igual de urgente de noche que de día. */
-  --mel-banner-error-border: var(--mel-primitive-le-500);      /* LE 500 */
-  --mel-banner-warning-border: var(--mel-primitive-y-400);      /* Y 400 */
-  --mel-banner-warning-bg: var(--mel-primitive-y-200);          /* Y 200 */
-  --mel-banner-warning-text: var(--mel-primitive-y-600);        /* Y 600 */
+  --mel-border-banner-error: var(--mel-primitive-le-500);      /* LE 500 */
+  --mel-border-banner-warning: var(--mel-primitive-y-400);      /* Y 400 */
+  --mel-bg-banner-warning: var(--mel-primitive-y-200);          /* Y 200 */
+  --mel-text-banner-warning: var(--mel-primitive-y-600);        /* Y 600 */
   /* El verde de la familia estrena uso: la tarjeta de «Optimizado con el panel»
      no es una gravedad, es lo contrario — lo que ya está hecho. */
-  --mel-banner-success-border: var(--mel-primitive-g-400);      /* G 400 */
-  --mel-banner-success-bg: var(--mel-primitive-g-200);          /* G 200 */
-  --mel-banner-success-text: var(--mel-primitive-g-600);        /* G 600 */
+  --mel-border-banner-positive: var(--mel-primitive-g-400);      /* G 400 */
+  --mel-bg-banner-positive: var(--mel-primitive-g-200);          /* G 200 */
+  --mel-text-banner-positive: var(--mel-primitive-g-600);        /* G 600 */
 
   /* Primaries CMYK */
   --mel-cyan: var(--mel-primitive-cian);
@@ -181,36 +218,54 @@
    espaciados dentro del media query, o sea sin aplicar por debajo de 768px. */
 @media (min-width: 768px) {
   :root {
-    --mel-header-pt-mobile: var(--mel-spacing-l);
+    --mel-header-pt-mobile: var(--mel-space-32);
   }
 }
 
 .dark {
-  /* Background overrides */
-  --mel-bg-primary: var(--mel-primitive-le-950);
-  --mel-bg-secondary: var(--mel-primitive-tinted-900);
-  --mel-bg-tertiary: var(--mel-primitive-tinted-800);
+  /* Surface. D-357: el fondo de pantalla oscuro pasa de LE 950 a TINTED 950,
+     como en Figma (decidido el 19/12; también cambia el theme-color de
+     Layout.astro). */
+  --mel-surface-close: var(--mel-primitive-tinted-950);
+  --mel-surface-mid: var(--mel-primitive-tinted-900);
+  --mel-surface-far: var(--mel-primitive-tinted-800);
 
-  /* Text overrides */
-  --mel-text-primary: var(--mel-primitive-tinted-50);
-  --mel-text-secondary: var(--mel-primitive-tinted-200);
-  --mel-text-tertiary: var(--mel-primitive-tinted-500);
-  --mel-text-on-action: var(--mel-primitive-tinted-900);
-  --mel-text-on-action-primary: var(--mel-primitive-le-50); /* Fixed LE-50 for high contrast over Action-Primary */
+  /* Text */
+  --mel-text-default: var(--mel-primitive-tinted-50);
+  --mel-text-subtle: var(--mel-primitive-tinted-200);
+  --mel-text-disabled: var(--mel-primitive-tinted-500);
+  --mel-text-soft-brown: var(--mel-primitive-tinted-400);
+  --mel-text-tinted: var(--mel-primitive-le-100);
+  --mel-text-red: var(--mel-primitive-le-300);
+  --mel-text-red-hover: var(--mel-primitive-le-200);
+  --mel-text-red-pressed: var(--mel-primitive-le-100);
+  --mel-text-on-tinted: var(--mel-primitive-tinted-900);
+  /* D-357: antes LE 50 fijo. Con el rojo en LE 300, LE 50 encima se queda en
+     2,75:1 (suspende); TINTED 900 da 5,6:1. */
+  --mel-text-on-red: var(--mel-primitive-tinted-900);
 
-  /* Action overrides */
-  --mel-action-primary: var(--mel-primitive-le-400);
-  --mel-action-secondary: var(--mel-primitive-le-100);
-  --mel-action-tertiary: var(--mel-primitive-tinted-400);
+  /* Background. D-357: el rojo de noche sube de LE 400 a LE 300 (Figma). */
+  --mel-bg-tinted: var(--mel-primitive-le-100);
+  --mel-bg-tinted-hover: var(--mel-primitive-le-200);
+  --mel-bg-tinted-pressed: var(--mel-primitive-le-50);
+  --mel-bg-red: var(--mel-primitive-le-300);
+  --mel-bg-red-hover: var(--mel-primitive-le-200);
+  --mel-bg-red-pressed: var(--mel-primitive-le-100);
+  --mel-bg-red-ghost: var(--mel-primitive-le-900);
+  --mel-bg-soft-brown: var(--mel-primitive-tinted-400);
+  --mel-bg-cluster: var(--mel-primitive-le-200);
 
-  /* Border override */
-  --mel-border: var(--mel-primitive-tinted-700);
+  /* Border */
+  --mel-border-default: var(--mel-primitive-tinted-700);
+  --mel-border-tinted: var(--mel-primitive-le-100);
+  --mel-border-red: var(--mel-primitive-le-300);
+  --mel-border-soft-brown: var(--mel-primitive-tinted-400);
 
   /* La familia `banner` NO se sobrescribe aquí a propósito — ver el
      razonamiento junto a su definición en :root. Es la única que hereda tal
-     cual del tema claro, y por eso `--mel-banner-error-border` se queda en
-     `le-500` mientras `--mel-action-primary`, que en claro vale lo mismo, sí
-     baja a `le-400` de noche. Si algún día el ámbar no aguanta sobre los
+     cual del tema claro, y por eso `--mel-border-banner-error` se queda en
+     `le-500` mientras `--mel-bg-red`, que en claro vale lo mismo, sí
+     sube a `le-300` de noche. Si algún día el ámbar no aguanta sobre los
      fondos oscuros, el sitio de arreglarlo es aquí. */
 }
 
@@ -243,33 +298,55 @@
   --color-mel-tinted-950: var(--mel-primitive-tinted-950);
 
   /* Expose Semantics to Tailwind */
-  --color-mel-bg-primary: var(--mel-bg-primary);
-  --color-mel-bg-secondary: var(--mel-bg-secondary);
-  --color-mel-bg-tertiary: var(--mel-bg-tertiary);
-  --color-mel-border: var(--mel-border);
-  --color-mel-banner-error-border: var(--mel-banner-error-border);
-  --color-mel-banner-warning-border: var(--mel-banner-warning-border);
-  --color-mel-banner-warning-bg: var(--mel-banner-warning-bg);
-  --color-mel-banner-warning-text: var(--mel-banner-warning-text);
-  --color-mel-banner-success-border: var(--mel-banner-success-border);
-  --color-mel-banner-success-bg: var(--mel-banner-success-bg);
-  --color-mel-banner-success-text: var(--mel-banner-success-text);
+  --color-mel-surface-close: var(--mel-surface-close);
+  --color-mel-surface-mid: var(--mel-surface-mid);
+  --color-mel-surface-far: var(--mel-surface-far);
 
-  --color-mel-text-primary: var(--mel-text-primary);
-  --color-mel-text-secondary: var(--mel-text-secondary);
-  --color-mel-text-tertiary: var(--mel-text-tertiary);
-  --color-mel-text-on-action: var(--mel-text-on-action);
-  --color-mel-text-on-action-primary: var(--mel-text-on-action-primary);
-  
-  --color-mel-action-primary: var(--mel-action-primary);
-  --color-mel-action-secondary: var(--mel-action-secondary);
-  --color-mel-action-tertiary: var(--mel-action-tertiary);
-  
-  --spacing-mel-xs: var(--mel-spacing-xs);
-  --spacing-mel-s: var(--mel-spacing-s);
-  --spacing-mel-m: var(--mel-spacing-m);
-  --spacing-mel-l: var(--mel-spacing-l);
-  --spacing-mel-xl: var(--mel-spacing-xl);
+  --color-mel-text-default: var(--mel-text-default);
+  --color-mel-text-subtle: var(--mel-text-subtle);
+  --color-mel-text-disabled: var(--mel-text-disabled);
+  --color-mel-text-soft-brown: var(--mel-text-soft-brown);
+  --color-mel-text-tinted: var(--mel-text-tinted);
+  --color-mel-text-red: var(--mel-text-red);
+  --color-mel-text-red-hover: var(--mel-text-red-hover);
+  --color-mel-text-red-pressed: var(--mel-text-red-pressed);
+  --color-mel-text-on-tinted: var(--mel-text-on-tinted);
+  --color-mel-text-on-red: var(--mel-text-on-red);
+
+  --color-mel-bg-tinted: var(--mel-bg-tinted);
+  --color-mel-bg-tinted-hover: var(--mel-bg-tinted-hover);
+  --color-mel-bg-tinted-pressed: var(--mel-bg-tinted-pressed);
+  --color-mel-bg-tinted-ghost: var(--mel-bg-tinted-ghost);
+  --color-mel-bg-red: var(--mel-bg-red);
+  --color-mel-bg-red-hover: var(--mel-bg-red-hover);
+  --color-mel-bg-red-pressed: var(--mel-bg-red-pressed);
+  --color-mel-bg-red-ghost: var(--mel-bg-red-ghost);
+  --color-mel-bg-disabled: var(--mel-bg-disabled);
+  --color-mel-bg-soft-brown: var(--mel-bg-soft-brown);
+  --color-mel-bg-cluster: var(--mel-bg-cluster);
+
+  --color-mel-border-default: var(--mel-border-default);
+  --color-mel-border-tinted: var(--mel-border-tinted);
+  --color-mel-border-red: var(--mel-border-red);
+  --color-mel-border-focus: var(--mel-border-focus);
+  --color-mel-border-disabled: var(--mel-border-disabled);
+  --color-mel-border-soft-brown: var(--mel-border-soft-brown);
+
+  --color-mel-border-banner-error: var(--mel-border-banner-error);
+  --color-mel-border-banner-warning: var(--mel-border-banner-warning);
+  --color-mel-bg-banner-warning: var(--mel-bg-banner-warning);
+  --color-mel-text-banner-warning: var(--mel-text-banner-warning);
+  --color-mel-border-banner-positive: var(--mel-border-banner-positive);
+  --color-mel-bg-banner-positive: var(--mel-bg-banner-positive);
+  --color-mel-text-banner-positive: var(--mel-text-banner-positive);
+
+  --spacing-mel-4: var(--mel-space-4);
+  --spacing-mel-8: var(--mel-space-8);
+  --spacing-mel-12: var(--mel-space-12);
+  --spacing-mel-16: var(--mel-space-16);
+  --spacing-mel-24: var(--mel-space-24);
+  --spacing-mel-32: var(--mel-space-32);
+  --spacing-mel-40: var(--mel-space-40);
 
   --color-mel-cyan: var(--mel-cyan);
   --color-mel-magenta: var(--mel-magenta);
@@ -351,8 +428,8 @@ html.mel-desplazando *:active {
 }
 
 body {
-  background-color: var(--mel-bg-primary);
-  color: var(--mel-text-primary);
+  background-color: var(--mel-surface-close);
+  color: var(--mel-text-default);
   font-family: var(--font-sans);
 }
 
@@ -750,9 +827,9 @@ button:disabled { cursor: not-allowed; }
    del navegador. */
 .modal-lista { scrollbar-gutter: stable; }
 .modal-lista::-webkit-scrollbar { width: 8px; }
-.modal-lista::-webkit-scrollbar-track { background: var(--mel-bg-secondary); }
-.modal-lista::-webkit-scrollbar-thumb { background: var(--mel-action-tertiary); }
-.modal-lista::-webkit-scrollbar-thumb:hover { background: var(--mel-action-secondary); }
+.modal-lista::-webkit-scrollbar-track { background: var(--mel-surface-mid); }
+.modal-lista::-webkit-scrollbar-thumb { background: var(--mel-bg-soft-brown); }
+.modal-lista::-webkit-scrollbar-thumb:hover { background: var(--mel-bg-tinted); }
 
 /* --- Globo de notas del panel (dev) --------------------------------------
    Vive aquí y no en el `<style>` de PanelSeccion.astro por lo mismo que el
@@ -784,7 +861,7 @@ button:disabled { cursor: not-allowed; }
   position: fixed;
   inset: auto;
   margin: 0;
-  border: 1px solid var(--mel-border);
+  border: 1px solid var(--mel-border-default);
   box-shadow: var(--mel-shadow-button);
   overflow-y: auto;
   white-space: pre-wrap;   /* la nota puede traer saltos de línea del archivo */
@@ -806,15 +883,15 @@ button:disabled { cursor: not-allowed; }
 .fila[data-notas] .accion-normal { display: none; }
 .fila[data-notas] .ver-notas { display: inline-flex; }
 
-/* El botón pasa a `action-primary` mientras su globo está abierto: es el único
+/* El botón pasa a `action-red` mientras su globo está abierto: es el único
    sitio donde se ve qué nota estás mirando cuando hay varias en pantalla. Se
    hace con `:has()` desde la celda —el ancestro común de los dos— y no con una
    clase puesta por JavaScript: el estado ya lo sabe el propio popover. */
 .fila td:has(.notas-popup:popover-open) .ver-notas,
 .fila div:has(.notas-popup:popover-open) .ver-notas {
-  background: var(--mel-action-primary);
-  border-color: var(--mel-action-primary);
-  color: var(--mel-text-on-action);
+  background: var(--mel-bg-red);
+  border-color: var(--mel-border-red);
+  color: var(--mel-text-on-tinted);
 }
 
 .notas-texto { display: block; }
@@ -826,10 +903,10 @@ button:disabled { cursor: not-allowed; }
   height: 24px;
   display: grid;
   place-items: center;
-  color: var(--mel-action-secondary);
+  color: var(--mel-text-tinted);
   transition: color 200ms;
 }
-.notas-cerrar:hover { color: var(--mel-action-primary); }
+.notas-cerrar:hover { color: var(--mel-text-red); }
 
 /* --- Plegado de las secciones del panel (dev) -----------------------------
    Se anima el ALTO, con el número medido desde JavaScript (`plegar()` en
@@ -874,22 +951,22 @@ button:disabled { cursor: not-allowed; }
    que Tailwind nunca generó la regla y la clase se ponía sin pintar nada. */
 #panel-ver-ocultos .sw-manija {
   transform: translateX(0);
-  background: var(--mel-action-tertiary);
+  background: var(--mel-bg-soft-brown);
   transition: transform 200ms ease, background-color 200ms ease;
 }
 #panel-ver-ocultos[aria-checked='true'] .sw-manija {
   transform: translateX(40px);
-  background: var(--mel-action-secondary);
+  background: var(--mel-bg-tinted);
 }
 /* Al pasar el ratón, la manija se adelanta al estado al que va: `action-
-   secondary` cuando está apagado —el color de «encendido»— y `action-primary`
+   secondary` cuando está apagado —el color de «encendido»— y `action-red`
    cuando ya está encendido. Es la misma idea que el resto de los botones del
    panel: el hover no cambia lo que hace el control, dice que responde. */
 #panel-ver-ocultos:hover:not(:disabled) .sw-manija {
-  background: var(--mel-action-secondary);
+  background: var(--mel-bg-tinted);
 }
 #panel-ver-ocultos[aria-checked='true']:hover:not(:disabled) .sw-manija {
-  background: var(--mel-action-primary);
+  background: var(--mel-bg-red);
 }
 
 /* Apagado enseña la equis, encendido el check. Se cruzan de opacidad. */
@@ -902,9 +979,9 @@ button:disabled { cursor: not-allowed; }
    propios para este estado (Figma 1250:105962) y no un `opacity` global, que
    dejaría el granate del pulgar reconocible detrás del velo. */
 #panel-ver-ocultos:disabled { opacity: 1; cursor: not-allowed; }
-#panel-ver-ocultos:disabled .sw-texto { color: var(--mel-text-tertiary); }
-#panel-ver-ocultos:disabled .sw-carril { background: var(--mel-bg-tertiary); }
-#panel-ver-ocultos:disabled .sw-manija { background: var(--mel-text-tertiary); }
+#panel-ver-ocultos:disabled .sw-texto { color: var(--mel-text-disabled); }
+#panel-ver-ocultos:disabled .sw-carril { background: var(--mel-surface-far); }
+#panel-ver-ocultos:disabled .sw-manija { background: var(--mel-text-disabled); }
 
 /* Arrastrar sobre las casillas no debe ir seleccionando el texto de las filas
    por el camino: el gesto es de marcado, no de copiar. */
@@ -938,13 +1015,13 @@ button:disabled { cursor: not-allowed; }
    hay algo que contar: el botón provoca una recarga dura que tarda lo que tarde
    la hoja. */
 #panel-releer {
-  background: var(--mel-action-primary);
+  background: var(--mel-bg-red);
   transition: background-color 200ms ease, box-shadow 200ms ease;
 }
 #panel-releer:hover:not(:disabled) { box-shadow: var(--mel-shadow-button); }
 #panel-releer:active:not(:disabled),
 #panel-releer[data-releyendo] {
-  background: var(--mel-action-tertiary);
+  background: var(--mel-bg-soft-brown);
   box-shadow: none;
 }
 #panel-releer[data-releyendo] svg { animation: mel-girar 900ms linear infinite; }
@@ -1014,15 +1091,15 @@ button:disabled { cursor: not-allowed; }
   appearance: none;
   width: 20px;
   height: 20px;
-  border: 1px solid var(--mel-action-secondary);
-  background-color: var(--mel-bg-primary);
+  border: 1px solid var(--mel-border-tinted);
+  background-color: var(--mel-surface-close);
   cursor: pointer;
   flex-shrink: 0;
   display: inline-block;
 }
 .chk-fila:checked,
 .chk-cab:checked {
-  background-color: var(--mel-action-secondary);
+  background-color: var(--mel-bg-tinted);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: center;
@@ -1033,7 +1110,7 @@ button:disabled { cursor: not-allowed; }
    del check, mismo lenguaje visual. Solo `.chk-cab` lo necesita — una fila
    suelta no tiene un "algo entre marcado y no marcado" que representar. */
 .chk-cab:indeterminate {
-  background-color: var(--mel-action-secondary);
+  background-color: var(--mel-bg-tinted);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='5' y1='12' x2='19' y2='12'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: center;
@@ -1050,8 +1127,8 @@ button:disabled { cursor: not-allowed; }
     -45deg,
     transparent,
     transparent 7px,
-    var(--mel-border) 7px,
-    var(--mel-border) 8px
+    var(--mel-border-default) 7px,
+    var(--mel-border-default) 8px
   );
 }
 
@@ -1232,6 +1309,6 @@ html::view-transition-new(mel-slider) {
    se pinta como al pasar el ratón, sin esperar a ninguna transición. Lo marca
    `.mel-pulsado` (Layout.astro) al soltar el dedo y se quita al navegar. */
 [data-mel-tocable].mel-pulsado .mel-link-active {
-  color: var(--mel-action-primary);
+  color: var(--mel-text-red);
   transition: none;
 }

@@ -27,7 +27,7 @@ import { version } from '../../package.json';
      Figma-original value — the propietario found it too wide). -->
 <div
   id="side-menu-container"
-  class="fixed inset-y-0 right-0 w-[calc(100%-40px)] min-w-[320px] max-w-[400px] h-dvh bg-mel-bg-primary border-l border-mel-border shadow-[var(--mel-shadow-menu)] z-[200] flex flex-col justify-between transition-all duration-300 transform translate-x-full hidden"
+  class="fixed inset-y-0 right-0 w-[calc(100%-40px)] min-w-[320px] max-w-[400px] h-dvh bg-mel-surface-close border-l border-mel-border-default shadow-[var(--mel-shadow-menu)] z-[200] flex flex-col justify-between transition-all duration-300 transform translate-x-full hidden"
   data-node-id="562:70168"
   data-name="Side Menu"
 >
@@ -54,29 +54,29 @@ import { version } from '../../package.json';
     <!-- Menu List (Without divide-y, using absolute offset dividers inside anchors) -->
     <div class="flex flex-col items-start w-full relative" data-node-id="562:70115" data-name="Menu List">
       <!-- Item: Proyecto -->
-      <a href="/info#proyecto" class="group flex gap-[8px] h-[64px] items-center pl-[16px] pr-[16px] w-full hover:bg-mel-bg-secondary active:bg-mel-bg-tertiary transition-colors duration-200 no-underline relative">
+      <a href="/info#proyecto" class="group flex gap-[8px] h-[64px] items-center pl-[16px] pr-[16px] w-full hover:bg-mel-surface-mid active:bg-mel-surface-far transition-colors duration-200 no-underline relative">
         <div class="flex flex-1 gap-[4px] items-center min-w-px pl-[8px]">
-          <p class="typo-lead text-mel-text-primary group-hover:text-mel-action-secondary truncate">
+          <p class="typo-lead text-mel-text-default group-hover:text-mel-text-tinted truncate">
             Proyecto
           </p>
         </div>
-        <div class="w-6 h-6 flex items-center justify-center shrink-0 text-mel-action-secondary group-hover:text-mel-action-primary group-active:text-mel-action-primary transition-colors duration-200">
+        <div class="w-6 h-6 flex items-center justify-center shrink-0 text-mel-text-tinted group-hover:text-mel-text-red group-active:text-mel-text-red transition-colors duration-200">
           <Icon icon="chevron-right" size={16} strokeWidth={2} />
         </div>
-        <div class="absolute bottom-0 left-[24px] right-[24px] h-[1px] bg-mel-border"></div>
+        <div class="absolute bottom-0 left-[24px] right-[24px] h-[1px] bg-mel-border-default"></div>
       </a>
       
       <!-- Item: Contacto -->
-      <a href="/info#contacto" class="group flex gap-[8px] h-[64px] items-center pl-[16px] pr-[16px] w-full hover:bg-mel-bg-secondary active:bg-mel-bg-tertiary transition-colors duration-200 no-underline relative">
+      <a href="/info#contacto" class="group flex gap-[8px] h-[64px] items-center pl-[16px] pr-[16px] w-full hover:bg-mel-surface-mid active:bg-mel-surface-far transition-colors duration-200 no-underline relative">
         <div class="flex flex-1 gap-[4px] items-center min-w-px pl-[8px]">
-          <p class="typo-lead text-mel-text-primary group-hover:text-mel-action-secondary truncate">
+          <p class="typo-lead text-mel-text-default group-hover:text-mel-text-tinted truncate">
             Contacto
           </p>
         </div>
-        <div class="w-6 h-6 flex items-center justify-center shrink-0 text-mel-action-secondary group-hover:text-mel-action-primary group-active:text-mel-action-primary transition-colors duration-200">
+        <div class="w-6 h-6 flex items-center justify-center shrink-0 text-mel-text-tinted group-hover:text-mel-text-red group-active:text-mel-text-red transition-colors duration-200">
           <Icon icon="chevron-right" size={16} strokeWidth={2} />
         </div>
-        <div class="absolute bottom-0 left-[24px] right-[24px] h-[1px] bg-mel-border"></div>
+        <div class="absolute bottom-0 left-[24px] right-[24px] h-[1px] bg-mel-border-default"></div>
       </a>
     </div>
   </div>
@@ -86,7 +86,7 @@ import { version } from '../../package.json';
     <!-- Color Mode Toggle Button (Moon/Sun) -->
     <button 
       id="color-mode-toggle"
-      class="w-10 h-10 bg-mel-action-secondary text-mel-text-on-action flex items-center justify-center cursor-pointer hover:bg-mel-action-primary hover:text-mel-text-on-action-primary transition-colors shrink-0 shadow-[var(--mel-shadow-sm)] border-none"
+      class="w-10 h-10 bg-mel-bg-tinted text-mel-text-on-tinted flex items-center justify-center cursor-pointer hover:bg-mel-bg-red hover:text-mel-text-on-red transition-colors shrink-0 shadow-[var(--mel-shadow-sm)] border-none"
       aria-label="Cambiar modo color"
       data-node-id="550:69887"
     >
@@ -109,7 +109,7 @@ import { version } from '../../package.json';
     </button>
     
     <!-- Copy Text -->
-    <div class="typo-caption flex flex-col text-mel-text-secondary select-none" data-node-id="562:70121" data-name="Text">
+    <div class="typo-caption flex flex-col text-mel-text-subtle select-none" data-node-id="562:70121" data-name="Text">
       <span class="truncate w-[180px]" data-node-id="562:70122">MEL® Web v{version}</span>
       <span class="truncate w-[180px]" data-node-id="562:70123">All rights reserved</span>
     </div>

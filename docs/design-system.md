@@ -23,7 +23,7 @@ Nodos de Figma de referencia usados durante el desarrollo:
 
 ## Color
 
-Definido en `src/styles/global.css` como primitivas HSL + variables semánticas, expuestas a Tailwind CSS v4 vía `@theme` (`--color-mel-*`). **Usa siempre las variables semánticas** (`bg-mel-bg-primary`, `text-mel-text-secondary`, `bg-mel-action-primary`…), nunca primitivas sueltas ni valores hex directos.
+Definido en `src/styles/global.css` como primitivas HSL + variables semánticas, expuestas a Tailwind CSS v4 vía `@theme` (`--color-mel-*`). **Usa siempre las variables semánticas** (`bg-mel-surface-close`, `text-mel-text-subtle`, `bg-mel-bg-red`…), nunca primitivas sueltas ni valores hex directos.
 
 Dos paletas primitivas:
 - **Leon Orig** (`--mel-primitive-le-50…950`): Granates saturados característicos de la marca.
@@ -33,26 +33,34 @@ Dos paletas primitivas:
 
 ### Tabla de Variables Semánticas
 
-| Variable Semántica | Modo Claro | Modo Oscuro (`.dark`) | Uso principal |
-| --- | --- | --- | --- |
-| `bg-primary` | tinted-50 | le-950 | Fondo principal de página y tabla |
-| `bg-secondary` | tinted-100 | tinted-900 | Tarjetas, contenedores de imagen y modal |
-| `bg-tertiary` | tinted-200 | tinted-800 | Badges y elementos de apoyo |
-| `text-primary` | le-950 | tinted-50 | Títulos principales y texto destacado |
-| `text-secondary` | tinted-600 | tinted-200 | Textos secundarios, descripciones y subtítulos |
-| `text-tertiary` | tinted-400 | tinted-500 | Datos deshabilitados / "desconocidos" |
-| `text-on-action` | tinted-50 | tinted-900 | Texto e iconos sobre Action-Secondary (cambia en modo oscuro) |
-| `text-on-action-primary` | le-50 | le-50 | Texto e iconos sobre Action-Primary (FIJO casi blanco en ambos modos) |
-| `action-primary` | le-500 | le-400 | Colores de hover y elementos de acento principal |
-| `action-secondary` | le-800 | le-100 | Botones principales y handles de slider |
-| `action-tertiary` | tinted-500 | tinted-400 | Bordes activos y elementos secundarios |
-| `border` | tinted-200 | tinted-700 | Divisores y bordes de tarjetas |
-| `banner-error-border` | le-500 | *(igual)* | Franja de 8px de gravedad nivel 1 en `/panel` |
-| `banner-warning-border` | y-400 | *(igual)* | Franja de 8px de gravedad nivel 2 en `/panel` |
-| `banner-warning-bg` | y-200 | *(igual)* | Fondo del banner de aviso de `/panel` |
-| `banner-warning-text` | y-600 | *(igual)* | Texto e icono de ese banner |
+Nombres calcados de la colección «Color Mode» de Figma (D-357): `Surface/Mid` → `--mel-surface-mid` → clase `bg-mel-surface-mid`. Se agrupan **por lo que pintan** —fondo de pantalla (`surface`), relleno (`bg`), texto e iconos (`text`), borde (`border`)— y no por «acción». Ya no hay primary / secondary / tertiary: el rojo es `red`, el granate oscuro de la marca `tinted`, el marrón suave `soft-brown`. Que `bg-red`, `text-red` y `border-red` valgan hoy lo mismo es a propósito: así se puede tocar uno sin arrastrar a los otros. Lista completa, con sus valores, en `global.css`.
 
-**La familia `banner`** es traducción literal de las variables de Figma (`Border/Banner Error`, `Background/Banner Warning`…) para que las dos listas se comparen de un vistazo, aunque el uso desborde el nombre: los dos `*-border` son además el código de color por gravedad. Del banner **solo existe la variante de aviso**: en el diseño la usan igual las secciones de nivel 1 que las de nivel 2, y lo que distingue la gravedad es la franja, no el banner. Son los únicos semánticos que **no cambian con el tema** — un aviso tiene que leerse igual de urgente de noche que de día.
+| Variable | Claro | Oscuro (`.dark`) | Uso principal |
+| --- | --- | --- | --- |
+| `surface-close` | tinted-50 | tinted-950 | Fondo de página (antes `bg-primary`; de noche era le-950) |
+| `surface-mid` | tinted-100 | tinted-900 | Tarjetas, contenedores de imagen, modal (antes `bg-secondary`) |
+| `surface-far` | tinted-200 | tinted-800 | Badges y piezas de apoyo (antes `bg-tertiary`) |
+| `text-default` | le-950 | tinted-50 | Texto principal (antes `text-primary`) |
+| `text-subtle` | tinted-600 | tinted-200 | Texto secundario (antes `text-secondary`) |
+| `text-disabled` | tinted-400 | tinted-500 | Desactivado / «desconocido» (antes `text-tertiary`) |
+| `text-soft-brown` | tinted-500 | tinted-400 | Iconos y chevrons en reposo (antes `action-tertiary` como texto) |
+| `text-tinted` / `text-red` | le-800 / le-500 | le-100 / le-300 | Textos e iconos de acción y enlaces |
+| `text-on-tinted` | tinted-50 | tinted-900 | Sobre un relleno tinted |
+| `text-on-red` | tinted-50 | tinted-900 | Sobre un relleno rojo. **De noche es oscuro**: el rojo sube a le-300 |
+| `bg-tinted` (+`-hover`, `-pressed`, `-ghost`) | le-800 · 700 · 900 · surface-mid | le-100 · 200 · 50 · surface-mid | Botones tinted y sus estados |
+| `bg-red` (+`-hover`, `-pressed`, `-ghost`) | le-500 · 400 · 600 · le-100 | le-300 · 200 · 100 · le-900 | Botones rojos, hover de los tinted |
+| `bg-disabled` | = surface-far | = surface-far | Relleno desactivado |
+| `bg-soft-brown` | tinted-500 | tinted-400 | Barras de desplazamiento, piezas secundarias |
+| `bg-cluster` | le-700 | le-200 | Grupos de marcadores del mapa |
+| `border-default` | tinted-200 | tinted-700 | Divisores y bordes (antes `border`) |
+| `border-tinted` / `border-red` / `border-soft-brown` | le-800 / le-500 / tinted-500 | le-100 / le-300 / tinted-400 | Bordes de botones y estados |
+| `border-focus` | = bg-red | = bg-red | Anillo de foco |
+| `border-disabled` | = surface-far | = surface-far | Borde desactivado |
+| `border-banner-error` | le-500 | *(igual)* | Franja de gravedad nivel 1 en `/panel` |
+| `border-banner-warning` / `bg-` / `text-banner-warning` | y-400 / y-200 / y-600 | *(igual)* | Banner de aviso de `/panel` y franja de nivel 2 |
+| `border-banner-positive` / `bg-` / `text-banner-positive` | g-400 / g-200 / g-600 | *(igual)* | Tarjeta «Optimizado con el panel» |
+
+**La familia `banner`** sigue los nombres de Figma (`Border/Banner/Error`, `Background/Banner/Warning`…); el verde, que en código se llamaba `success`, pasa a `positive` como en Figma. Los `border-banner-*` son además el código de color por gravedad. Del banner **solo existe la variante de aviso**: en el diseño la usan igual las secciones de nivel 1 que las de nivel 2, y lo que distingue la gravedad es la franja, no el banner. Son los únicos semánticos que **no cambian con el tema** — un aviso tiene que leerse igual de urgente de noche que de día.
 
 El modo oscuro se activa mediante la clase `.dark` en la etiqueta `<html>`, persistida en `localStorage['mel-color-scheme']` y procesada antes del primer pintado en `Layout.astro`.
 
@@ -134,25 +142,27 @@ Estos sitios se salen del DS **a propósito**. No son descuidos y no hay que
 
 | Dónde | Qué usa | Por qué |
 |---|---|---|
-| Título del header **en reposo** (`HeaderTitle.astro`) | Sans 22/28 · **600** · `text-tertiary`, a pelo | El **peso 600 no existe en el DS**, y `typo-h3` (700) le gana a un `font-semibold` puesto al lado, así que este elemento no puede usar la clase. El resto de la fila —"Menú", campo del buscador, texto buscado y el título de las páginas sin buscador— **sí usa `typo-h3`**. El 600 viene de decisiones abiertas en [insights.md](insights.md): contraste aplazado y el interletrado del "efecto arroz glutinoso". Se normaliza cuando eso se cierre |
+| Título del header **en reposo** (`HeaderTitle.astro`) | Sans 22/28 · **600** · `text-disabled`, a pelo | El **peso 600 no existe en el DS**, y `typo-h3` (700) le gana a un `font-semibold` puesto al lado, así que este elemento no puede usar la clase. El resto de la fila —"Menú", campo del buscador, texto buscado y el título de las páginas sin buscador— **sí usa `typo-h3`**. El 600 viene de decisiones abiertas en [insights.md](insights.md): contraste aplazado y el interletrado del "efecto arroz glutinoso". Se normaliza cuando eso se cierre |
 | Placeholder de ese mismo campo | **20px · peso 400** (`placeholder:text-[20px] placeholder:font-normal`) | Más pequeño y más fino que el texto escrito (22/700), para que se distinga lo tecleado de la invitación a teclear |
 
 ---
 
 ## Espaciado y Layout
 
-**Tokens de espaciado**: `--mel-spacing-xs/s/m/l/xl` = **8 / 16 / 24 / 32 / 40px**.
-Utilidades Tailwind correspondientes: `gap-mel-s`, `pb-mel-m`, etc.
+**Tokens de espaciado** (D-357): `--mel-space-4/8/12/16/24/32/40`, nombrados por su
+valor en píxeles igual que `Spacing/N` en Figma. Utilidades Tailwind: `gap-mel-16`,
+`pb-mel-24`, etc. Antes se llamaban por tallas (`xs/s/m/l/xl`), y Figma ya
+necesitaba una talla intermedia para el 12: con números no hay nada que traducir.
 
 > Escala revisada el 29-07-2026 a petición del propietario (antes 4/8/12/16/24/32
 > con un `sm` intermedio, ahora retirado). Se pudo cambiar sin romper nada porque
 > de los seis tokens **solo uno se usaba en el marcado**. Al reescalar, el hueco
-> de la galería —que debe seguir siendo 24px— pasó de `mel-l` a `mel-m`.
+> de la galería —que debe seguir siendo 24px— pasó de `mel-l` a `mel-m` (hoy `mel-24`).
 > **Cuidado**: ese valor está también escrito a mano en `GALLERY_GAP` (JS), y los
 > dos números tienen que coincidir o el masonry se descuadra.
 
 **Huecos verticales de la home**: salen de esta escala y se aprietan un paso en
-móvil, donde el alto es el recurso escaso — `S` por debajo de `md`, `M` a partir
+móvil, donde el alto es el recurso escaso — 16px (`mel-16`) por debajo de `md`, 24px (`mel-24`) a partir
 de ahí. Medido en una pantalla de 812px: los controles ocupaban 328px (el 40% de
 la pantalla) y la galería 484; tras apretarlos, **la galería pasa a 524px**.
 - **Grid de Página**: 12 columnas, `gap-6` (24px), ancho máximo `1440px`, padding lateral `px-6 / sm:px-12 / md:px-[108px]`.
@@ -177,7 +187,7 @@ Tres variantes probadas y descartadas, por si alguien vuelve sobre ello:
 
 | Intento | Por qué no |
 | --- | --- |
-| Triángulo más **oscuro** (`bg-secondary`) | Se leía como un parche de color pegado en la esquina, no como papel |
+| Triángulo más **oscuro** (`surface-mid`) | Se leía como un parche de color pegado en la esquina, no como papel |
 | **Recorte real** (`clip-path` sobre el sheet) | Literalmente lo que hace Figma, pero aquí deja ver el mapa y parece una ventana |
 | Triángulo del **mismo color** exacto | Solo queda la sombra, tan sutil que el pliegue desaparece |
 | Triángulo más **claro** + `drop-shadow` | Apenas se distinguía en claro; en oscuro se leía como un triángulo de otro color, no como papel |
@@ -212,7 +222,7 @@ no lleva a ninguna parte útil, y por eso un enlace cuya etiqueta fuese
 
 Se aplica en los tags de la ficha y en la lista de artistas
 (`getTagDisplay` / `AYUDA_TEXTO` en `event/[id].astro`). **Excepción: la vista
-Lista.** Ahí el valor sigue inerte en `text-tertiary` (`celdaSinDato` en
+Lista.** Ahí el valor sigue inerte en `text-disabled` (`celdaSinDato` en
 `index.astro`): son hasta 50 filas por página y repetir la misma llamada decenas
 de veces la convierte en ruido de fondo. La invitación se gana su sitio en la
 ficha, donde hay una sola.
@@ -224,21 +234,21 @@ ficha, donde hay una sola.
 | Componente | Variantes / Estados | Descripción y Especificación |
 | --- | --- | --- |
 | `<EmptyState />` | `construction` / `no-results` / `404` | Componente de estado vacío con imagen en B/N y capa `bg-[var(--mel-primitive-le-900)]` en modo `mix-blend-screen` para lograr el tinte fotográfico duotono de la marca. |
-| `<IntroLogo />` | Figma «Animación» 1423:77 | Entrada de la portada (D-341). Marca: rayas en V (una cada 300 u.) tras una ventana con forma de M; bajan una raya en 2,05 s frenando (`cubic-bezier(0.25, 0.46, 0.45, 0.94)`) y paran en el logo; el logo entra con un fundido de 1 s; quieto 0,45 s; fundido de salida de 1 s (3,5 s). Fondo `bg-secondary`, logo `action-secondary`. Móvil: solo la marca (25,1vw, 94 px a 375; 85 px de alto); desde 768: marca `clamp(60px, 6.97vw, 140px)` (100 px a 1440; conjunto de 90 px de alto) y texto a 0,2 de la marca. Valores elegidos por el propietario en la simulación. |
+| `<IntroLogo />` | Figma «Animación» 1423:77 | Entrada de la portada (D-341). Marca: rayas en V (una cada 300 u.) tras una ventana con forma de M; bajan una raya en 2,05 s frenando (`cubic-bezier(0.25, 0.46, 0.45, 0.94)`) y paran en el logo; el logo entra con un fundido de 1 s; quieto 0,45 s; fundido de salida de 1 s (3,5 s). Fondo `surface-mid`, logo `bg-tinted`. Móvil: solo la marca (25,1vw, 94 px a 375; 85 px de alto); desde 768: marca `clamp(60px, 6.97vw, 140px)` (100 px a 1440; conjunto de 90 px de alto) y texto a 0,2 de la marca. Valores elegidos por el propietario en la simulación. |
 | `<HeaderTitle />` | default / placeholder / filling / filled | Buscador de 4 estados con expansión animada de ancho en píxeles medidos y línea inferior de acento. |
 | `<TimeSlider />` | — | Selector de rango de años (2004–2019) con dos handles arrastrables y clamping estricto. |
 | `<ToggleSelector />` | Galería / Mapa / Lista | Conmutador de 3 posiciones con píldora deslizante mediante `transform`. |
 | `<TagWithLink />` | Default / Disabled | Etiqueta de metadata (*OVERLINE + Valor*) con truncado mediante `ellipsis` obligatorio. |
 | `<Link />` | Default / Hover / Disabled | Enlace Lora con subrayado animado `scaleX` (0→1) en hover e icono de chevron deslizante opcional. |
-| `<BotonCompartir />` | Resting / Hover / Active («Copiado») | Figma 1356:62123 (D-306). Borde `action-secondary`; hover `action-primary` (solo puntero fino); Active con fondo `action-primary`, texto `text-on-action` y el icono convertido en ✓. **Ancho fijo de 136 px en todos los estados** (base 8). Solo escritorio (lg+): copia el enlace oficial de la ficha. *Sustituye a `<LikeButton />` («Me presta»), retirado en D-306 hasta decidir qué hacer con él; recuperable desde v1.4.0.* |
+| `<BotonCompartir />` | Resting / Hover / Active («Copiado») | Figma 1356:62123 (D-306). Borde `bg-tinted`; hover `bg-red` (solo puntero fino); Active con fondo `bg-red`, texto `text-on-tinted` y el icono convertido en ✓. **Ancho fijo de 136 px en todos los estados** (base 8). Solo escritorio (lg+): copia el enlace oficial de la ficha. *Sustituye a `<LikeButton />` («Me presta»), retirado en D-306 hasta decidir qué hacer con él; recuperable desde v1.4.0.* |
 | Icono `share` (`Icon.astro`) | Compartir ⇄ ✓ | Lucide «share» cuya punta (3 puntos) se transforma en la ✓ de Lucide «check» (3 puntos) con SMIL en 300 ms; caja y palo se desvanecen con la clase `mel-copiado` en un antepasado. Con «reducir movimiento», cambio sin animación. Primer icono animado del sitio: es el patrón para los siguientes (D-306). |
 | `<SideMenu />` | Abierto / Cerrado | Panel lateral deslizable (496px) con selector de tema, disparo de intro y badge *"Nuevo"*. |
 | `<FlyerCard />` | Resting / Hover | Tarjeta de la galería con escala ligera `scale-[1.02]` en reposo → `1.04` en hover, overlay de rayas y barra inferior informativa. |
 | `<EventCardList />` | Default / Hover | Fila compacta de evento (miniatura 56×56 en fit sobre fondo secundario, título, fecha, chevron). Réplica JS en `buildEventCardListHtml()`. Usada en el panel del mapa y en la Lista en móvil. |
 | `<BottomSheetHeader />` | — | Cabecera decorativa reutilizable de bottom sheets (Figma `269:11222`): tirador **rectangular** (80×5, sin redondear) + pliegue diagonal en la esquina superior derecha. El recorte del pliegue lo aporta el `clip-path` del contenedor del sheet; el componente pinta el tirador y la sombra del pliegue (SVG `feGaussianBlur`, `mix-blend-multiply`). Escala en horizontal sin límite. **Nada redondeado.** |
-| Interruptor de `/panel` (D-189) | Apagado / Encendido / Desactivado | Rótulo (H4) + carril de 80×32 (`bg-secondary`, borde por `outline` para que el carril mida 80 exactos) con manija de 40×32 en `action-secondary`, sombra y check blanco. Se desplaza con `transform: translateX(40px)` — nunca con `left` (regla 2). **Todo su estado visual cuelga de `aria-checked`**, en `global.css`: el aspecto y lo que se anuncia salen del mismo atributo. No es un componente `.astro` todavía; hoy solo existe en `panel.astro` (Figma 1249:58237). |
+| Interruptor de `/panel` (D-189) | Apagado / Encendido / Desactivado | Rótulo (H4) + carril de 80×32 (`surface-mid`, borde por `outline` para que el carril mida 80 exactos) con manija de 40×32 en `bg-tinted`, sombra y check blanco. Se desplaza con `transform: translateX(40px)` — nunca con `left` (regla 2). **Todo su estado visual cuelga de `aria-checked`**, en `global.css`: el aspecto y lo que se anuncia salen del mismo atributo. No es un componente `.astro` todavía; hoy solo existe en `panel.astro` (Figma 1249:58237). |
 | Globo de notas de `/panel` (D-188) | Abierto / Cerrado | `<div popover>` nativo con el formato del banner de sección (`banner-warning-bg` + borde `banner-warning-border`), 440px de ancho y `white-space: pre-wrap`. Capa superior del navegador — imprescindible: la tabla scrollea en horizontal y una caja dentro de una celda saldría recortada. Se ancla **por bordes** a su botón (`right`/`bottom`), porque al colocarlo aún no tiene medidas. |
-| `<IconButton />` (D-081) | `type`: Primary / Phantom · `size`: 40 / 24 · Resting / Hover / Pressed | Botón de icono estándar del DS, matching Figma "Icon Button" (`111:3929`). Primary: fondo sólido (`action-secondary` → hover `action-primary` → pressed `text-tertiary`), sombra + blur, icono en `text-on-action`. Phantom: transparente, solo color de icono (`action-secondary` → hover `action-primary` → pressed `action-tertiary`). `size=40` aloja icono de 24px/stroke 3; `size=24` aloja icono de 16px/stroke 2. Prop `href` opcional renderiza `<a>` en vez de `<button>` (para cierres que son enlaces reales, no solo controles JS). Los iconos (`x`, `search`, `chevron-left`, `chevron-right`, `menu`) son SVG trazados a mano estilo [Lucide](https://lucide.dev) (MIT, sin dependencia añadida) — **nunca símbolos de Apple/SF Symbols**, aunque el archivo de Figma de origen sí los use como placeholder. Icono puro sin chrome de botón disponible por separado en `<Icon />`, para casos donde no puede anidarse un `<button>` (p. ej. `MenuItem.astro`, que ya es el propio botón interactivo). |
+| `<IconButton />` (D-081) | `type`: Primary / Phantom · `size`: 40 / 24 · Resting / Hover / Pressed | Botón de icono estándar del DS, matching Figma "Icon Button" (`111:3929`). Primary: fondo sólido (`bg-tinted` → hover `bg-red` → pressed `text-disabled`), sombra + blur, icono en `text-on-tinted`. Phantom: transparente, solo color de icono (`bg-tinted` → hover `bg-red` → pressed `soft-brown`). `size=40` aloja icono de 24px/stroke 3; `size=24` aloja icono de 16px/stroke 2. Prop `href` opcional renderiza `<a>` en vez de `<button>` (para cierres que son enlaces reales, no solo controles JS). Los iconos (`x`, `search`, `chevron-left`, `chevron-right`, `menu`) son SVG trazados a mano estilo [Lucide](https://lucide.dev) (MIT, sin dependencia añadida) — **nunca símbolos de Apple/SF Symbols**, aunque el archivo de Figma de origen sí los use como placeholder. Icono puro sin chrome de botón disponible por separado en `<Icon />`, para casos donde no puede anidarse un `<button>` (p. ej. `MenuItem.astro`, que ya es el propio botón interactivo). |
 
 ---
 

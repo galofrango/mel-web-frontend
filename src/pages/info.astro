@@ -178,7 +178,7 @@ if (sectionsData.length === 0) {
 ---
 
 <Layout title="Proyecto, Equipo y Contacto">
-  <div class="w-full max-w-[1440px] min-h-dvh mx-auto bg-mel-bg-primary px-6 sm:px-12 lg:px-[108px] pb-16 flex flex-col items-center">
+  <div class="w-full max-w-[1440px] min-h-dvh mx-auto bg-mel-surface-close px-6 sm:px-12 lg:px-[108px] pb-16 flex flex-col items-center">
 
     <!-- Static Header matching the Page Header layout of home page (No blur, no
          opacity). pt-[var(--mel-header-pt-mobile)] lg:pt-[var(--mel-header-pt-desktop)] and the row layout mirror the home header exactly so
@@ -198,17 +198,17 @@ if (sectionsData.length === 0) {
           <Fragment>
           {/* Divisor entre secciones: el mismo filete de 1px en `border` que separa
               los módulos del acordeón, a todo el ancho de la columna (D-349). */}
-          {i > 0 && <div class="w-full h-[1px] bg-mel-border" role="separator"></div>}
+          {i > 0 && <div class="w-full h-[1px] bg-mel-border-default" role="separator"></div>}
           <section id={section.id} data-info-section class="w-full flex flex-col gap-6" data-node-id="606:39642">
             
             <!-- Section Title & Subtitle Header (subtitle comes straight from
                  the sheet; emails/@handles in it are auto-linked) -->
             <div class="flex flex-col gap-[16px]" data-node-id="590:91521">
-              <h2 class="typo-h1 text-mel-text-primary">
+              <h2 class="typo-h1 text-mel-text-default">
                 {section.title}
               </h2>
               {section.subtitle && (
-                <p class="typo-body-sans text-mel-text-primary" set:html={enlazar(section.subtitle)} />
+                <p class="typo-body-sans text-mel-text-default" set:html={enlazar(section.subtitle)} />
               )}
             </div>
 
@@ -217,8 +217,8 @@ if (sectionsData.length === 0) {
               {section.items.map((item, idx) => (
                 item.abierto ? (
                   <div class="w-full flex flex-col gap-[16px] mb-[32px] last:mb-0">
-                    <h3 class="typo-h4 text-mel-text-primary">{item.title}</h3>
-                    <div class="typo-body-sans text-mel-text-primary">
+                    <h3 class="typo-h4 text-mel-text-default">{item.title}</h3>
+                    <div class="typo-body-sans text-mel-text-default">
                       {item.paragraphs.map((p) => (
                         <p class="mb-[16px] last:mb-0" set:html={enlazar(p)} />
                       ))}
@@ -232,11 +232,11 @@ if (sectionsData.length === 0) {
                 >
                   <!-- Accordion Toggle Header Row -->
                   <button class="accordion-header w-full flex justify-between items-center text-left select-none cursor-pointer bg-transparent border-none outline-none group">
-                    <span class="typo-h4 text-mel-text-primary transition-colors flex-1 overflow-hidden text-ellipsis">
+                    <span class="typo-h4 text-mel-text-default transition-colors flex-1 overflow-hidden text-ellipsis">
                       {item.title}
                     </span>
                     
-                    <div class="relative shrink-0 size-[40px] flex items-center justify-center text-mel-action-secondary transition-colors pointer-events-none">
+                    <div class="relative shrink-0 size-[40px] flex items-center justify-center text-mel-text-tinted transition-colors pointer-events-none">
                       <svg class="accordion-icon w-[24px] h-[24px] transition-transform duration-300 transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                         <polyline points="6 9 12 15 18 9"></polyline>
                       </svg>
@@ -256,7 +256,7 @@ if (sectionsData.length === 0) {
                             <div class="absolute inset-0 bg-[var(--mel-primitive-le-900)] mix-blend-screen pointer-events-none"></div>
                           </div>
                         )}
-                        <div class="typo-body-sans flex-1 min-w-[280px] text-mel-text-primary">
+                        <div class="typo-body-sans flex-1 min-w-[280px] text-mel-text-default">
                           {item.paragraphs.map((p) => (
                             <p class="mb-[16px] last:mb-0" set:html={enlazar(p)} />
                           ))}
@@ -267,7 +267,7 @@ if (sectionsData.length === 0) {
 
                   <!-- Divider line inside the accordion element (not on the last item) -->
                   {idx < section.items.length - 1 && (
-                    <div class="absolute bottom-0 left-[24px] right-[24px] h-[1px] bg-mel-border pointer-events-none"></div>
+                    <div class="absolute bottom-0 left-[24px] right-[24px] h-[1px] bg-mel-border-default pointer-events-none"></div>
                   )}
                 </div>
                 )
@@ -321,12 +321,12 @@ if (sectionsData.length === 0) {
     padding-bottom: 24px;
     padding-left: 24px;
     padding-right: 16px;
-    background-color: var(--mel-bg-secondary);
+    background-color: var(--mel-surface-mid);
   }
-  /* Chevron turns action-primary when hovering the header of an already-open
+  /* Chevron turns action-red when hovering the header of an already-open
      accordion (the same click target that would close it). */
   .accordion-item[data-open="true"] .accordion-header:hover .accordion-icon {
-    color: var(--mel-action-primary);
+    color: var(--mel-text-red);
   }
 
   .accordion-item[data-open="false"] {
@@ -334,12 +334,12 @@ if (sectionsData.length === 0) {
     padding-bottom: 16px;
     padding-left: 24px;
     padding-right: 16px;
-    background-color: var(--mel-bg-secondary);
+    background-color: var(--mel-surface-mid);
     cursor: pointer;
   }
 
   .accordion-item[data-open="false"]:hover {
-    background-color: var(--mel-bg-tertiary);
+    background-color: var(--mel-surface-far);
   }
 </style>
 

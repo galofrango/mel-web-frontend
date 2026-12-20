@@ -107,7 +107,7 @@ const COLUMNA_MANUAL: Record<string, string> = {
   'sin-artistas': 'H',
 };
 
-/** Construye el enlace Lora subrayado (text-secondary → action-primary en
+/** Construye el enlace Lora subrayado (text-secondary → action-red en
  *  hover) que usan tanto la frase completa a la hoja como el resto del texto.
  *  Reproduce a mano el patrón de `linkify()` en info.astro: son clases
  *  Tailwind puras (sin las custom de Link.astro), necesario porque este HTML
@@ -115,7 +115,7 @@ const COLUMNA_MANUAL: Record<string, string> = {
  *  pasa por su compilador. */
 function enlaceHoja(etiqueta: string, celda: string): string {
   const href = `${sheetBase}&range=${celda}`;
-  return `<a href="${href}" target="_blank" rel="noopener" class="group relative inline typo-body-roman text-mel-text-secondary hover:text-mel-action-primary transition-colors duration-200 no-underline"><span class="relative">${etiqueta}<span class="absolute bottom-0 left-0 right-0 h-px bg-current scale-x-0 group-hover:scale-x-100 transition-transform duration-200 origin-left"></span></span></a>`;
+  return `<a href="${href}" target="_blank" rel="noopener" class="group relative inline typo-body-roman text-mel-text-subtle hover:text-mel-text-red transition-colors duration-200 no-underline"><span class="relative">${etiqueta}<span class="absolute bottom-0 left-0 right-0 h-px bg-current scale-x-0 group-hover:scale-x-100 transition-transform duration-200 origin-left"></span></span></a>`;
 }
 
 /** Resuelve el marcador `[hoja→X]` (p.ej. `[hoja→E1]`) a un enlace real, y
@@ -145,10 +145,10 @@ const avisoHtml = grupo.aviso ? resolverEnlaces(grupo.aviso) : null;
 
 // Botones: misma pareja de estilos para la fila en bloque y para cada fila de
 // la tabla (confirmado contra el boceto de Figma 1199:93312 — el sólido usa
-// action-secondary de fondo, igual que IconButton tipo "primary"; el de
+// action-tinted de fondo, igual que IconButton tipo "primary"; el de
 // contorno es su mismo color en borde y texto, sin relleno).
-const BTN_SOLIDO = 'bg-mel-action-secondary text-mel-text-on-action hover:bg-mel-action-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-200 typo-button px-6 h-10 inline-flex items-center justify-center whitespace-nowrap text-center';
-const BTN_CONTORNO = 'bg-transparent border border-mel-action-secondary text-mel-action-secondary hover:border-mel-action-primary hover:text-mel-action-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-200 typo-button px-6 h-10 inline-flex items-center justify-center whitespace-nowrap text-center';
+const BTN_SOLIDO = 'bg-mel-bg-tinted text-mel-text-on-tinted hover:bg-mel-bg-red disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-200 typo-button px-6 h-10 inline-flex items-center justify-center whitespace-nowrap text-center';
+const BTN_CONTORNO = 'bg-transparent border border-mel-border-tinted text-mel-text-tinted hover:border-mel-border-red hover:text-mel-text-red disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-200 typo-button px-6 h-10 inline-flex items-center justify-center whitespace-nowrap text-center';
 
 // «Ver notas» es el de contorno pero RELLENO de `bg-secondary` (ajuste del
 // propietario, 03/08/2026): con el contorno a secas se confundía con «Ocultar»,
@@ -157,7 +157,7 @@ const BTN_CONTORNO = 'bg-transparent border border-mel-action-secondary text-mel
 // las dos son utilidades de Tailwind con la misma especificidad, así que quien
 // gana lo decide el orden del CSS compilado, no el del atributo — y ganaba la
 // transparente.
-const BTN_NOTAS = BTN_CONTORNO.replace('bg-transparent', 'bg-mel-bg-secondary');
+const BTN_NOTAS = BTN_CONTORNO.replace('bg-transparent', 'bg-mel-surface-mid');
 
 // Los de FILA sí van a ancho completo, para que las dos columnas de botones
 // tengan el mismo ancho. La celda pone el margen con su `px-4`; sin él, el
@@ -195,7 +195,7 @@ const COLUMNAS_ORDENABLES: { col: string; etiqueta: string }[] = [
 // index.astro). Con la rejilla de arriba las cinco caben con `pl-4 pr-2`, el
 // mismo padding que las celdas de datos — ya no hace falta un espaciado
 // distinto por columna (ver informe de la tarea para el margen medido).
-const CAB_COL = 'cab-col h-10 flex items-center justify-between pl-4 pr-2 border-r border-mel-border bg-mel-bg-secondary typo-overline text-mel-text-secondary hover:text-mel-action-primary transition-colors duration-200 select-none';
+const CAB_COL = 'cab-col h-10 flex items-center justify-between pl-4 pr-2 border-r border-mel-border-default bg-mel-surface-mid typo-overline text-mel-text-subtle hover:text-mel-text-red transition-colors duration-200 select-none';
 
 // Franja de color a la izquierda de la cabecera de sección — ajuste pedido
 // por el propietario tras usar el panel, dibujado por él: 8px por NIVEL DE
@@ -203,30 +203,30 @@ const CAB_COL = 'cab-col h-10 flex items-center justify-between pl-4 pr-2 border
 // Ya NO es excepción a "solo tokens semánticos": desde el 02/08/2026 los dos
 // colores son la familia `banner` del DS, traducción literal de las variables
 // de Figma (`Border/Banner Error` y `Border/Banner Warning`). Siguen sin ser
-// `action-primary`, aunque en claro se le parezcan: `action-primary` cambia con
+// `action-red`, aunque en claro se le parezcan: `action-red` cambia con
 // el tema (le-500 en claro, le-400 en oscuro) y esta franja no debe.
 // Mismo mapa que `FRANJA_GRAVEDAD` en PanelTarjeta.astro: añadir un nivel 3
 // es tocar esos dos mapas, nunca las diez cabeceras ni las tarjetas.
 const FRANJA_CABECERA: Record<1 | 2, string> = {
-  1: 'border-l-8 border-mel-banner-error-border',
-  2: 'border-l-8 border-mel-banner-warning-border',
+  1: 'border-l-8 border-mel-border-banner-error',
+  2: 'border-l-8 border-mel-border-banner-warning',
 };
 ---
 
-<section class="border border-mel-border bg-mel-bg-primary shadow-[var(--mel-shadow-md)]" data-nivel={grupo.nivel} data-clave={grupo.clave} data-vacia={visiblesDeEntrada === 0 ? 'true' : undefined}>
+<section class="border border-mel-border-default bg-mel-surface-close shadow-[var(--mel-shadow-md)]" data-nivel={grupo.nivel} data-clave={grupo.clave} data-vacia={visiblesDeEntrada === 0 ? 'true' : undefined}>
   <button
     type="button"
-    class={`sec-cab w-full flex items-center justify-between gap-4 bg-mel-bg-secondary hover:bg-mel-bg-tertiary transition-colors duration-200 px-6 py-5 text-left ${FRANJA_CABECERA[grupo.nivel]}`}
+    class={`sec-cab w-full flex items-center justify-between gap-4 bg-mel-surface-mid hover:bg-mel-surface-far transition-colors duration-200 px-6 py-5 text-left ${FRANJA_CABECERA[grupo.nivel]}`}
     aria-expanded="false"
     aria-controls={`sec-cuerpo-${grupo.clave}`}
   >
-    <span class="sec-titulo typo-h4 text-mel-text-primary">
+    <span class="sec-titulo typo-h4 text-mel-text-default">
       {/* Paréntesis y no corchetes: es lo que usa el resto del sitio para los
           contadores («Ver ocultos (17)», los marcadores del mapa) y se lee
           mejor el número. Unificado el 04/08/2026. */}
-      {grupo.titulo} <span class="nn text-mel-text-secondary">({visiblesDeEntrada})</span>
+      {grupo.titulo} <span class="nn text-mel-text-subtle">({visiblesDeEntrada})</span>
     </span>
-    <span class="chevron shrink-0 w-10 h-10 flex items-center justify-center text-mel-text-primary">
+    <span class="chevron shrink-0 w-10 h-10 flex items-center justify-center text-mel-text-default">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <polyline points="6 9 12 15 18 9"></polyline>
       </svg>
@@ -234,14 +234,14 @@ const FRANJA_CABECERA: Record<1 | 2, string> = {
   </button>
 
   <div id={`sec-cuerpo-${grupo.clave}`} class="sec-cuerpo" style="height:0"><div>
-    <p class="typo-lead text-mel-text-primary px-6 pt-6" set:html={descripcionHtml} />
+    <p class="typo-lead text-mel-text-default px-6 pt-6" set:html={descripcionHtml} />
 
     {/* Texto literal del propietario (spec, "Correcciones tras la primera
         revisión visual" — "con las palabras del propietario. Texto literal,
         no se reescribe"): ni la tipografía de los guiones (en dash –, no
         guion ni raya) ni la mayúscula de "Sips" son errores a corregir. */}
     {grupo.auto && (
-      <p class="typo-caption text-mel-text-secondary px-6 pt-3 max-w-[720px]">
+      <p class="typo-caption text-mel-text-subtle px-6 pt-3 max-w-[720px]">
         <b>Proceso:</b> un script descargará el original de Drive en tu ordenador,
         Sips –la herramienta de imagen nativa de macOS– o pngquant (solo para PNGs),
         lo procesará y lo devolverá a Drive como nueva versión del mismo fichero,
@@ -254,7 +254,7 @@ const FRANJA_CABECERA: Record<1 | 2, string> = {
         que las secciones de nivel 2, y no existen `Background/Banner Error` ni
         `Text/Banner Error` que hicieran otra. Lo que dice la gravedad es la
         franja de la cabecera, no esto. Antes era rosa (`le-200` + texto
-        `action-secondary`), un primitivo suelto que además chocaba con la franja
+        `action-tinted`), un primitivo suelto que además chocaba con la franja
         roja de nivel 1. */}
     {/* El banner cuenta los GIF que se VEN: si se ocultan todos, sobra, y vuelve
         al encender «Ver ocultos» (criterio del propietario, 04/08/2026). El
@@ -265,7 +265,7 @@ const FRANJA_CABECERA: Record<1 | 2, string> = {
         frase, y entonces habría dos versiones del mismo texto en dos ficheros,
         libres de decir cosas distintas (regla 7). */}
     {gifsPesados.length > 0 && (
-      <div class="banner-gif mx-6 mt-5 bg-mel-banner-warning-bg text-mel-banner-warning-text flex items-center gap-6 py-4 px-8">
+      <div class="banner-gif mx-6 mt-5 bg-mel-bg-banner-warning text-mel-text-banner-warning flex items-center gap-6 py-4 px-8">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0">
           <path d="m21.73 18-8-14a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
           <path d="M12 9v4"></path><path d="M12 17h.01"></path>
@@ -278,7 +278,7 @@ const FRANJA_CABECERA: Record<1 | 2, string> = {
     )}
 
     {avisoHtml ? (
-      <div class="mx-6 mt-5 bg-mel-banner-warning-bg text-mel-banner-warning-text flex items-center gap-6 py-4 px-8">
+      <div class="mx-6 mt-5 bg-mel-bg-banner-warning text-mel-text-banner-warning flex items-center gap-6 py-4 px-8">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0">
           <path d="m21.73 18-8-14a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
           <path d="M12 9v4"></path>
@@ -316,7 +316,7 @@ const FRANJA_CABECERA: Record<1 | 2, string> = {
           suman 1208; con el padding delante, 16 + 1208 = 1224 exactos). */}
       <div class={`tabla grid ${columnasTabla} min-w-[1224px] pl-4`} role="table" aria-label={grupo.titulo}>
         <div class="cab-columnas contents">
-          <div class="h-10 bg-mel-bg-secondary flex items-center justify-center">
+          <div class="h-10 bg-mel-surface-mid flex items-center justify-center">
             <input type="checkbox" class="chk-cab" aria-label="Seleccionar todos" />
           </div>
           {COLUMNAS_ORDENABLES.map((c) => (
@@ -325,8 +325,8 @@ const FRANJA_CABECERA: Record<1 | 2, string> = {
               <span class="cab-col-icono w-3 h-3 shrink-0"></span>
             </button>
           ))}
-          <div class="h-10 border-r border-mel-border bg-mel-bg-secondary"></div>
-          <div class="h-10 bg-mel-bg-secondary"></div>
+          <div class="h-10 border-r border-mel-border-default bg-mel-surface-mid"></div>
+          <div class="h-10 bg-mel-surface-mid"></div>
         </div>
         {itemsOrdenados.map((item) => {
           const urlDrive = urlPorId[item.idMel];
@@ -352,29 +352,29 @@ const FRANJA_CABECERA: Record<1 | 2, string> = {
               <div class="flex items-center justify-center h-16">
                 <input type="checkbox" class="chk-fila" aria-label={`Seleccionar ${item.evento}`} />
               </div>
-              <div class="flex items-center gap-3 min-w-0 h-16 px-4 border-r border-mel-border">
+              <div class="flex items-center gap-3 min-w-0 h-16 px-4 border-r border-mel-border-default">
                 {thumb ? (
                   <img src={thumb} alt="" referrerpolicy="no-referrer" class="w-10 h-12 object-contain shrink-0 select-none" />
                 ) : (
-                  <span class="w-10 h-12 bg-mel-bg-secondary shrink-0"></span>
+                  <span class="w-10 h-12 bg-mel-surface-mid shrink-0"></span>
                 )}
-                <span class="nombre-evento typo-lead text-mel-text-primary truncate min-w-0">{item.evento}</span>
+                <span class="nombre-evento typo-lead text-mel-text-default truncate min-w-0">{item.evento}</span>
               </div>
-              <div class="flex items-center h-16 px-4 border-r border-mel-border min-w-0">
-                <a href={hrefMel} target="_blank" rel="noopener" class="typo-body-roman text-mel-text-secondary hover:text-mel-action-primary transition-colors duration-200 truncate">
+              <div class="flex items-center h-16 px-4 border-r border-mel-border-default min-w-0">
+                <a href={hrefMel} target="_blank" rel="noopener" class="typo-body-roman text-mel-text-subtle hover:text-mel-text-red transition-colors duration-200 truncate">
                   {item.idMel}
                 </a>
               </div>
-              <div class="flex items-center h-16 px-4 border-r border-mel-border">
-                <span class="typo-lead text-mel-text-secondary truncate">{item.px}</span>
+              <div class="flex items-center h-16 px-4 border-r border-mel-border-default">
+                <span class="typo-lead text-mel-text-subtle truncate">{item.px}</span>
               </div>
-              <div class="flex items-center h-16 px-4 border-r border-mel-border">
-                <span class="formato-valor typo-lead text-mel-text-secondary truncate">{formatoPorId[item.idMel]}</span>
+              <div class="flex items-center h-16 px-4 border-r border-mel-border-default">
+                <span class="formato-valor typo-lead text-mel-text-subtle truncate">{formatoPorId[item.idMel]}</span>
               </div>
-              <div class="flex items-center h-16 px-4 border-r border-mel-border">
-                <span class="typo-lead text-mel-text-secondary truncate">{item.peso}</span>
+              <div class="flex items-center h-16 px-4 border-r border-mel-border-default">
+                <span class="typo-lead text-mel-text-subtle truncate">{item.peso}</span>
               </div>
-              <div class="flex items-center justify-center h-16 px-4 border-r border-mel-border">
+              <div class="flex items-center justify-center h-16 px-4 border-r border-mel-border-default">
                 <button type="button" class={`ocultar-aviso ${BTN_CONTORNO} ${EN_FILA}`} disabled>Ocultar</button>
               </div>
               <div class="flex items-center justify-center h-16 px-4">
@@ -382,23 +382,23 @@ const FRANJA_CABECERA: Record<1 | 2, string> = {
                   {accionEsAbrirHoja ? (
                     <a href={hrefManual} target="_blank" rel="noopener" class={`${BTN_SOLIDO} ${EN_FILA}`}>Abrir en la hoja</a>
                   ) : esGif(item.idMel) ? (
-                    <span class="typo-lead text-mel-text-tertiary">Solo a mano</span>
+                    <span class="typo-lead text-mel-text-disabled">Solo a mano</span>
                   ) : grupo.accion ? (
                     <button type="button" class={`fila-accion ${BTN_SOLIDO} ${EN_FILA}`} disabled>{grupo.accion}</button>
                   ) : (
-                    <span class="typo-lead text-mel-text-tertiary">—</span>
+                    <span class="typo-lead text-mel-text-disabled">—</span>
                   )}
                 </span>
                 <button type="button" class={`ver-notas ${BTN_NOTAS} ${EN_FILA}`} popovertarget={idNotas}>Ver nota</button>
                 {/* «Tooltip / Helper» de Figma (1256:107782): 504 de ancho,
                     `bg-secondary` con borde y sombra, texto en `caption`, y
                     debajo dos botones de 144×32. */}
-                <div id={idNotas} popover class="notas-popup bg-mel-bg-secondary text-mel-text-secondary px-6 py-6" data-id={item.idMel} data-fila={item.fila}>
+                <div id={idNotas} popover class="notas-popup bg-mel-surface-mid text-mel-text-subtle px-6 py-6" data-id={item.idMel} data-fila={item.fila}>
                   <div class="flex flex-col gap-4 flex-1 min-w-0">
                     <span class="notas-texto typo-caption">{item.notas}</span>
                     <div class="flex items-start gap-4">
-                      <button type="button" class="notas-borrar typo-caption w-36 h-8 inline-flex items-center justify-center border border-mel-action-tertiary text-mel-action-secondary hover:border-mel-action-primary hover:text-mel-action-primary transition-colors duration-200">Borrar</button>
-                      <button type="button" class="notas-editar typo-caption w-36 h-8 inline-flex items-center justify-center bg-mel-action-tertiary text-mel-text-on-action hover:bg-mel-action-primary transition-colors duration-200">Editar</button>
+                      <button type="button" class="notas-borrar typo-caption w-36 h-8 inline-flex items-center justify-center border border-mel-border-soft-brown text-mel-text-tinted hover:border-mel-border-red hover:text-mel-text-red transition-colors duration-200">Borrar</button>
+                      <button type="button" class="notas-editar typo-caption w-36 h-8 inline-flex items-center justify-center bg-mel-bg-soft-brown text-mel-text-on-tinted hover:bg-mel-bg-red transition-colors duration-200">Editar</button>
                     </div>
                   </div>
                   <button type="button" class="notas-cerrar shrink-0" popovertarget={idNotas} popovertargetaction="hide" aria-label="Cerrar la nota">

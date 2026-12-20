@@ -22,7 +22,7 @@
  * Móvil (< 768 px): solo la marca. Desde 768: marca y texto como en Figma (el
  * texto a 200 unidades de la marca y con su borde de abajo 4 unidades más bajo).
  * Colores por token: fondo bg-secondary (tinted-100 en claro) y logo
- * action-secondary (LE-800); en oscuro, los suyos.
+ * action-tinted (LE-800); en oscuro, los suyos.
  */
 ---
 <div id="mel-intro" aria-hidden="true">
@@ -106,8 +106,8 @@
     position: fixed;
     inset: 0;
     z-index: 400;
-    background-color: var(--mel-bg-secondary);
-    color: var(--mel-action-secondary);
+    background-color: var(--mel-surface-mid);
+    color: var(--mel-text-tinted);
     animation: mel-intro-fuera 1s ease-in-out 2.5s forwards;
   }
   /* Saltarla: otro nombre de animación para que arranque de cero (cambiar solo

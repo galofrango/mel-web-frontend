@@ -26,7 +26,7 @@ const BTN = 'transition-colors duration-200 typo-button px-6 h-14 flex-1 inline-
   class="backdrop:bg-[rgba(25,6,9,0.48)] bg-transparent p-0 m-auto max-w-[1100px] w-full max-h-none"
   aria-labelledby="nota-titulo"
 >
-  <form method="dialog" class="modal-caja bg-mel-bg-primary border border-mel-border shadow-[var(--mel-shadow-xl)] flex flex-col lg:flex-row gap-10 p-10">
+  <form method="dialog" class="modal-caja bg-mel-surface-close border border-mel-border-default shadow-[var(--mel-shadow-xl)] flex flex-col lg:flex-row gap-10 p-10">
 
     {/* Misma caja que el modal de confirmación: 400 fijos, rayas de fondo y el
         cartel en `contain`. Con varios carteles no hay "la" imagen, así que el
@@ -39,28 +39,28 @@ const BTN = 'transition-colors duration-200 typo-button px-6 h-14 flex-1 inline-
 
     <div class="flex flex-col gap-8 flex-1 min-w-0">
       <div class="flex flex-col gap-4">
-        <h2 id="nota-titulo" class="typo-h2 text-mel-text-primary">¿Quieres dejar una nota?</h2>
-        <p class="typo-body-sans text-mel-text-primary">
+        <h2 id="nota-titulo" class="typo-h2 text-mel-text-default">¿Quieres dejar una nota?</h2>
+        <p class="typo-body-sans text-mel-text-default">
           Podrás ver la nota al activar «Ver ocultos» con el interruptor de arriba
           y también quedará escrita en la columna «Notas desde el panel» del spreadsheet.
         </p>
       </div>
 
       <label class="flex flex-col gap-3">
-        <span class="typo-overline text-mel-text-secondary">Motivo de la ocultación</span>
-        <textarea class="nota-texto bg-mel-bg-secondary border border-mel-border text-mel-text-primary typo-body-sans px-6 py-4 min-h-[120px] resize-y"></textarea>
+        <span class="typo-overline text-mel-text-subtle">Motivo de la ocultación</span>
+        <textarea class="nota-texto bg-mel-surface-mid border border-mel-border-default text-mel-text-default typo-body-sans px-6 py-4 min-h-[120px] resize-y"></textarea>
       </label>
 
-      <p class="nota-error typo-caption text-mel-banner-error-border" hidden></p>
+      <p class="nota-error typo-caption text-mel-border-banner-error" hidden></p>
 
       {/* Escribir 20 notas son 20 escrituras en la hoja, de una en una, y eso
           tarda. Sin decirlo el modal se quedaba quieto y parecía colgado.
           Mismo idioma que el progreso de las acciones —H4 y barra— porque es
           lo mismo: una tanda larga de la que hay que saber por dónde va. */}
       <div class="nota-progreso flex flex-col gap-4" hidden>
-        <p class="nota-progreso-texto typo-h4 text-mel-text-primary"></p>
-        <div class="h-2 w-full bg-mel-bg-tertiary overflow-hidden">
-          <div class="nota-barra h-full bg-mel-action-secondary transition-[width] duration-300" style="width:0%"></div>
+        <p class="nota-progreso-texto typo-h4 text-mel-text-default"></p>
+        <div class="h-2 w-full bg-mel-surface-far overflow-hidden">
+          <div class="nota-barra h-full bg-mel-bg-tinted transition-[width] duration-300" style="width:0%"></div>
         </div>
       </div>
 
@@ -69,10 +69,10 @@ const BTN = 'transition-colors duration-200 typo-button px-6 h-14 flex-1 inline-
         {/* `value` en vez de un `click` propio: un `<form method="dialog">` cierra
             el diálogo solo y deja en `returnValue` el del botón pulsado. Menos
             JavaScript, y Escape hace lo mismo que «Cancelar». */}
-        <button type="submit" value="cancelar" class={`nota-cancelar ${BTN} bg-transparent border border-mel-action-secondary text-mel-action-secondary hover:border-mel-action-primary hover:text-mel-action-primary`}>
+        <button type="submit" value="cancelar" class={`nota-cancelar ${BTN} bg-transparent border border-mel-border-tinted text-mel-text-tinted hover:border-mel-border-red hover:text-mel-text-red`}>
           Cancelar
         </button>
-        <button type="submit" value="guardar" class={`nota-guardar ${BTN} bg-mel-action-secondary text-mel-text-on-action hover:bg-mel-action-primary`}>
+        <button type="submit" value="guardar" class={`nota-guardar ${BTN} bg-mel-bg-tinted text-mel-text-on-tinted hover:bg-mel-bg-red`}>
           Guardar
         </button>
       </div>

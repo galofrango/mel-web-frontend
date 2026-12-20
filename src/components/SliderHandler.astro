@@ -11,17 +11,17 @@ const { id, year, direction, class: className = "", style = "" } = Astro.props;
 ---
 <div
   id={id}
-  class={`absolute z-40 backdrop-blur-[2px] bg-mel-action-secondary text-mel-text-on-action px-[12px] py-[8px] flex items-center justify-center shadow-[var(--mel-shadow-handle)] select-none cursor-pointer touch-none border border-mel-action-secondary ${className}`}
+  class={`absolute z-40 backdrop-blur-[2px] bg-mel-bg-tinted text-mel-text-on-tinted px-[12px] py-[8px] flex items-center justify-center shadow-[var(--mel-shadow-handle)] select-none cursor-pointer touch-none border border-mel-border-tinted ${className}`}
   style={`height: 36px; min-width: 60px; ${style}`}
   data-node-id="Slider Handler"
 >
-  <span class="typo-caption text-mel-text-on-action select-none pointer-events-none">
+  <span class="typo-caption text-mel-text-on-tinted select-none pointer-events-none">
     {year}
   </span>
 
   {direction === 'left' && (
     <div class="absolute right-[-12px] top-1/2 -translate-y-1/2 w-[12px] h-[16px] flex items-center justify-center pointer-events-none shrink-0">
-      <svg width="12" height="16" viewBox="0 0 12 16" fill="none" xmlns="http://www.w3.org/2000/svg" class="text-mel-action-secondary">
+      <svg width="12" height="16" viewBox="0 0 12 16" fill="none" xmlns="http://www.w3.org/2000/svg" class="text-mel-text-tinted">
         <path d="M12 8L0 16V0L12 8Z" fill="currentColor"/>
       </svg>
     </div>
@@ -29,7 +29,7 @@ const { id, year, direction, class: className = "", style = "" } = Astro.props;
 
   {direction === 'right' && (
     <div class="absolute left-[-12px] top-1/2 -translate-y-1/2 w-[12px] h-[16px] flex items-center justify-center pointer-events-none shrink-0 rotate-180">
-      <svg width="12" height="16" viewBox="0 0 12 16" fill="none" xmlns="http://www.w3.org/2000/svg" class="text-mel-action-secondary">
+      <svg width="12" height="16" viewBox="0 0 12 16" fill="none" xmlns="http://www.w3.org/2000/svg" class="text-mel-text-tinted">
         <path d="M12 8L0 16V0L12 8Z" fill="currentColor"/>
       </svg>
     </div>

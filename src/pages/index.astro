@@ -150,7 +150,7 @@ const tags = [
   <!-- El `pt` superior ya no vive aquí sino en #bloque-cabecera, para que su
        fondo opaco llegue hasta el borde de arriba de la pantalla. La geometría
        resultante es idéntica: el bloque es el primer hijo. -->
-  <div id="pantalla-home" class="w-full max-w-[1440px] h-dvh mx-auto bg-mel-bg-primary px-6 sm:px-12 lg:px-[108px] pb-[3vh] flex flex-col gap-mel-m md:gap-mel-l overflow-hidden" data-node-id="Screen / Desktop / Gallery">
+  <div id="pantalla-home" class="w-full max-w-[1440px] h-dvh mx-auto bg-mel-surface-close px-6 sm:px-12 lg:px-[108px] pb-[3vh] flex flex-col gap-mel-24 md:gap-mel-32 overflow-hidden" data-node-id="Screen / Desktop / Gallery">
     
     <!-- Page Header: Search (Typing Title prompt) and Menu. Single row on every
          breakpoint — on mobile the title collapses to "M.E.L." and the menu to
@@ -185,7 +185,7 @@ const tags = [
     <div
       id="bloque-cabecera"
       style="view-transition-name: mel-bloque-cabecera;"
-      class="flex flex-col gap-mel-m md:gap-mel-l shrink-0 bg-mel-bg-primary
+      class="flex flex-col gap-mel-24 md:gap-mel-32 shrink-0 bg-mel-surface-close
              pt-[var(--mel-header-pt-mobile)] lg:pt-[var(--mel-header-pt-desktop)]
              -mx-6 px-6 sm:-mx-12 sm:px-12 lg:-mx-[108px] lg:px-[108px]"
     >
@@ -211,7 +211,7 @@ const tags = [
     <!-- El hueco hasta la galería es a propósito UNA TALLA MAYOR que el resto:
          el propietario quiere que la rejilla respire respecto a los controles.
          Sale de `pb + gap − 8` (el −8 lo pone el `-mt-2` del contenedor de
-         vistas). Con `pb-mel-s` fijo, el escalón sale solo en las dos tallas:
+         vistas). Con `pb-mel-16` fijo, el escalón sale solo en las dos tallas:
          móvil 16+24−8 = 32 sobre un ritmo de 24, y tablet 16+32−8 = 40 sobre un
          ritmo de 32. Por eso el `pb` NO lleva variante: subirlo también en `md`
          daba 48, que son dos tallas de salto y no una. -->
@@ -227,7 +227,7 @@ const tags = [
     <!-- Tampoco lleva nombre (mel-toolbar) desde D-261 — misma razón que
          #home-header: el toggle y las cifras iban en una capa aparte y se
          fundían a destiempo del fondo del bloque. -->
-    <div id="home-toolbar" class="flex flex-col gap-mel-m md:gap-mel-l pb-mel-s lg:pb-mel-xs shrink-0 lg:mt-mel-xs">
+    <div id="home-toolbar" class="flex flex-col gap-mel-24 md:gap-mel-32 pb-mel-16 lg:pb-mel-8 shrink-0 lg:mt-mel-8">
       <!-- Year Slider Bar (Removed text header label as requested). On mobile the
            slider runs full-bleed to the screen edges (negative margins cancel the
            page's px-6), per the mobile toolbar design (Figma 315:17658). -->
@@ -245,7 +245,7 @@ const tags = [
       <!-- `gap-y` solo se ve cuando el selector cae bajo las tags, o sea en
            móvil. `gap-x` es el hueco entre tags y selector cuando comparten
            renglón. Los dos en `M`, el mismo ritmo que el resto. -->
-      <div id="home-highlights-toolbar" class="flex flex-wrap items-center gap-x-mel-m gap-y-mel-m md:gap-x-mel-l md:gap-y-mel-l mt-0 lg:mt-2">
+      <div id="home-highlights-toolbar" class="flex flex-wrap items-center gap-x-mel-24 gap-y-mel-24 md:gap-x-mel-32 md:gap-y-mel-32 mt-0 lg:mt-2">
         <!-- Event Stats Tags — AdaptiveTagsRow.astro (D-059/D-060), shared
              with the event detail's horizontal tags row and the map side
              panel. Layout mode (equal-width grid vs content-sized+scroll)
@@ -291,7 +291,7 @@ const tags = [
           :global(#home-highlights-tags) {
             position: relative;
             z-index: 1;
-            background-color: var(--mel-bg-primary);
+            background-color: var(--mel-surface-close);
           }
           #home-highlights-toolbar {
             --mel-pliegue: 320ms cubic-bezier(0.4, 0, 0.2, 1);
@@ -364,7 +364,7 @@ const tags = [
            (D-340). En Galería y Lista no se nota: es del color de la página. Los
            24 px se devuelven por dentro (`px-6`): el contenido mide lo mismo que
            antes y el texto no cambia de renglones. -->
-      <div id="views-empty-state" class="hidden absolute top-0 bottom-[-3vh] lg:bottom-0 -left-6 -right-6 sm:left-0 sm:right-0 px-6 sm:px-0 bg-mel-bg-primary z-[30] items-start justify-center pb-24 lg:items-center overflow-y-auto">
+      <div id="views-empty-state" class="hidden absolute top-0 bottom-[-3vh] lg:bottom-0 -left-6 -right-6 sm:left-0 sm:right-0 px-6 sm:px-0 bg-mel-surface-close z-[30] items-start justify-center pb-24 lg:items-center overflow-y-auto">
         <EmptyState variant="no-results" class="pt-0 lg:pt-[24px]" />
       </div>
 
@@ -397,7 +397,7 @@ const tags = [
              21; a dos, los 21, y se ven cuatro a la vez (D-124).
              La cuarta columna la enciende `.galeria-cuatro`, ver
              updateHomeToolbarLayout(). -->
-        <div id="gallery-grid" class="grid grid-cols-2 md:grid-cols-3 gap-x-mel-m lg:gap-x-10 auto-rows-[4px] w-full pb-[13vh]">
+        <div id="gallery-grid" class="grid grid-cols-2 md:grid-cols-3 gap-x-mel-24 lg:gap-x-10 auto-rows-[4px] w-full pb-[13vh]">
           {initialArchives.slice(0, 32).map((item, i) => {
             const imgSrc = extractDriveImage(item.carruselItems[0]?.urlDrive, ANCHO_TARJETA) || `/flyers/flyer-${((i % 13) + 1)}.png`;
             const imgSrcset = srcSetDrive(item.carruselItems[0]?.urlDrive, ANCHOS_TARJETA);
@@ -433,7 +433,7 @@ const tags = [
         <script is:inline>
           (() => {
             // Filas de 4px (`auto-rows-[4px]` de la rejilla) y hueco de 24px, que
-            // TIENE QUE VALER LO MISMO que el `gap-x-mel-m` de la rejilla: si
+            // TIENE QUE VALER LO MISMO que el `gap-x-mel-24` de la rejilla: si
             // dejan de coincidir, los row-span salen mal y el masonry se
             // descuadra. Al cambiar la escala del DS (M pasó a ser 24, antes lo
             // era L) se movió la clase, no el número.
@@ -699,7 +699,7 @@ const tags = [
         <!-- Side Panel / Place Events Panel -->
         <div
           id="map-side-panel"
-          class="w-0 h-full bg-mel-bg-primary border-l-0 border-mel-border flex flex-col justify-start max-lg:z-[100] lg:z-20 overflow-hidden shrink-0 transition-all duration-300 relative"
+          class="w-0 h-full bg-mel-surface-close border-l-0 border-mel-border-default flex flex-col justify-start max-lg:z-[100] lg:z-20 overflow-hidden shrink-0 transition-all duration-300 relative"
           style="opacity: 1;"
           data-node-id="341:25563"
         >
@@ -734,8 +734,8 @@ const tags = [
               <!-- Hasta dos líneas y no una (D-278): un punto puede llamarse con
                    varios locales, «Tempo Club / Sala Gravity», y truncado a una
                    se perdía justo el segundo. -->
-              <h2 id="side-panel-title" class="typo-h2 text-mel-text-primary line-clamp-2 w-full"></h2>
-              <p id="side-panel-address" class="typo-body-roman text-mel-text-secondary truncate w-full"></p>
+              <h2 id="side-panel-title" class="typo-h2 text-mel-text-default line-clamp-2 w-full"></h2>
+              <p id="side-panel-address" class="typo-body-roman text-mel-text-subtle truncate w-full"></p>
             </div>
           </div>
           
@@ -758,7 +758,7 @@ const tags = [
           </div>
           
           <!-- Event List (Scrollable) -->
-          <div id="side-panel-event-list" class="flex-1 overflow-y-auto bg-mel-bg-primary relative pb-8">
+          <div id="side-panel-event-list" class="flex-1 overflow-y-auto bg-mel-surface-close relative pb-8">
             <!-- Dynamically populated -->
           </div>
         </div>
@@ -798,7 +798,7 @@ const tags = [
                contenedor conserva su sitio y su alto, así que dónde se corta el
                contenido por abajo no cambia. -->
           <div id="list-mobile-cards-items" class="-mt-4"></div>
-          <div id="pagination-controls-mobile" class="pagination-controls-container hidden gap-4 items-center justify-center pt-6 pb-10 relative left-0 right-0 w-full select-none shrink-0 bg-mel-bg-primary">
+          <div id="pagination-controls-mobile" class="pagination-controls-container hidden gap-4 items-center justify-center pt-6 pb-10 relative left-0 right-0 w-full select-none shrink-0 bg-mel-surface-close">
             <IconButton
               icon="chevron-left"
               size={40}
@@ -819,7 +819,7 @@ const tags = [
           </div>
         </div>
         <div id="list-table-wrapper" class="hidden min-[440px]:block overflow-x-auto w-full flex-1 overflow-y-auto">
-          <table class="w-full text-left text-sm border-collapse border-t border-b border-mel-border min-w-[816px]" style="table-layout:fixed;">
+          <table class="w-full text-left text-sm border-collapse border-t border-b border-mel-border-default min-w-[816px]" style="table-layout:fixed;">
             <!-- Evento gets 2 "shares" of the space, Lugar/Localidad/Organiza/Diseño get 1 share
                  each (6 shares total), Fecha gets just enough for a date. calc() inside <col>
                  width doesn't reliably resolve per-column here (tested: every calc() column came
@@ -843,52 +843,52 @@ const tags = [
               <col style="width:16.75%;" />
               <col style="width:16.75%;" />
             </colgroup>
-            <thead class="sticky top-[-1px] z-[2] bg-mel-bg-secondary isolate">
+            <thead class="sticky top-[-1px] z-[2] bg-mel-surface-mid isolate">
               <tr class="h-[40px]">
-                <th class="sort-header bg-mel-bg-secondary border-t border-b border-l border-r border-mel-border pl-4 pr-2 py-2 text-[13px] font-sans font-bold leading-4 text-mel-text-primary tracking-[1.56px] uppercase cursor-pointer select-none min-w-[136px]" data-col="evento">
+                <th class="sort-header bg-mel-surface-mid border-t border-b border-l border-r border-mel-border-default pl-4 pr-2 py-2 text-[13px] font-sans font-bold leading-4 text-mel-text-default tracking-[1.56px] uppercase cursor-pointer select-none min-w-[136px]" data-col="evento">
                   <div class="flex items-center justify-between gap-1">
                     <span>evento</span>
-                    <span class="sort-icon text-mel-action-secondary shrink-0">
+                    <span class="sort-icon text-mel-text-tinted shrink-0">
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 15 12 20 17 15"></polyline><polyline points="7 9 12 4 17 9"></polyline></svg>
                     </span>
                   </div>
                 </th>
-                <th class="sort-header bg-mel-bg-secondary border-t border-b border-l border-r border-mel-border pl-4 pr-2 py-2 text-[13px] font-sans font-bold leading-4 text-mel-text-primary tracking-[1.56px] uppercase cursor-pointer select-none min-w-[136px]" data-col="fecha">
+                <th class="sort-header bg-mel-surface-mid border-t border-b border-l border-r border-mel-border-default pl-4 pr-2 py-2 text-[13px] font-sans font-bold leading-4 text-mel-text-default tracking-[1.56px] uppercase cursor-pointer select-none min-w-[136px]" data-col="fecha">
                   <div class="flex items-center justify-between gap-1">
                     <span>fecha</span>
-                    <span class="sort-icon text-mel-action-secondary shrink-0">
+                    <span class="sort-icon text-mel-text-tinted shrink-0">
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 15 12 20 17 15"></polyline><polyline points="7 9 12 4 17 9"></polyline></svg>
                     </span>
                   </div>
                 </th>
-                <th class="sort-header bg-mel-bg-secondary border-t border-b border-l border-r border-mel-border pl-4 pr-2 py-2 text-[13px] font-sans font-bold leading-4 text-mel-text-primary tracking-[1.56px] uppercase cursor-pointer select-none min-w-[136px]" data-col="lugar">
+                <th class="sort-header bg-mel-surface-mid border-t border-b border-l border-r border-mel-border-default pl-4 pr-2 py-2 text-[13px] font-sans font-bold leading-4 text-mel-text-default tracking-[1.56px] uppercase cursor-pointer select-none min-w-[136px]" data-col="lugar">
                   <div class="flex items-center justify-between gap-1">
                     <span>lugar</span>
-                    <span class="sort-icon text-mel-action-secondary shrink-0">
+                    <span class="sort-icon text-mel-text-tinted shrink-0">
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 15 12 20 17 15"></polyline><polyline points="7 9 12 4 17 9"></polyline></svg>
                     </span>
                   </div>
                 </th>
-                <th class="sort-header bg-mel-bg-secondary border-t border-b border-l border-r border-mel-border pl-4 pr-2 py-2 text-[13px] font-sans font-bold leading-4 text-mel-text-primary tracking-[1.56px] uppercase cursor-pointer select-none min-w-[136px]" data-col="localidad">
+                <th class="sort-header bg-mel-surface-mid border-t border-b border-l border-r border-mel-border-default pl-4 pr-2 py-2 text-[13px] font-sans font-bold leading-4 text-mel-text-default tracking-[1.56px] uppercase cursor-pointer select-none min-w-[136px]" data-col="localidad">
                   <div class="flex items-center justify-between gap-1">
                     <span>localidad</span>
-                    <span class="sort-icon text-mel-action-secondary shrink-0">
+                    <span class="sort-icon text-mel-text-tinted shrink-0">
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 15 12 20 17 15"></polyline><polyline points="7 9 12 4 17 9"></polyline></svg>
                     </span>
                   </div>
                 </th>
-                <th class="sort-header bg-mel-bg-secondary border-t border-b border-l border-r border-mel-border pl-4 pr-2 py-2 text-[13px] font-sans font-bold leading-4 text-mel-text-primary tracking-[1.56px] uppercase cursor-pointer select-none min-w-[136px]" data-col="organiza">
+                <th class="sort-header bg-mel-surface-mid border-t border-b border-l border-r border-mel-border-default pl-4 pr-2 py-2 text-[13px] font-sans font-bold leading-4 text-mel-text-default tracking-[1.56px] uppercase cursor-pointer select-none min-w-[136px]" data-col="organiza">
                   <div class="flex items-center justify-between gap-1">
                     <span>organiza</span>
-                    <span class="sort-icon text-mel-action-secondary shrink-0">
+                    <span class="sort-icon text-mel-text-tinted shrink-0">
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 15 12 20 17 15"></polyline><polyline points="7 9 12 4 17 9"></polyline></svg>
                     </span>
                   </div>
                 </th>
-                <th class="sort-header bg-mel-bg-secondary border-t border-b border-l border-r border-mel-border pl-4 pr-2 py-2 text-[13px] font-sans font-bold leading-4 text-mel-text-primary tracking-[1.56px] uppercase cursor-pointer select-none min-w-[136px]" data-col="disenador">
+                <th class="sort-header bg-mel-surface-mid border-t border-b border-l border-r border-mel-border-default pl-4 pr-2 py-2 text-[13px] font-sans font-bold leading-4 text-mel-text-default tracking-[1.56px] uppercase cursor-pointer select-none min-w-[136px]" data-col="disenador">
                   <div class="flex items-center justify-between gap-1">
                     <span>diseño</span>
-                    <span class="sort-icon text-mel-action-secondary shrink-0">
+                    <span class="sort-icon text-mel-text-tinted shrink-0">
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 15 12 20 17 15"></polyline><polyline points="7 9 12 4 17 9"></polyline></svg>
                     </span>
                   </div>
@@ -900,7 +900,7 @@ const tags = [
             </tbody>
           </table>
 
-          <div id="pagination-controls-desktop" class="pagination-controls-container hidden gap-4 items-center justify-center pt-6 pb-10 relative sticky left-0 right-0 w-full select-none shrink-0 bg-mel-bg-primary" style="view-transition-name: mel-pagination;">
+          <div id="pagination-controls-desktop" class="pagination-controls-container hidden gap-4 items-center justify-center pt-6 pb-10 relative sticky left-0 right-0 w-full select-none shrink-0 bg-mel-surface-close" style="view-transition-name: mel-pagination;">
             <IconButton
               icon="chevron-left"
               size={40}
@@ -1017,13 +1017,13 @@ const tags = [
      porque el panel no lleva esta clase. Si algún día se retira el fondo
      propio, estas dos reglas se van con él. */
   .mobile-event-card-list {
-    background-color: var(--mel-bg-primary);
+    background-color: var(--mel-surface-close);
   }
   .mobile-event-card-list:hover {
-    background-color: var(--mel-bg-secondary);
+    background-color: var(--mel-surface-mid);
   }
   .mobile-event-card-list:active {
-    background-color: var(--mel-bg-tertiary);
+    background-color: var(--mel-surface-far);
   }
 
   /* The shared .view-panel.active rule sets display:flex, which stretches the
@@ -1413,15 +1413,15 @@ const tags = [
     z-index: 99998 !important;
   }
   .mel-marker-wrapper.active .mel-marker-body {
-    background-color: var(--mel-action-primary) !important;
+    background-color: var(--mel-bg-red) !important;
     filter: brightness(1.05);
   }
   .mel-marker-wrapper.active .mel-marker-pointer {
-    border-top-color: var(--mel-action-primary) !important;
+    border-top-color: var(--mel-border-red) !important;
     filter: brightness(1.05);
   }
   .mel-marker-wrapper.active .mel-marker-label {
-    color: var(--mel-text-on-action-primary) !important;
+    color: var(--mel-text-on-red) !important;
   }
 
   /* Cuerpo del CLUSTER (es el único marcador que no lleva `.text-marker`).
@@ -1446,7 +1446,7 @@ const tags = [
     min-width: 40px;
     width: auto;
     height: 40px;
-    background-color: var(--mel-action-secondary);
+    background-color: var(--mel-bg-tinted);
     border: none;
     transition: background-color 0.15s ease-out, filter 0.15s ease-out, transform 0.15s ease-out;
     box-sizing: border-box;
@@ -1464,7 +1464,7 @@ const tags = [
     font-size: 16px;
     line-height: 20px;
     text-align: center;
-    color: var(--mel-text-on-action);
+    color: var(--mel-text-on-tinted);
     white-space: nowrap;
     transition: color 0.15s ease-out;
   }
@@ -1498,12 +1498,12 @@ const tags = [
      puro adorno de ratón, sin equivalente táctil necesario. */
   @media (hover: hover) and (pointer: fine) {
     .mel-marker-wrapper:hover .mel-marker-body {
-      background-color: var(--mel-action-primary);
+      background-color: var(--mel-bg-red);
       filter: brightness(1.05);
     }
 
     .mel-marker-wrapper:hover .mel-marker-label {
-      color: var(--mel-text-on-action-primary) !important;
+      color: var(--mel-text-on-red) !important;
     }
   }
 
@@ -1512,7 +1512,7 @@ const tags = [
     height: 0;
     border-left: 8px solid transparent;
     border-right: 8px solid transparent;
-    border-top: 10px solid var(--mel-action-secondary);
+    border-top: 10px solid var(--mel-border-tinted);
     margin-top: -1px;
     transition: border-top-color 0.15s ease-out, filter 0.15s ease-out, transform 0.15s ease-out;
     /* Por ENCIMA de la sombra (D-250): la sombra es el último hermano del
@@ -1525,7 +1525,7 @@ const tags = [
   /* Mismo acotado que el resto de `:hover` del marcador — ver más arriba. */
   @media (hover: hover) and (pointer: fine) {
     .mel-marker-wrapper:hover .mel-marker-pointer {
-      border-top-color: var(--mel-action-primary);
+      border-top-color: var(--mel-border-red);
       filter: brightness(1.05);
     }
   }
@@ -1535,11 +1535,11 @@ const tags = [
     transition: background-color 0.2s ease, color 0.2s ease;
   }
   .sort-header:hover {
-    background-color: var(--mel-bg-secondary);
-    color: var(--mel-action-primary) !important;
+    background-color: var(--mel-surface-mid);
+    color: var(--mel-text-red) !important;
   }
   .sort-header:hover .sort-icon {
-    color: var(--mel-action-primary) !important;
+    color: var(--mel-text-red) !important;
   }
 
   /* Table item update bounce animation */
@@ -1607,16 +1607,16 @@ const tags = [
   /* Search link cells */
   .search-cell-link {
     cursor: pointer;
-    color: var(--mel-action-secondary);
+    color: var(--mel-text-tinted);
     transition: color 0.2s ease;
   }
   .search-cell-link:hover {
-    color: var(--mel-action-primary);
+    color: var(--mel-text-red);
   }
-  /* "¿Nos ayudas?" (D-217): ya en action-primary en reposo, para que destaque
+  /* "¿Nos ayudas?" (D-217): ya en action-red en reposo, para que destaque
      como invitación en vez de leerse como un dato más entre las demás celdas. */
   .search-cell-link.cell-ayuda {
-    color: var(--mel-action-primary);
+    color: var(--mel-text-red);
   }
 
   /* Panel del mapa — se comporta como el ToggleSelector (D-026): a partir de
@@ -1635,7 +1635,7 @@ const tags = [
       box-shadow: -8px 0 24px -4px rgba(0, 0, 0, 0.12), -2px 0 6px -1px rgba(0, 0, 0, 0.06);
     }
     /* Ocultar el primer divisor vertical solo en el panel lateral de escritorio */
-    #side-panel-tags-container .highlight-unit:first-child > .bg-mel-border {
+    #side-panel-tags-container .highlight-unit:first-child > .bg-mel-border-default {
       display: none !important;
     }
     /* Título del panel un escalón más pequeño, SOLO en escritorio (D-221):
@@ -2052,19 +2052,19 @@ const tags = [
   function buildEventCardList(evt, { showDivider = true, extraClass = '' } = {}) {
     const imgSrc = extractDriveImage(evt.carruselItems?.[0]?.urlDrive, ANCHO_TARJETA) || `/flyers/flyer-1.png`;
     const row = document.createElement('div');
-    row.className = `group content-stretch cursor-pointer flex gap-[16px] items-center px-6 sm:px-12 lg:px-6 py-[16px] relative w-full hover:bg-mel-bg-secondary active:bg-mel-bg-tertiary transition-colors duration-200 ${extraClass}`.trim();
+    row.className = `group content-stretch cursor-pointer flex gap-[16px] items-center px-6 sm:px-12 lg:px-6 py-[16px] relative w-full hover:bg-mel-surface-mid active:bg-mel-surface-far transition-colors duration-200 ${extraClass}`.trim();
     row.innerHTML = `
-      <div class="bg-mel-bg-secondary overflow-clip relative shrink-0 size-[56px]">
+      <div class="bg-mel-surface-mid overflow-clip relative shrink-0 size-[56px]">
         <img src="${imgSrc}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="absolute inset-0 max-w-none object-contain pointer-events-none size-full" />
       </div>
       <div class="flex flex-col flex-1 min-w-0 gap-[4px] items-start">
-        <p class="typo-lead text-mel-text-primary truncate w-full">${escHtml(evt.evento)}</p>
-        <p class="typo-body-roman text-mel-text-secondary">${escHtml(formatFechaDMY(evt.fecha))}</p>
+        <p class="typo-lead text-mel-text-default truncate w-full">${escHtml(evt.evento)}</p>
+        <p class="typo-body-roman text-mel-text-subtle">${escHtml(formatFechaDMY(evt.fecha))}</p>
       </div>
-      <div class="shrink-0 size-[24px] flex items-center justify-center text-mel-action-secondary group-hover:text-mel-action-primary group-active:text-mel-action-primary transition-colors duration-200">
+      <div class="shrink-0 size-[24px] flex items-center justify-center text-mel-text-tinted group-hover:text-mel-text-red group-active:text-mel-text-red transition-colors duration-200">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 12L10 8L6 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </div>
-      ${showDivider ? '<div class="absolute bottom-[0.5px] h-0 left-6 right-6 sm:left-12 sm:right-12 lg:left-6 lg:right-6 border-b border-mel-border"></div>' : ''}
+      ${showDivider ? '<div class="absolute bottom-[0.5px] h-0 left-6 right-6 sm:left-12 sm:right-12 lg:left-6 lg:right-6 border-b border-mel-border-default"></div>' : ''}
     `;
     return row;
   }
@@ -2252,9 +2252,9 @@ const tags = [
       <div class="brillo-3d" aria-hidden="true"></div>
 
       <!-- Overlay info on hover (Figma "Event Info" 481:238727 — mirrors FlyerCard.astro, ver AGENTS.md regla 7) -->
-      <div class="flyer-label absolute bottom-0 left-0 right-0 h-[32px] bg-mel-action-secondary backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-1000 group-hover:duration-300 flex items-center justify-between gap-2 px-4 z-20 shadow-[var(--mel-shadow-flyer-label)]">
-        <p class="typo-caption text-mel-text-on-action truncate min-w-0">${escHtml(item.evento)}</p>
-        ${item.fecha ? `<p class="typo-caption text-mel-text-on-action shrink-0">${escHtml(formatFechaDMY(item.fecha))}</p>` : ''}
+      <div class="flyer-label absolute bottom-0 left-0 right-0 h-[32px] bg-mel-bg-tinted backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-1000 group-hover:duration-300 flex items-center justify-between gap-2 px-4 z-20 shadow-[var(--mel-shadow-flyer-label)]">
+        <p class="typo-caption text-mel-text-on-tinted truncate min-w-0">${escHtml(item.evento)}</p>
+        ${item.fecha ? `<p class="typo-caption text-mel-text-on-tinted shrink-0">${escHtml(formatFechaDMY(item.fecha))}</p>` : ''}
       </div>
       </div>
     `;
@@ -3806,17 +3806,17 @@ const tags = [
           for (let p = 1; p <= totalPages; p++) {
             const btn = document.createElement('button');
             if (p === currentPage) {
-              btn.className = "relative shrink-0 w-8 h-8 flex items-center justify-center bg-transparent border-none cursor-pointer typo-body-roman text-mel-action-primary";
+              btn.className = "relative shrink-0 w-8 h-8 flex items-center justify-center bg-transparent border-none cursor-pointer typo-body-roman text-mel-text-red";
               btn.innerHTML = `
                 <span>${p}</span>
                 <div class="absolute bottom-1 left-0 right-0 h-[2px] flex justify-center">
-                  <svg width="12" height="2" viewBox="0 0 12 2" fill="none" class="text-mel-action-primary">
+                  <svg width="12" height="2" viewBox="0 0 12 2" fill="none" class="text-mel-text-red">
                     <path d="M1 1C4.33333 1 7.66667 1 11 1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
                   </svg>
                 </div>
               `;
             } else {
-              btn.className = "relative shrink-0 w-8 h-8 flex items-center justify-center bg-transparent border-none cursor-pointer typo-body-roman text-mel-text-secondary hover:text-mel-action-primary transition-colors duration-200";
+              btn.className = "relative shrink-0 w-8 h-8 flex items-center justify-center bg-transparent border-none cursor-pointer typo-body-roman text-mel-text-subtle hover:text-mel-text-red transition-colors duration-200";
               btn.innerHTML = `<span>${p}</span>`;
               btn.addEventListener('click', () => {
                 handlePaginationNav(p);
@@ -4317,7 +4317,7 @@ const tags = [
               return;
             }
             const tr = document.createElement('tr');
-            tr.className = 'hover:bg-mel-bg-secondary transition-colors';
+            tr.className = 'hover:bg-mel-surface-mid transition-colors';
             tr.dataset.id = item.idMel;
             
             // Format date nicely to DD/MM/YYYY
@@ -4330,12 +4330,12 @@ const tags = [
             }
 
             tr.innerHTML = `
-              <td class="border-l border-r border-mel-border bg-mel-bg-primary p-2 min-w-[136px]">
+              <td class="border-l border-r border-mel-border-default bg-mel-surface-close p-2 min-w-[136px]">
                 <div class="flex gap-[12px] h-[48px] items-center min-w-0">
-                  <div class="bg-mel-bg-secondary w-[40px] h-full overflow-clip flex items-center justify-center shrink-0">
+                  <div class="bg-mel-surface-mid w-[40px] h-full overflow-clip flex items-center justify-center shrink-0">
                     ${firstImg ? `<img alt="" class="list-img-link object-contain w-full h-full cursor-pointer hover:brightness-110 transition-all duration-200" data-id="${item.idMel}" src="${firstImg}" loading="lazy" decoding="async" referrerpolicy="no-referrer" />` : ''}
                   </div>
-                  <span class="typo-lead text-mel-action-secondary hover:text-mel-action-primary transition-colors duration-200 cursor-pointer event-title-link marquee-cell flex-1 min-w-0" data-id="${item.idMel}">
+                  <span class="typo-lead text-mel-text-tinted hover:text-mel-text-red transition-colors duration-200 cursor-pointer event-title-link marquee-cell flex-1 min-w-0" data-id="${item.idMel}">
                     <span class="marquee-inner">${escHtml(item.evento)}<span class="table-link-underline"></span></span>
                     <svg class="title-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
                   </span>
@@ -4344,10 +4344,10 @@ const tags = [
               <!-- Sin marquee ni elipsis: la fecha es el dato de referencia de
                    la fila y tiene que leerse SIEMPRE entera. Su columna está
                    dimensionada para que quepa (ver el colgroup). -->
-              <td class="border-l border-r border-mel-border bg-mel-bg-primary px-4 py-2 typo-body-roman text-mel-text-secondary whitespace-nowrap">
+              <td class="border-l border-r border-mel-border-default bg-mel-surface-close px-4 py-2 typo-body-roman text-mel-text-subtle whitespace-nowrap">
                 ${escHtml(formattedDate)}
               </td>
-              <td class="border-l border-r border-mel-border bg-mel-bg-primary px-4 py-2 typo-body-roman text-mel-text-secondary marquee-cell min-w-[136px]">
+              <td class="border-l border-r border-mel-border-default bg-mel-surface-close px-4 py-2 typo-body-roman text-mel-text-subtle marquee-cell min-w-[136px]">
                 ${(() => { const sd = celdaSinDato(item.lugar); return sd
                   ? `<a href="${AYUDA_HREF}" class="marquee-inner search-cell-link cell-ayuda">${AYUDA_TEXTO}<span class="table-link-underline"></span></a>`
                   : !parseCoords(item.coordenadas)
@@ -4356,15 +4356,15 @@ const tags = [
                   ? `<span class="marquee-inner">${escHtml(item.lugar)}</span>`
                   : `<span class="marquee-inner search-cell-link location-cell-link" data-location="${escHtml(item.lugar)}">${escHtml(item.lugar)}<span class="table-link-underline"></span></span>`; })()}
               </td>
-              <td class="border-l border-r border-mel-border bg-mel-bg-primary px-4 py-2 typo-body-roman text-mel-text-secondary marquee-cell min-w-[136px]">
+              <td class="border-l border-r border-mel-border-default bg-mel-surface-close px-4 py-2 typo-body-roman text-mel-text-subtle marquee-cell min-w-[136px]">
                 ${(() => { const sd = celdaSinDato(item.localidad); return sd
                   ? `<a href="${AYUDA_HREF}" class="marquee-inner search-cell-link cell-ayuda">${AYUDA_TEXTO}<span class="table-link-underline"></span></a>`
                   : `<span class="marquee-inner search-cell-link" data-search="${escHtml(item.localidad)}">${escHtml(item.localidad)}<span class="table-link-underline"></span></span>`; })()}
               </td>
-              <td class="border-l border-r border-mel-border bg-mel-bg-primary px-4 py-2 typo-body-roman text-mel-text-secondary marquee-cell min-w-[136px]">
+              <td class="border-l border-r border-mel-border-default bg-mel-surface-close px-4 py-2 typo-body-roman text-mel-text-subtle marquee-cell min-w-[136px]">
                 ${celdaPromotores(item.organiza)}
               </td>
-              <td class="border-l border-r border-mel-border bg-mel-bg-primary px-4 py-2 typo-body-roman text-mel-text-secondary marquee-cell min-w-[136px]">
+              <td class="border-l border-r border-mel-border-default bg-mel-surface-close px-4 py-2 typo-body-roman text-mel-text-subtle marquee-cell min-w-[136px]">
                 ${(() => { const sd = celdaSinDato(item.disenador); return sd
                   ? `<a href="${AYUDA_HREF}" class="marquee-inner search-cell-link cell-ayuda">${AYUDA_TEXTO}<span class="table-link-underline"></span></a>`
                   : `<span class="marquee-inner search-cell-link" data-search="${escHtml(item.disenador)}">${escHtml(item.disenador)}<span class="table-link-underline"></span></span>`; })()}
@@ -4473,7 +4473,7 @@ const tags = [
               // (y su transición) y volvía a pedir la ficha.
               colocarTarjeta(row);
             }
-            const divisor = row.querySelector('.border-b.border-mel-border');
+            const divisor = row.querySelector('.border-b.border-mel-border-default');
             if (divisor) divisor.classList.toggle('hidden', idx === paginated.length - 1);
           });
           const scrollerTarjetas = document.getElementById('list-mobile-cards');
@@ -4697,11 +4697,11 @@ const tags = [
         // la que se encendía no engordaba — exactamente al revés. Las dos cosas
         // tienen que hablar el mismo idioma (ver ToggleButton.astro).
         if (isActive) {
-          span.classList.add('typo-button', 'text-mel-text-on-action');
-          span.classList.remove('typo-lead', 'text-mel-text-secondary');
+          span.classList.add('typo-button', 'text-mel-text-on-tinted');
+          span.classList.remove('typo-lead', 'text-mel-text-subtle');
         } else {
-          span.classList.remove('typo-button', 'text-mel-text-on-action');
-          span.classList.add('typo-lead', 'text-mel-text-secondary');
+          span.classList.remove('typo-button', 'text-mel-text-on-tinted');
+          span.classList.add('typo-lead', 'text-mel-text-subtle');
         }
       }
     });
@@ -7623,12 +7623,12 @@ const tags = [
       const iconSpan = h.querySelector('.sort-icon');
       if (!iconSpan) return;
       if (h.dataset.col === currentSortCol) {
-        iconSpan.className = 'sort-icon text-mel-action-primary shrink-0';
+        iconSpan.className = 'sort-icon text-mel-text-red shrink-0';
         iconSpan.innerHTML = currentSortDir === 'asc'
           ? `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>`
           : `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>`;
       } else {
-        iconSpan.className = 'sort-icon text-mel-action-secondary shrink-0';
+        iconSpan.className = 'sort-icon text-mel-text-tinted shrink-0';
         iconSpan.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 15 12 20 17 15"></polyline><polyline points="7 9 12 4 17 9"></polyline></svg>`;
       }
     });

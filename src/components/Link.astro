@@ -84,7 +84,7 @@ const isDisabled = state === "Disabled";
   /* Apply Lora font styles without hardcoding using Figma token variables */
   .mel-link-active {
     /* Default color from theme variable */
-    color: var(--mel-text-secondary);
+    color: var(--mel-text-subtle);
     background-color: transparent;
   }
 
@@ -102,15 +102,15 @@ const isDisabled = state === "Disabled";
   }
 
   .mel-link-active:hover {
-    /* Action Primary color in Hover state for ALL nested elements (inheriting bg/color) */
-    color: var(--mel-action-primary);
+    /* Action Red color in Hover state for ALL nested elements (inheriting bg/color) */
+    color: var(--mel-text-red);
   }
 
-  /* state="Primary" (D-217): ya en action-primary en reposo, no solo al pasar
+  /* state="Primary" (D-217): ya en action-red en reposo, no solo al pasar
      el ratón — para las invitaciones "¿Nos ayudas?", que deben destacar como
      tales en vez de leerse como un dato más. */
   .mel-link-primary {
-    color: var(--mel-action-primary);
+    color: var(--mel-text-red);
   }
 
   /* Invisible halo that enlarges the tap/click target well past the visible
@@ -128,7 +128,7 @@ const isDisabled = state === "Disabled";
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: var(--mel-text-tertiary);
+    color: var(--mel-text-disabled);
     user-select: none;
   }
 

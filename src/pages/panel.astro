@@ -217,7 +217,7 @@ const tarjetas = [
       carteles hay en total: este script no lleva `define:vars` (regla 7) y el
       porcentaje de las tarjetas hay que recalcularlo al encender «Ver
       ocultos». */}
-  <div class="w-full max-w-[1440px] min-h-dvh mx-auto bg-mel-bg-primary px-6 sm:px-12 lg:px-[108px] pb-16" data-total={totalCarteles}>
+  <div class="w-full max-w-[1440px] min-h-dvh mx-auto bg-mel-surface-close px-6 sm:px-12 lg:px-[108px] pb-16" data-total={totalCarteles}>
 
     {/* La fila de título + menú es el propio <header>, y es hija DIRECTA del
         contenedor de la página: `position: sticky` solo pega dentro de su
@@ -231,19 +231,19 @@ const tarjetas = [
         contenido no se mueva: con el fondo acabando donde acaba el padding de
         la página, por los lados asomaban las sombras de las tarjetas y las
         franjas de color de las secciones al pasar por debajo. */}
-    <header class="sticky top-0 z-30 bg-mel-bg-primary -mx-6 px-6 sm:-mx-12 sm:px-12 lg:-mx-[108px] lg:px-[108px]">
+    <header class="sticky top-0 z-30 bg-mel-surface-close -mx-6 px-6 sm:-mx-12 sm:px-12 lg:-mx-[108px] lg:px-[108px]">
       {/* El FONDO llega hasta los bordes (los márgenes negativos de arriba),
           pero el filete NO: se queda con el ancho del contenido, como el resto
           de reglas de la página. Por eso va en un hijo y no en el <header>. */}
-      <div class="flex items-center justify-between gap-4 pt-10 pb-6 border-b border-mel-border">
-        <h1 class="typo-h3 text-mel-text-primary">Panel de archivos M.E.L.</h1>
+      <div class="flex items-center justify-between gap-4 pt-10 pb-6 border-b border-mel-border-default">
+        <h1 class="typo-h3 text-mel-text-default">Panel de archivos M.E.L.</h1>
         {/* La navegación va en `typo-h3`, la misma escala que el título de la
               página: son dos cosas del mismo rango —dónde estás y a dónde puedes
               ir— y con `typo-button` la segunda parecía subordinada. */}
         <nav class="flex items-center gap-6" aria-label="Secciones del panel">
-          <span class="typo-h3 text-mel-text-primary" aria-current="page">Control</span>
-          <a href="/panel/historial" class="typo-h3 text-mel-text-secondary hover:text-mel-action-primary transition-colors duration-200">Historial</a>
-          <span class="typo-h3 text-mel-text-tertiary" title="Todavía no existe: ingesta de material nuevo">Preparación</span>
+          <span class="typo-h3 text-mel-text-default" aria-current="page">Control</span>
+          <a href="/panel/historial" class="typo-h3 text-mel-text-subtle hover:text-mel-text-red transition-colors duration-200">Historial</a>
+          <span class="typo-h3 text-mel-text-disabled" title="Todavía no existe: ingesta de material nuevo">Preparación</span>
         </nav>
       </div>
 
@@ -298,7 +298,7 @@ const tarjetas = [
               y releyendo) van juntos en `#panel-releer`, en global.css. Repartir el
               color entre una utilidad aquí y dos reglas allí obliga a mirar en dos
               sitios para saber de qué color está el botón en cada momento. */}
-          <button type="button" id="panel-releer" class="h-14 inline-flex items-center justify-center gap-4 w-full px-8 text-mel-text-on-action typo-h4 whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed" disabled>
+          <button type="button" id="panel-releer" class="h-14 inline-flex items-center justify-center gap-4 w-full px-8 text-mel-text-on-tinted typo-h4 whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed" disabled>
             Releer el spreadsheet
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 12a9 9 0 0 1-15.3 6.4L3 16"></path>
@@ -308,22 +308,22 @@ const tarjetas = [
             </svg>
           </button>
           <button type="button" id="panel-ver-ocultos" role="switch" aria-checked="false" class="group flex items-center justify-center gap-6 h-14 w-full disabled:opacity-60 disabled:cursor-not-allowed" disabled>
-            <span class="sw-texto typo-h4 text-mel-text-primary whitespace-nowrap">Ver ocultos ({totalOcultos})</span>
+            <span class="sw-texto typo-h4 text-mel-text-default whitespace-nowrap">Ver ocultos ({totalOcultos})</span>
             {/* Carril 80×32 con la manija de 40×32 que se desliza justo su
                 mitad. El borde va en `outline` y no en `border` para que el
                 carril mida 80 exactos por dentro y la manija case con el
                 borde sin cuentas raras de `box-sizing`. El desplazamiento es
                 `transform` (regla 2), no `left`. */}
-            <span class="sw-carril relative w-[80px] h-[32px] shrink-0 bg-mel-bg-secondary outline outline-1 outline-mel-border shadow-[inset_0_0_8px_rgba(33,24,26,0.16)]">
+            <span class="sw-carril relative w-[80px] h-[32px] shrink-0 bg-mel-surface-mid outline outline-1 outline-mel-border-default shadow-[inset_0_0_8px_rgba(33,24,26,0.16)]">
               <span class="sw-manija absolute top-0 left-0 w-[40px] h-[32px] shadow-[0_4px_8px_rgba(38,31,31,0.32)] grid place-items-center">
                 {/* Los DOS iconos van siempre en el marcado, superpuestos en la
                     misma celda del grid, y se cruzan de opacidad. Si se pusiera
                     y quitara el que toca, la manija cambiaría de contenido a
                     mitad del deslizamiento y se vería el salto. */}
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="sw-icono sw-equis col-start-1 row-start-1 text-mel-text-on-action" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="sw-icono sw-equis col-start-1 row-start-1 text-mel-text-on-tinted" aria-hidden="true">
                   <path d="M18 6 6 18M6 6l12 12"></path>
                 </svg>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="sw-icono sw-check col-start-1 row-start-1 text-mel-text-on-action" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="sw-icono sw-check col-start-1 row-start-1 text-mel-text-on-tinted" aria-hidden="true">
                   <path d="M20 6 9 17l-5-5"></path>
                 </svg>
               </span>
@@ -364,9 +364,9 @@ const tarjetas = [
         secciones le pasan por debajo, y los márgenes negativos estiran ese
         fondo hasta los bordes de la página mientras el filete se queda con el
         ancho del contenido — misma pareja de reglas que la cabecera. */}
-    <div class="sticky bottom-0 z-30 bg-mel-bg-primary -mx-6 px-6 sm:-mx-12 sm:px-12 lg:-mx-[108px] lg:px-[108px]">
-      <div class="border-t border-mel-border py-10">
-        <p class="typo-caption text-mel-text-tertiary">
+    <div class="sticky bottom-0 z-30 bg-mel-surface-close -mx-6 px-6 sm:-mx-12 sm:px-12 lg:-mx-[108px] lg:px-[108px]">
+      <div class="border-t border-mel-border-default py-10">
+        <p class="typo-caption text-mel-text-disabled">
           Comprobaciones sin hallazgos hoy: {LIMPIO.join(' · ')}.
         </p>
       </div>
@@ -577,8 +577,8 @@ const tarjetas = [
     sec.querySelectorAll('.cab-col').forEach((el) => {
       const b = el as HTMLElement;
       const activa = b.dataset.col === sec.dataset.ordenCol;
-      b.classList.toggle('text-mel-action-primary', activa);
-      b.classList.toggle('text-mel-text-secondary', !activa);
+      b.classList.toggle('text-mel-text-red', activa);
+      b.classList.toggle('text-mel-text-subtle', !activa);
       const icono = b.querySelector('.cab-col-icono');
       if (icono) icono.innerHTML = activa ? (sec.dataset.ordenDir === 'asc' ? ICONO_ASC : ICONO_DESC) : '';
       b.setAttribute('aria-sort', activa ? (sec.dataset.ordenDir === 'asc' ? 'ascending' : 'descending') : 'none');
@@ -617,16 +617,16 @@ const tarjetas = [
   // --- Tarjetas: filtran las secciones de su nivel --------------------------
   // Mismas clases que pintaría el servidor con `activa=true` en
   // PanelTarjeta.astro — no se inventa ningún estado visual nuevo.
-  const CLASES_TARJ_ACTIVA = ['bg-mel-bg-tertiary', 'shadow-[var(--mel-shadow-button)]'];
-  const CLASES_TARJ_INACTIVA = ['bg-mel-bg-secondary', 'border-mel-border'];
+  const CLASES_TARJ_ACTIVA = ['bg-mel-surface-far', 'shadow-[var(--mel-shadow-button)]'];
+  const CLASES_TARJ_INACTIVA = ['bg-mel-surface-mid', 'border-mel-border-default'];
   // El borde activo lleva EL COLOR DE SU GRAVEDAD, no el granate de acción: con
   // un color fijo, «Bajo rendimiento» salía con franja ámbar y borde granate —
   // dos colores diciendo cosas distintas de lo mismo. Tiene que estar aquí Y en
   // PanelTarjeta.astro: el servidor pinta el estado inicial y esto lo cambia al
   // pulsar, así que tocar solo uno deja el color a medias.
   const BORDE_ACTIVO: Record<string, string> = {
-    '1': 'border-mel-banner-error-border',
-    '2': 'border-mel-banner-warning-border',
+    '1': 'border-mel-border-banner-error',
+    '2': 'border-mel-border-banner-warning',
   };
 
   function marcarTarjeta(tarj: HTMLElement, activa: boolean) {
@@ -1406,14 +1406,14 @@ const tarjetas = [
    *  a la izquierda de su hueco, flecha centrada, destino en verde. */
   function celdasDeCambio(de, a, rojo) {
     const uno = document.createElement('span');
-    uno.className = 'typo-button text-mel-text-secondary truncate text-right pr-4';
+    uno.className = 'typo-button text-mel-text-subtle truncate text-right pr-4';
     uno.textContent = de ?? '';
     const flecha = document.createElement('span');
-    flecha.className = 'grid place-items-center text-mel-action-tertiary';
+    flecha.className = 'grid place-items-center text-mel-text-soft-brown';
     flecha.setAttribute('aria-hidden', 'true');
     if (de) flecha.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
     const dos = document.createElement('span');
-    dos.className = `typo-button truncate pl-4 ${rojo ? 'text-mel-banner-error-border' : 'text-mel-banner-success-text'}`;
+    dos.className = `typo-button truncate pl-4 ${rojo ? 'text-mel-border-banner-error' : 'text-mel-text-banner-positive'}`;
     dos.textContent = a ?? '';
     return [uno, flecha, dos];
   }
@@ -1422,14 +1422,14 @@ const tarjetas = [
     const caja = document.createElement('span');
     caja.className = 'flex items-center shrink-0';
     const uno = document.createElement('span');
-    uno.className = 'typo-button text-mel-text-secondary min-w-[100px] px-4 text-center';
+    uno.className = 'typo-button text-mel-text-subtle min-w-[100px] px-4 text-center';
     uno.textContent = de;
     const flecha = document.createElement('span');
-    flecha.className = 'w-10 shrink-0 grid place-items-center text-mel-action-tertiary';
+    flecha.className = 'w-10 shrink-0 grid place-items-center text-mel-text-soft-brown';
     flecha.setAttribute('aria-hidden', 'true');
     flecha.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
     const dos = document.createElement('span');
-    dos.className = `typo-button min-w-[100px] px-4 text-center ${rojo ? 'text-mel-banner-error-border' : 'text-mel-banner-success-text'}`;
+    dos.className = `typo-button min-w-[100px] px-4 text-center ${rojo ? 'text-mel-border-banner-error' : 'text-mel-text-banner-positive'}`;
     dos.textContent = a;
     caja.append(uno, flecha, dos);
     return caja;
@@ -1510,7 +1510,7 @@ const tarjetas = [
       // a lado. Con las celdas sueltas cada una pintaba su trocito y la línea
       // salía a cachos.
       const li = document.createElement('li');
-      li.className = 'grid items-center border-b border-mel-border';
+      li.className = 'grid items-center border-b border-mel-border-default';
       li.style.gridTemplateColumns = plantilla;
 
       const cajaMini = document.createElement('span');
@@ -1524,7 +1524,7 @@ const tarjetas = [
       // lo que hay allí (criterio del propietario, 04/08/2026). El nombre del
       // evento está a un clic, en la propia tabla del panel.
       const txt = document.createElement('span');
-      txt.className = 'typo-lead text-mel-text-primary truncate pr-4';
+      txt.className = 'typo-lead text-mel-text-default truncate pr-4';
       txt.textContent = fila.dataset.id;
       li.appendChild(txt);
 
@@ -1651,17 +1651,17 @@ const tarjetas = [
 
     for (const r of encargo.resultados) {
       const li = document.createElement('div');
-      li.className = 'grid items-center border-b border-mel-border w-full';
+      li.className = 'grid items-center border-b border-mel-border-default w-full';
       li.style.gridTemplateColumns = plantilla;
 
       const nombre = document.createElement('span');
-      nombre.className = 'typo-lead text-mel-text-primary truncate pr-4 py-2';
+      nombre.className = 'typo-lead text-mel-text-default truncate pr-4 py-2';
       nombre.textContent = r.idMel;
       li.appendChild(nombre);
 
       if (!r.ok || !r.antes) {
         const txt = document.createElement('span');
-        txt.className = `typo-caption py-2 ${r.ok ? 'text-mel-text-tertiary' : 'text-mel-banner-error-border'}`;
+        txt.className = `typo-caption py-2 ${r.ok ? 'text-mel-text-disabled' : 'text-mel-border-banner-error'}`;
         txt.style.gridColumn = `span ${columnas * 3}`;
         txt.textContent = r.motivo ?? (r.ok ? 'sin cambios' : 'falló');
         li.appendChild(txt);

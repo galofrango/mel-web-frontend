@@ -32,12 +32,12 @@ const { automaticas } = Astro.props;
 
 // Mismos estilos de botón que las secciones, para que el modal no estrene una
 // pareja propia. Alto 56 y ancho al 50% son del nodo de Figma.
-const BTN_SOLIDO = 'bg-mel-action-secondary text-mel-text-on-action hover:bg-mel-action-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-200 typo-button h-14 flex-1 inline-flex items-center justify-center gap-2 px-4 whitespace-nowrap';
-const BTN_CONTORNO = 'bg-transparent border border-mel-action-secondary text-mel-action-secondary hover:border-mel-action-primary hover:text-mel-action-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-200 typo-button h-14 flex-1 inline-flex items-center justify-center px-4 whitespace-nowrap';
+const BTN_SOLIDO = 'bg-mel-bg-tinted text-mel-text-on-tinted hover:bg-mel-bg-red disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-200 typo-button h-14 flex-1 inline-flex items-center justify-center gap-2 px-4 whitespace-nowrap';
+const BTN_CONTORNO = 'bg-transparent border border-mel-border-tinted text-mel-text-tinted hover:border-mel-border-red hover:text-mel-text-red disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-200 typo-button h-14 flex-1 inline-flex items-center justify-center px-4 whitespace-nowrap';
 
 const FRANJA: Record<1 | 2, string> = {
-  1: 'bg-mel-banner-error-border',
-  2: 'bg-mel-banner-warning-border',
+  1: 'bg-mel-border-banner-error',
+  2: 'bg-mel-border-banner-warning',
 };
 ---
 
@@ -52,7 +52,7 @@ const FRANJA: Record<1 | 2, string> = {
   aria-labelledby="modal-titulo"
 >
   <div class="min-h-full flex items-center justify-center p-6">
-    <div class="modal-caja bg-mel-bg-primary border border-mel-border shadow-[var(--mel-shadow-xl)] flex flex-col lg:flex-row gap-10 p-10">
+    <div class="modal-caja bg-mel-surface-close border border-mel-border-default shadow-[var(--mel-shadow-xl)] flex flex-col lg:flex-row gap-10 p-10">
 
       {/* Vista previa. Solo tiene sentido con UN cartel: en un lote no hay
           "la" imagen, así que el cliente esconde esta columna entera. El fondo
@@ -76,8 +76,8 @@ const FRANJA: Record<1 | 2, string> = {
 
       <div class="flex flex-col gap-10 flex-1 min-w-0">
         <div class="flex flex-col gap-4">
-          <h2 id="modal-titulo" class="modal-titulo typo-h1 text-mel-text-primary"></h2>
-          <p class="modal-cuerpo typo-body-sans text-mel-text-primary"></p>
+          <h2 id="modal-titulo" class="modal-titulo typo-h1 text-mel-text-default"></h2>
+          <p class="modal-cuerpo typo-body-sans text-mel-text-default"></p>
 
           {/* Cuando la acción va a recomprimir, el peso final no se puede
               anunciar: hace falta procesar el fichero para saberlo, y por eso
@@ -95,7 +95,7 @@ const FRANJA: Record<1 | 2, string> = {
               está, que es justo cuando comprimir no es una opción sino el
               encargo: así el aviso está SIEMPRE en el modal, o en el «por qué»
               de esa fila o aquí. */}
-          <div class="modal-aviso-peso bg-mel-banner-warning-bg text-mel-banner-warning-text flex items-center gap-6 py-4 px-8" hidden>
+          <div class="modal-aviso-peso bg-mel-bg-banner-warning text-mel-text-banner-warning flex items-center gap-6 py-4 px-8" hidden>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0">
               <path d="m21.73 18-8-14a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
               <path d="M12 9v4"></path><path d="M12 17h.01"></path>
@@ -122,18 +122,18 @@ const FRANJA: Record<1 | 2, string> = {
 
             Envuelve (`flex-wrap`) porque pueden entrar hasta tres cambios y en
             fila serían 768px en una columna de 480. */}
-        <dl class="modal-cambios flex flex-col w-full border-t border-mel-border" hidden>
+        <dl class="modal-cambios flex flex-col w-full border-t border-mel-border-default" hidden>
           {['formato', 'color', 'dimensiones'].map((qué) => (
-            <div class={`cambio cambio-${qué} flex items-center justify-center border-b border-mel-border`} hidden>
+            <div class={`cambio cambio-${qué} flex items-center justify-center border-b border-mel-border-default`} hidden>
               <dt class="sr-only"></dt>
               <dd class="flex items-center">
-                <span class="de typo-button text-mel-text-secondary min-w-[100px] h-16 px-4 flex items-center justify-center text-center"></span>
-                <span class="w-10 h-10 shrink-0 grid place-items-center text-mel-action-tertiary" aria-hidden="true">
+                <span class="de typo-button text-mel-text-subtle min-w-[100px] h-16 px-4 flex items-center justify-center text-center"></span>
+                <span class="w-10 h-10 shrink-0 grid place-items-center text-mel-text-soft-brown" aria-hidden="true">
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M5 12h14M13 6l6 6-6 6"></path>
                   </svg>
                 </span>
-                <span class="a typo-button text-mel-banner-success-text min-w-[100px] h-16 px-4 flex items-center justify-center text-center"></span>
+                <span class="a typo-button text-mel-text-banner-positive min-w-[100px] h-16 px-4 flex items-center justify-center text-center"></span>
               </dd>
             </div>
           ))}
@@ -151,22 +151,22 @@ const FRANJA: Record<1 | 2, string> = {
         {/* Las otras mejoras. Nace oculta: si el cartel no tiene ninguna más,
             enseñar un rótulo con la lista vacía sería peor que no enseñarlo. */}
         <div class="modal-mejoras flex flex-col gap-4" hidden>
-          <h3 class="typo-h3 text-mel-action-primary">Otras mejoras recomendadas</h3>
-          <p class="typo-body-sans text-mel-text-primary">
+          <h3 class="typo-h3 text-mel-text-red">Otras mejoras recomendadas</h3>
+          <p class="typo-body-sans text-mel-text-default">
             Para que la imagen no pierda calidad es mejor hacer todos los arreglos en una sola pasada:
           </p>
 
           <div class="flex flex-col">
             {automaticas.map((r) => (
-              <div class="mejora border-b border-mel-border" data-clave={r.clave} hidden>
+              <div class="mejora border-b border-mel-border-default" data-clave={r.clave} hidden>
                 <div class="flex items-center h-12">
                   <span class={`w-2 self-stretch shrink-0 ${FRANJA[r.nivel]}`} aria-hidden="true"></span>
                   <span class="flex items-center px-4">
                     <input type="checkbox" class="mejora-chk chk-fila" checked aria-label={r.accion ?? r.titulo} />
                   </span>
                   <span class="flex-1 min-w-0 flex items-center gap-4 pr-4">
-                    <span class="typo-lead text-mel-text-primary truncate">{r.accion}</span>
-                    <button type="button" class="mejora-info shrink-0 w-6 h-6 inline-flex items-center justify-center text-mel-text-secondary hover:text-mel-action-primary transition-colors duration-200 bg-transparent" aria-expanded="false" aria-label={`Por qué: ${r.titulo}`}>
+                    <span class="typo-lead text-mel-text-default truncate">{r.accion}</span>
+                    <button type="button" class="mejora-info shrink-0 w-6 h-6 inline-flex items-center justify-center text-mel-text-subtle hover:text-mel-text-red transition-colors duration-200 bg-transparent" aria-expanded="false" aria-label={`Por qué: ${r.titulo}`}>
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="12" cy="12" r="10"></circle>
                         <path d="M12 16v-4"></path><path d="M12 8h.01"></path>
@@ -177,8 +177,8 @@ const FRANJA: Record<1 | 2, string> = {
                 {/* El porqué, con el texto de la propia regla — no una versión
                     corta escrita aparte que acabaría diciendo otra cosa. */}
                 <div class="mejora-detalle pl-2 pb-4" hidden>
-                  <div class="bg-mel-bg-secondary border-b border-l border-r border-mel-border px-6 py-4">
-                    <p class="typo-caption text-mel-text-secondary" set:html={r.descripcion} />
+                  <div class="bg-mel-surface-mid border-b border-l border-r border-mel-border-default px-6 py-4">
+                    <p class="typo-caption text-mel-text-subtle" set:html={r.descripcion} />
                   </div>
                 </div>
               </div>
@@ -194,15 +194,15 @@ const FRANJA: Record<1 | 2, string> = {
                 Franja ÁMBAR como el resto: aunque no salga de un aviso, es una
                 recomendación de esta misma lista, y pintarla de otro color la
                 sacaba del grupo al que pertenece. */}
-            <div class="mejora mejora-calidad border-b border-mel-border" data-clave="calidad" hidden>
+            <div class="mejora mejora-calidad border-b border-mel-border-default" data-clave="calidad" hidden>
               <div class="flex items-center h-12">
-                <span class="w-2 self-stretch shrink-0 bg-mel-banner-warning-border" aria-hidden="true"></span>
+                <span class="w-2 self-stretch shrink-0 bg-mel-border-banner-warning" aria-hidden="true"></span>
                 <span class="flex items-center px-4">
                   <input type="checkbox" class="mejora-chk chk-fila" checked aria-label="Bajar a calidad 95" />
                 </span>
                 <span class="flex-1 min-w-0 flex items-center gap-4 pr-4">
-                  <span class="typo-lead text-mel-text-primary truncate">Bajar a calidad 95</span>
-                  <button type="button" class="mejora-info shrink-0 w-6 h-6 inline-flex items-center justify-center text-mel-text-secondary hover:text-mel-action-primary transition-colors duration-200 bg-transparent" aria-expanded="false" aria-label="Por qué: bajar a calidad 95">
+                  <span class="typo-lead text-mel-text-default truncate">Bajar a calidad 95</span>
+                  <button type="button" class="mejora-info shrink-0 w-6 h-6 inline-flex items-center justify-center text-mel-text-subtle hover:text-mel-text-red transition-colors duration-200 bg-transparent" aria-expanded="false" aria-label="Por qué: bajar a calidad 95">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <circle cx="12" cy="12" r="10"></circle>
                       <path d="M12 16v-4"></path><path d="M12 8h.01"></path>
@@ -211,8 +211,8 @@ const FRANJA: Record<1 | 2, string> = {
                 </span>
               </div>
               <div class="mejora-detalle pl-2 pb-4" hidden>
-                <div class="bg-mel-bg-secondary border-b border-l border-r border-mel-border px-6 py-4">
-                  <p class="typo-caption text-mel-text-secondary">
+                <div class="bg-mel-surface-mid border-b border-l border-r border-mel-border-default px-6 py-4">
+                  <p class="typo-caption text-mel-text-subtle">
                     Reducir la calidad a 95% durante el procesamiento. *No es posible
                     calcular la compresión exacta de antemano.
                   </p>
@@ -228,11 +228,11 @@ const FRANJA: Record<1 | 2, string> = {
             respondía una vez para N ficheros; se hizo de una en una
             precisamente para poder contar sin mentir. */}
         <div class="modal-progreso flex flex-col gap-4">
-          <p class="modal-progreso-texto typo-h4 text-mel-text-primary"></p>
-          <div class="h-2 w-full bg-mel-bg-tertiary overflow-hidden">
-            <div class="modal-barra h-full bg-mel-action-secondary transition-[width] duration-300" style="width:0%"></div>
+          <p class="modal-progreso-texto typo-h4 text-mel-text-default"></p>
+          <div class="h-2 w-full bg-mel-surface-far overflow-hidden">
+            <div class="modal-barra h-full bg-mel-bg-tinted transition-[width] duration-300" style="width:0%"></div>
           </div>
-          <p class="modal-progreso-actual typo-caption text-mel-text-secondary"></p>
+          <p class="modal-progreso-actual typo-caption text-mel-text-subtle"></p>
         </div>
 
         {/* Resumen: una línea por cartel, con el peso antes → después. Se

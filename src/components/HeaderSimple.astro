@@ -23,20 +23,20 @@
 import MenuItem from './MenuItem.astro';
 ---
 
-<div class="fixed top-0 inset-x-0 z-[190] bg-mel-bg-primary">
+<div class="fixed top-0 inset-x-0 z-[190] bg-mel-surface-close">
   <!-- Mismo ancho y mismos márgenes laterales que el contenedor de la página
        (`max-w-[1440px]`, `px-6 sm:px-12 lg:px-[108px]`): el filete de abajo no llega
        al borde de la pantalla, y la fila queda donde estaba cuando era pegajosa. -->
   <div class="w-full max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-[108px]">
-    <div class="border-b border-mel-border pb-4 pt-[var(--mel-header-pt-mobile)] lg:pt-[var(--mel-header-pt-desktop)]">
+    <div class="border-b border-mel-border-default pb-4 pt-[var(--mel-header-pt-mobile)] lg:pt-[var(--mel-header-pt-desktop)]">
       <div class="flex items-center gap-4 lg:gap-6 w-full">
         <div class="flex-1 min-w-0 w-full">
-          <!-- Enlace de vuelta al inicio: logo + título, todo en `action-secondary`
+          <!-- Enlace de vuelta al inicio: logo + título, todo en `action-tinted`
                (como el icono del menú) para que se perciba pulsable; en hover pasa
-               a `action-primary`. El logo es la máscara del SVG del diseño de Figma
+               a `action-red`. El logo es la máscara del SVG del diseño de Figma
                (`public/logo-mel.svg`) pintada con `currentColor`, así que sigue al
                color del texto y al modo oscuro. -->
-          <a href="/" class="flex items-center h-[48px] no-underline text-mel-action-secondary hover:text-mel-action-primary transition-colors duration-200">
+          <a href="/" class="flex items-center h-[48px] no-underline text-mel-text-tinted hover:text-mel-text-red transition-colors duration-200">
             <!-- Grupo «Logo & Title» de Figma (1437:63783): 32px de alto, logo y texto
                  ALINEADOS POR ABAJO (`items-end`), 8px entre ellos. La línea de
                  texto mide 28 (22/28 del typo-h3) y se apoya en el borde inferior

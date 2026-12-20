@@ -215,7 +215,7 @@ const TAGS_EVENTO = [
   // listado de enlaces de un lector de pantalla. El campo que falta va en el
   // nombre accesible, no solo en la etiqueta visual de al lado.
   ariaLabel: t.display.href ? `${AYUDA_TEXTO} Falta el dato de ${t.label.toLowerCase()}` : undefined,
-  // "¿Nos ayudas?" ya en action-primary en reposo (D-217), para que destaque
+  // "¿Nos ayudas?" ya en action-red en reposo (D-217), para que destaque
   // como invitación en vez de leerse como un dato más.
   state: t.display.href ? 'Primary' : undefined,
 }));
@@ -324,7 +324,7 @@ const imagenCompartir = urlCompartir ? {
        eso los dejaba FUERA del área con scroll, o sea que no separaban la última
        línea de nada — la recortaban. Ver el comentario del scroller. A `lg+` sí
        van aquí (`lg:pb-[108px]`), porque allí no hay recorte ni scroll interno. -->
-  <div class="w-full max-w-[1440px] mx-auto h-dvh overflow-hidden lg:h-auto lg:min-h-dvh lg:overflow-visible bg-mel-bg-primary text-mel-text-primary flex flex-col items-center justify-start pt-0 lg:pt-[var(--mel-header-pt-desktop)] lg:pb-[108px] lg:px-[108px]">
+  <div class="w-full max-w-[1440px] mx-auto h-dvh overflow-hidden lg:h-auto lg:min-h-dvh lg:overflow-visible bg-mel-surface-close text-mel-text-default flex flex-col items-center justify-start pt-0 lg:pt-[var(--mel-header-pt-desktop)] lg:pb-[108px] lg:px-[108px]">
     <!-- Main Box Container (Figma 1224px wide).
          data-event-id / data-image-urls: la identidad del evento viaja en el
          DOM, no solo en las variables de `define:vars`. Esas quedan congeladas
@@ -362,13 +362,13 @@ const imagenCompartir = urlCompartir ? {
            (antes en el contenedor con scroll): fuera, el texto se vería pasar
            por esa franja. A partir de `lg` el bloque se disuelve (`contents`)
            y cada pieza vuelve a su sitio en la rejilla. -->
-      <div id="detail-cabecera" class="sticky top-0 z-40 w-full px-6 sm:px-12 pt-[var(--mel-header-pt-mobile)] bg-mel-bg-primary lg:static lg:p-0 lg:bg-transparent lg:contents">
+      <div id="detail-cabecera" class="sticky top-0 z-40 w-full px-6 sm:px-12 pt-[var(--mel-header-pt-mobile)] bg-mel-surface-close lg:static lg:p-0 lg:bg-transparent lg:contents">
       <!-- Fila de la X y compartir. Quieta con el resto de la cabecera (D-307).
            Mismo alto que la cabecera de la home (fila de 48px con el mismo aire
            encima), para que al ir de una página a otra el icono no dé un salto. -->
       <div
         id="detail-sticky-header"
-        class="w-full bg-mel-bg-primary lg:bg-transparent shrink-0 lg:contents"
+        class="w-full bg-mel-surface-close lg:bg-transparent shrink-0 lg:contents"
       >
         <!-- La X va dentro de una fila de 48px con el icono centrado, que es
              exactamente lo que pasa en las demás páginas: allí el botón de
@@ -409,7 +409,7 @@ const imagenCompartir = urlCompartir ? {
            A partir de `lg` se desmonta: el título vive en la columna de info y
            los tags en su propia columna. -->
       <div id="detail-titulo-tags" class="w-full shrink-0 pb-8 lg:pb-0 lg:contents">
-        <h2 class="typo-h2 lg:hidden text-mel-text-primary mt-4 mb-8 select-text">
+        <h2 class="typo-h2 lg:hidden text-mel-text-default mt-4 mb-8 select-text">
           {eventData.title}
         </h2>
 
@@ -455,7 +455,7 @@ const imagenCompartir = urlCompartir ? {
                  con los puntos escondidos (D-307) la caja tiene que dejar ver el
                  texto en el hueco que ellos dejan. Sin puntos, la caja pone el
                  fondo de su faldón. */
-              imageUrls.length > 1 ? "" : "pb-8 lg:pb-0 bg-mel-bg-primary lg:bg-transparent",
+              imageUrls.length > 1 ? "" : "pb-8 lg:pb-0 bg-mel-surface-close lg:bg-transparent",
             ]}
           >
             <!-- Crop window: THIS is what shrinks (400px→200px), via
@@ -473,7 +473,7 @@ const imagenCompartir = urlCompartir ? {
                  y todo se comporta como antes. -->
             <div
               id="detail-image-crop"
-              class="relative z-[1] w-full overflow-hidden flex flex-col justify-center h-[360px] lg:h-[400px] bg-mel-bg-primary lg:bg-transparent"
+              class="relative z-[1] w-full overflow-hidden flex flex-col justify-center h-[360px] lg:h-[400px] bg-mel-surface-close lg:bg-transparent"
               style={masAlta ? `--mel-ratio-cartel: ${masAlta[0]} / ${masAlta[1]}; --mel-alto-cartel: ${masAlta[1]}px;` : undefined}
             >
               <button
@@ -543,7 +543,7 @@ const imagenCompartir = urlCompartir ? {
                  on desktop (top-[400px]) so they don't shift the navigation
                  block there, unchanged from before. -->
             {imageUrls.length > 1 && (
-              <div class="relative z-0 bg-mel-bg-primary lg:bg-transparent lg:absolute lg:top-[400px] lg:left-0 lg:right-0 flex gap-4 items-center justify-center py-6 w-full" id="carousel-dots-container">
+              <div class="relative z-0 bg-mel-surface-close lg:bg-transparent lg:absolute lg:top-[400px] lg:left-0 lg:right-0 flex gap-4 items-center justify-center py-6 w-full" id="carousel-dots-container">
 
                 {imageUrls.map((_, idx) => (
                   <PaginationDot
@@ -597,7 +597,7 @@ const imagenCompartir = urlCompartir ? {
         <div id="detail-scroll" class="shrink-0 px-6 sm:px-12 lg:px-0 lg:order-3 lg:col-span-5 flex flex-col gap-8 w-full lg:pl-6" data-name="Info">
 
           <!-- Event Title (desktop position — the mobile one renders above the grid) -->
-          <h2 id="detail-titulo-escritorio" class="typo-h2 hidden lg:block text-mel-text-primary select-text">
+          <h2 id="detail-titulo-escritorio" class="typo-h2 hidden lg:block text-mel-text-default select-text">
             {eventData.title}
           </h2>
 
@@ -615,23 +615,23 @@ const imagenCompartir = urlCompartir ? {
           <div class="flex flex-col gap-8">
             {eventData.description && (
               <div class="flex flex-col gap-8">
-                <div id="detail-descripcion" class="typo-body-sans text-mel-text-primary select-text">
+                <div id="detail-descripcion" class="typo-body-sans text-mel-text-default select-text">
                   {eventData.description.split('\n').map((p) => p.trim()).filter(Boolean).map((p) => (
                     <p class="mb-[16px] last:mb-0" set:html={enlazar(p)} />
                   ))}
                 </div>
                 <!-- Figma 1px divider -->
-                <div id="detail-raya" class="h-px w-full bg-mel-border"></div>
+                <div id="detail-raya" class="h-px w-full bg-mel-border-default"></div>
               </div>
             )}
 
             <div class="flex flex-col gap-2">
-              <span id="detail-artistas-etq" class="typo-overline typo-tag-label text-mel-text-primary">Artistas</span>
+              <span id="detail-artistas-etq" class="typo-overline typo-tag-label text-mel-text-default">Artistas</span>
               <div id="detail-artistas" class="flex flex-wrap gap-y-1 select-text">
                 {ARTISTAS.map((a, idx) => (
                   <span class="inline-flex items-center whitespace-nowrap">
                     <Link href={a.href} ariaLabel={a.ariaLabel} hideChevron={true}>{a.texto}</Link>
-                    {idx < ARTISTAS.length - 1 && <span class="typo-body-roman text-mel-text-secondary mr-2">,</span>}
+                    {idx < ARTISTAS.length - 1 && <span class="typo-body-roman text-mel-text-subtle mr-2">,</span>}
                   </span>
                 ))}
               </div>
@@ -741,13 +741,13 @@ const imagenCompartir = urlCompartir ? {
            the same visual weight, so it stays smaller there on purpose. -->
       <div
         id="image-detail-modal"
-        class={`relative bg-mel-bg-primary flex flex-col items-center transform scale-95 transition-transform duration-300 pt-8 px-8 ${imageUrls.length > 1 ? 'pb-4' : 'pb-8'} h-[76vh] max-w-[92vw] aspect-square max-[479px]:h-dvh max-[479px]:w-full max-[479px]:max-w-none max-[479px]:aspect-auto max-[479px]:px-0 max-[479px]:pt-[calc(env(safe-area-inset-top)+64px)] max-[479px]:pb-[calc(env(safe-area-inset-bottom)+8px)]`}
+        class={`relative bg-mel-surface-close flex flex-col items-center transform scale-95 transition-transform duration-300 pt-8 px-8 ${imageUrls.length > 1 ? 'pb-4' : 'pb-8'} h-[76vh] max-w-[92vw] aspect-square max-[479px]:h-dvh max-[479px]:w-full max-[479px]:max-w-none max-[479px]:aspect-auto max-[479px]:px-0 max-[479px]:pt-[calc(env(safe-area-inset-top)+64px)] max-[479px]:pb-[calc(env(safe-area-inset-bottom)+8px)]`}
         data-node-id="841:40541"
       >
         <!-- Close Button (40px, offset half-outside the top-right corner) -->
         <button
           id="overlay-close-btn"
-          class="absolute -top-5 -right-5 max-[479px]:top-[calc(env(safe-area-inset-top)+12px)] max-[479px]:right-4 w-10 h-10 bg-mel-action-secondary text-mel-text-on-action hover:bg-mel-action-primary flex items-center justify-center shadow-[0px_4px_8px_rgba(38,31,31,0.32)] border-none cursor-pointer z-50 transition-colors"
+          class="absolute -top-5 -right-5 max-[479px]:top-[calc(env(safe-area-inset-top)+12px)] max-[479px]:right-4 w-10 h-10 bg-mel-bg-tinted text-mel-text-on-tinted hover:bg-mel-bg-red flex items-center justify-center shadow-[0px_4px_8px_rgba(38,31,31,0.32)] border-none cursor-pointer z-50 transition-colors"
           aria-label="Cerrar vista grande"
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -2984,7 +2984,7 @@ const imagenCompartir = urlCompartir ? {
       top: 0;
       left: 24px;
       right: 24px;
-      border-top: 1px solid var(--mel-border);
+      border-top: 1px solid var(--mel-border-default);
     }
   }
 
@@ -3100,7 +3100,7 @@ const imagenCompartir = urlCompartir ? {
        componente, y el ámbito de estilos de Astro no cruza esa frontera — sin
        él la regla se escribe pero no aplica (comprobado). Es lo mismo que ya
        necesita TagWithLink para llegar a Link. */
-    :global(#detail-tags-fixed-row .highlight-unit:first-child > .bg-mel-border) {
+    :global(#detail-tags-fixed-row .highlight-unit:first-child > .bg-mel-border-default) {
       display: none;
     }
 
@@ -3127,7 +3127,7 @@ const imagenCompartir = urlCompartir ? {
     line-height: 16px;
     letter-spacing: 0.12em; /* 1.56px letter-spacing */
     text-transform: uppercase;
-    color: var(--mel-text-primary);
+    color: var(--mel-text-default);
   }
 
   /* Custom vector diagonal line pattern with -45deg incline and border color */

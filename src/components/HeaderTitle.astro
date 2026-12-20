@@ -24,7 +24,7 @@ import IconButton from './IconButton.astro';
     data-node-id="762:69441"
   >
     <div class="flex items-center relative shrink-0">
-      <Pica class="mr-1 group-hover:bg-mel-action-primary transition-colors duration-200" />
+      <Pica class="mr-1 group-hover:bg-mel-bg-red transition-colors duration-200" />
       <!-- El título va en `text-tertiary` y no en `primary` para que la pica
            destaque sobre él y el conjunto se lea como un PLACEHOLDER y no como un
            logotipo — que es exactamente el problema de fondo: la gente no
@@ -67,7 +67,7 @@ import IconButton from './IconButton.astro';
            afectado por este cambio, el mínimo sigue en 437px.
            Si hiciera falta abrirlo más, la otra palanca es relajar el tracking
            negativo, que es la causa de fondo. -->
-      <span class="font-sans font-semibold text-[22px] leading-[28px] tracking-[-0.44px] text-mel-text-tertiary whitespace-nowrap select-none transition-colors duration-200">
+      <span class="font-sans font-semibold text-[22px] leading-[28px] tracking-[-0.44px] text-mel-text-disabled whitespace-nowrap select-none transition-colors duration-200">
         <span class="min-[480px]:hidden">M.E.L.</span><span class="hidden min-[480px]:inline">Memoria Electrónica Leonesa</span>
       </span>
     </div>
@@ -88,18 +88,18 @@ import IconButton from './IconButton.astro';
            (caret-transparent, lo pone el JS) para no ver dos. -->
       <div
         id="search-fake-caret"
-        class="hidden absolute left-0 top-1/2 -translate-y-1/2 w-[5px] h-[24px] bg-mel-action-primary animate-mel-cursor pointer-events-none z-10"
+        class="hidden absolute left-0 top-1/2 -translate-y-1/2 w-[5px] h-[24px] bg-mel-bg-red animate-mel-cursor pointer-events-none z-10"
         aria-hidden="true"
       ></div>
 
-      <!-- Caret NATIVO del navegador (caret-mel-action-primary), no uno pintado
+      <!-- Caret NATIVO del navegador (caret-mel-text-red), no uno pintado
            a mano. El anterior era un <div> absoluto colocado midiendo el ancho
            del texto con un span espejo: se veía bien escribiendo al final, pero
            era mentira — no se podía poner entre dos letras para corregir, ni
            seguía a las flechas, ni a la selección. El precio de que sea real es
            que su grosor y su parpadeo los decide el navegador; el color sí se
            puede fijar. -->
-      <!-- El placeholder va por token (`placeholder:text-mel-text-tertiary`) y no
+      <!-- El placeholder va por token (`placeholder:text-mel-text-disabled`) y no
            con el `#ad858d` a pelo que tenía: es el MISMO color, pero escrito a
            mano se habría quedado atrás el día que se ajuste `text-tertiary` —está
            pendiente por contraste, ver insights.md— y habrían aparecido dos grises
@@ -120,7 +120,7 @@ import IconButton from './IconButton.astro';
         enterkeyhint="done"
         placeholder="Busca dj's, discotecas, diseñadores, colectivos..."
         data-placeholder-corto="Busca dj's, discotecas..."
- class="typo-h3 bg-transparent border-none text-mel-action-secondary caret-mel-action-primary placeholder:text-[20px] placeholder:font-normal placeholder:text-mel-text-tertiary placeholder:truncate focus:outline-none w-full py-1 pl-[6px]"
+ class="typo-h3 bg-transparent border-none text-mel-text-tinted caret-mel-text-red placeholder:text-[20px] placeholder:font-normal placeholder:text-mel-text-disabled placeholder:truncate focus:outline-none w-full py-1 pl-[6px]"
         autocomplete="off"
         autocorrect="off"
         spellcheck="false"
@@ -146,7 +146,7 @@ import IconButton from './IconButton.astro';
     <div class="flex items-center relative min-w-0 truncate mr-2">
       <span
         id="search-filled-text"
-        class="typo-h3 text-mel-action-primary truncate pl-[6px]"
+        class="typo-h3 text-mel-text-red truncate pl-[6px]"
       >
         Query
       </span>
@@ -175,7 +175,7 @@ import IconButton from './IconButton.astro';
   ></span>
 
 </div>
-<div class={`h-px bg-mel-border w-full mt-4 ${hideDivider ? 'hidden' : ''}`}></div>
+<div class={`h-px bg-mel-border-default w-full mt-4 ${hideDivider ? 'hidden' : ''}`}></div>
 
 <script>
   function initSearch() {
@@ -523,7 +523,7 @@ import IconButton from './IconButton.astro';
     left: 0;
     width: 100%;
     height: 2px;
-    background-color: var(--mel-action-primary);
+    background-color: var(--mel-bg-red);
     transform: scaleX(0);
     transform-origin: left center;
     transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);

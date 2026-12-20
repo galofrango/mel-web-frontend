@@ -86,11 +86,11 @@ for (const fila of await fetchSheetRows()) {
 }
 
 const COL = 'grid grid-cols-[92px_130px_minmax(180px,1fr)_170px_240px_190px] min-w-[1002px]';
-const CELDA = 'h-16 flex items-center px-4 border-t border-mel-border min-w-0';
+const CELDA = 'h-16 flex items-center px-4 border-t border-mel-border-default min-w-0';
 ---
 
 <Layout title="Historial del panel">
-  <div class="w-full max-w-[1440px] min-h-dvh mx-auto bg-mel-bg-primary px-6 sm:px-12 lg:px-[108px] pb-16">
+  <div class="w-full max-w-[1440px] min-h-dvh mx-auto bg-mel-surface-close px-6 sm:px-12 lg:px-[108px] pb-16">
 
     {/* La fila de título + menú es el propio <header>, y es hija DIRECTA del
         contenedor de la página: `position: sticky` solo pega dentro de su
@@ -104,33 +104,33 @@ const CELDA = 'h-16 flex items-center px-4 border-t border-mel-border min-w-0';
         contenido no se mueva: con el fondo acabando donde acaba el padding de
         la página, por los lados asomaban las sombras de las tarjetas y las
         franjas de color de las secciones al pasar por debajo. */}
-    <header class="sticky top-0 z-30 bg-mel-bg-primary -mx-6 px-6 sm:-mx-12 sm:px-12 lg:-mx-[108px] lg:px-[108px]">
+    <header class="sticky top-0 z-30 bg-mel-surface-close -mx-6 px-6 sm:-mx-12 sm:px-12 lg:-mx-[108px] lg:px-[108px]">
       {/* El FONDO llega hasta los bordes (los márgenes negativos de arriba),
           pero el filete NO: se queda con el ancho del contenido, como el resto
           de reglas de la página. Por eso va en un hijo y no en el <header>. */}
-      <div class="flex items-center justify-between gap-4 pt-10 pb-6 border-b border-mel-border">
-        <h1 class="typo-h3 text-mel-text-primary">Panel de archivos M.E.L.</h1>
+      <div class="flex items-center justify-between gap-4 pt-10 pb-6 border-b border-mel-border-default">
+        <h1 class="typo-h3 text-mel-text-default">Panel de archivos M.E.L.</h1>
         {/* La navegación va en `typo-h3`, la misma escala que el título de la
               página: son dos cosas del mismo rango —dónde estás y a dónde puedes
               ir— y con `typo-button` la segunda parecía subordinada. */}
         <nav class="flex items-center gap-6" aria-label="Secciones del panel">
-          <a href="/panel" class="typo-h3 text-mel-text-secondary hover:text-mel-action-primary transition-colors duration-200">Control</a>
-          <span class="typo-h3 text-mel-text-primary" aria-current="page">Historial</span>
-          <span class="typo-h3 text-mel-text-tertiary" title="Todavía no existe: ingesta de material nuevo">Preparación</span>
+          <a href="/panel" class="typo-h3 text-mel-text-subtle hover:text-mel-text-red transition-colors duration-200">Control</a>
+          <span class="typo-h3 text-mel-text-default" aria-current="page">Historial</span>
+          <span class="typo-h3 text-mel-text-disabled" title="Todavía no existe: ingesta de material nuevo">Preparación</span>
         </nav>
       </div>
     </header>
 
     <div class="flex flex-col gap-8 pt-6 pb-6">
-        <p class="typo-lead text-mel-text-secondary">
+        <p class="typo-lead text-mel-text-subtle">
           Todo lo que el panel ha modificado, cartel a cartel y día a día.
         </p>
     </div>
 
     {días.length === 0 ? (
-      <div class="border border-mel-border bg-mel-bg-primary shadow-[var(--mel-shadow-md)] px-8 py-16 text-center">
-        <p class="typo-h4 text-mel-text-primary">Todavía no se ha arreglado ningún cartel.</p>
-        <p class="typo-body-sans text-mel-text-secondary pt-3">
+      <div class="border border-mel-border-default bg-mel-surface-close shadow-[var(--mel-shadow-md)] px-8 py-16 text-center">
+        <p class="typo-h4 text-mel-text-default">Todavía no se ha arreglado ningún cartel.</p>
+        <p class="typo-body-sans text-mel-text-subtle pt-3">
           En cuanto apliques una acción desde Control aparecerá aquí con su antes y
           su después.
         </p>
@@ -143,19 +143,19 @@ const CELDA = 'h-16 flex items-center px-4 border-t border-mel-border min-w-0';
           // JavaScript: esta página no tiene script de cliente. Cerrado por
           // defecto — con muchas jornadas, la lista abierta es una pared.
           return (
-            <details class="dia border border-mel-border bg-mel-bg-primary shadow-[var(--mel-shadow-md)]">
+            <details class="dia border border-mel-border-default bg-mel-surface-close shadow-[var(--mel-shadow-md)]">
               {/* Mismo armazón que las secciones de Control: cabecera en
                   `bg-secondary` con franja a la izquierda. Aquí la franja es
                   verde — lo verde en este panel es lo que ya está resuelto. */}
-              <summary class="dia-cab flex items-center justify-between gap-4 bg-mel-bg-secondary hover:bg-mel-bg-tertiary transition-colors duration-200 px-6 py-5 border-l-8 border-mel-banner-success-border cursor-pointer list-none">
-                <span class="typo-h4 text-mel-text-primary first-letter:uppercase">
-                  {díaLargo(clave)} <span class="text-mel-text-secondary">({lista.length})</span>
+              <summary class="dia-cab flex items-center justify-between gap-4 bg-mel-surface-mid hover:bg-mel-surface-far transition-colors duration-200 px-6 py-5 border-l-8 border-mel-border-banner-positive cursor-pointer list-none">
+                <span class="typo-h4 text-mel-text-default first-letter:uppercase">
+                  {díaLargo(clave)} <span class="text-mel-text-subtle">({lista.length})</span>
                 </span>
                 <span class="flex items-center gap-6 shrink-0">
-                  <span class={`typo-h3 ${ahorro >= 0 ? 'text-mel-banner-success-text' : 'text-mel-banner-error-border'}`}>
+                  <span class={`typo-h3 ${ahorro >= 0 ? 'text-mel-text-banner-positive' : 'text-mel-border-banner-error'}`}>
                     {ahorro >= 0 ? `−${kb(ahorro)}` : `+${kb(-ahorro)}`}
                   </span>
-                  <span class="chevron w-10 h-10 flex items-center justify-center text-mel-text-primary" aria-hidden="true">
+                  <span class="chevron w-10 h-10 flex items-center justify-center text-mel-text-default" aria-hidden="true">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <polyline points="6 9 12 15 18 9"></polyline>
                     </svg>
@@ -167,19 +167,19 @@ const CELDA = 'h-16 flex items-center px-4 border-t border-mel-border min-w-0';
                 <div class={COL} role="table" aria-label={`Carteles procesados el ${díaLargo(clave)}`}>
                   <div class="contents">
                     {['Hora', 'Referencia', 'Acción', 'Formato', 'Color', 'Peso'].map((c) => (
-                      <div class="h-10 flex items-center px-4 bg-mel-bg-secondary border-t border-mel-border typo-overline text-mel-text-secondary" role="columnheader">{c}</div>
+                      <div class="h-10 flex items-center px-4 bg-mel-surface-mid border-t border-mel-border-default typo-overline text-mel-text-subtle" role="columnheader">{c}</div>
                     ))}
                   </div>
                   {lista.map((a) => (
                     <div class="contents">
-                      <div class={`${CELDA} typo-caption text-mel-text-primary`}>{hora(a.fecha)}</div>
+                      <div class={`${CELDA} typo-caption text-mel-text-default`}>{hora(a.fecha)}</div>
                       {/* Sin `href` —si el cartel ya no está en la hoja— un
                           <a> se pinta como texto normal y no navega a ningún
                           sitio, que es exactamente lo que hace falta. */}
                       <div class={CELDA}>
-                        <a href={driveDe[a.idMel] || undefined} target="_blank" rel="noopener" class="typo-body-roman text-mel-text-secondary hover:text-mel-action-primary transition-colors duration-200 truncate">{a.idMel}</a>
+                        <a href={driveDe[a.idMel] || undefined} target="_blank" rel="noopener" class="typo-body-roman text-mel-text-subtle hover:text-mel-text-red transition-colors duration-200 truncate">{a.idMel}</a>
                       </div>
-                      <div class={`${CELDA} typo-caption text-mel-text-primary`}>
+                      <div class={`${CELDA} typo-caption text-mel-text-default`}>
                         <span class="truncate">{a.acciones.map((c) => ROTULO[c] ?? c).join(' · ')}</span>
                       </div>
 
@@ -189,30 +189,30 @@ const CELDA = 'h-16 flex items-center px-4 border-t border-mel-border min-w-0';
                       <div class={CELDA}>
                         {a.antes.tipo !== a.despues.tipo ? (
                           <span class="flex items-center gap-3">
-                            <span class="typo-caption text-mel-text-secondary">{a.antes.tipo}</span>
-                            <span class="typo-caption text-mel-action-tertiary" aria-hidden="true">→</span>
-                            <span class="typo-caption text-mel-banner-success-text">{a.despues.tipo}</span>
+                            <span class="typo-caption text-mel-text-subtle">{a.antes.tipo}</span>
+                            <span class="typo-caption text-mel-text-soft-brown" aria-hidden="true">→</span>
+                            <span class="typo-caption text-mel-text-banner-positive">{a.despues.tipo}</span>
                           </span>
-                        ) : <span class="typo-caption text-mel-text-tertiary">—</span>}
+                        ) : <span class="typo-caption text-mel-text-disabled">—</span>}
                       </div>
 
                       <div class={CELDA}>
                         {cambióElColor(a) ? (
                           <span class="flex items-center gap-3 min-w-0">
-                            <span class="typo-caption text-mel-text-secondary truncate">{perfilDe(a.antes)}</span>
-                            <span class="typo-caption text-mel-action-tertiary shrink-0" aria-hidden="true">→</span>
-                            <span class="typo-caption text-mel-banner-success-text shrink-0">{a.despues.perfil ?? 'sRGB'}</span>
+                            <span class="typo-caption text-mel-text-subtle truncate">{perfilDe(a.antes)}</span>
+                            <span class="typo-caption text-mel-text-soft-brown shrink-0" aria-hidden="true">→</span>
+                            <span class="typo-caption text-mel-text-banner-positive shrink-0">{a.despues.perfil ?? 'sRGB'}</span>
                           </span>
-                        ) : <span class="typo-caption text-mel-text-tertiary">—</span>}
+                        ) : <span class="typo-caption text-mel-text-disabled">—</span>}
                       </div>
 
                       {/* El peso SIEMPRE, y en rojo si subió: pasar a sRGB puede
                           engordar el fichero, y esconderlo sería maquillar el dato. */}
                       <div class={CELDA}>
                         <span class="flex items-center gap-3">
-                          <span class="typo-caption text-mel-text-secondary">{kb(a.antes.bytes)}</span>
-                          <span class="typo-caption text-mel-action-tertiary" aria-hidden="true">→</span>
-                          <span class={`typo-caption ${a.despues.bytes > a.antes.bytes ? 'text-mel-banner-error-border' : 'text-mel-banner-success-text'}`}>
+                          <span class="typo-caption text-mel-text-subtle">{kb(a.antes.bytes)}</span>
+                          <span class="typo-caption text-mel-text-soft-brown" aria-hidden="true">→</span>
+                          <span class={`typo-caption ${a.despues.bytes > a.antes.bytes ? 'text-mel-border-banner-error' : 'text-mel-text-banner-positive'}`}>
                             {kb(a.despues.bytes)}
                           </span>
                         </span>

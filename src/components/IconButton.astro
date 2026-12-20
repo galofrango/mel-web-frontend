@@ -3,12 +3,12 @@
  * IconButton.astro
  * Standardized Icon Button Component matching Figma "Icon Button" (111:3929).
  *
- * - type="primary": Solid background (Resting: action-secondary, Hover:
- *   action-primary, Pressed: text-tertiary), drop shadow + blur, icon in
+ * - type="primary": Solid background (Resting: action-tinted, Hover:
+ *   action-red, Pressed: text-tertiary), drop shadow + blur, icon in
  *   text-on-action.
  * - type="phantom": Transparent bg, no border/shadow (Resting: action-
- *   secondary, Hover: action-primary). Pressed (Figma 111:3934) es una PLACA:
- *   fondo bg-secondary y el icono de vuelta a action-secondary. Antes solo
+ *   secondary, Hover: action-red). Pressed (Figma 111:3934) es una PLACA:
+ *   fondo bg-secondary y el icono de vuelta a action-tinted. Antes solo
  *   cambiaba el color del icono a action-tertiary, y en un teléfono eso se
  *   perdía — si la página tardaba en responder no sabías si habías acertado
  *   con el dedo. Ahora lo que avisa es el fondo, no el icono.

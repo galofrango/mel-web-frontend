@@ -35,11 +35,11 @@ const { min = 2004, max = 2019 } = Astro.props;
      el contenedor de la home, que la saca de la escala del DS. -->
 <div id="slider-track-wrapper" class="relative w-full h-9 select-none cursor-pointer touch-none" data-node-id="Slider Bar/Time Slider">
   
-  <!-- Inactive Slider Bar Background (8px height, rounded-none, color mel-border) -->
-  <div class="h-2 w-full bg-mel-border absolute top-1/2 -translate-y-1/2 rounded-none"></div>
+  <!-- Inactive Slider Bar Background (8px height, rounded-none, color mel-border-default) -->
+  <div class="h-2 w-full bg-mel-border-default absolute top-1/2 -translate-y-1/2 rounded-none"></div>
   
-  <!-- Active Slider Bar Fill (8px height, rounded-none, action/secondary mel-action-secondary) -->
-  <div id="slider-active-fill" class="h-2 bg-mel-action-secondary absolute top-1/2 -translate-y-1/2 rounded-none" style="left: 54px; right: 54px;"></div>
+  <!-- Active Slider Bar Fill (8px height, rounded-none, Background/Tinted, mel-bg-tinted) -->
+  <div id="slider-active-fill" class="h-2 bg-mel-bg-tinted absolute top-1/2 -translate-y-1/2 rounded-none" style="left: 54px; right: 54px;"></div>
   
   <!-- Dual range input fields (Hidden visually but kept for state/accessibility) -->
   <input 

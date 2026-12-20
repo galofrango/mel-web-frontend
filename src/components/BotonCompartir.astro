@@ -2,9 +2,9 @@
 /**
  * BotonCompartir — «Button / Share», Figma 1356:62123 (D-306).
  *
- * Estados: Resting (borde y texto action-secondary), Hover = mancha de tinta
+ * Estados: Resting (borde y texto action-tinted), Hover = mancha de tinta
  * (D-333, solo con ratón o con el foco del teclado) y Active = «Copiado» (fondo
- * action-primary, texto text-on-action y el icono convertido en ✓). El hover y
+ * action-red, texto text-on-action y el icono convertido en ✓). El hover y
  * el Active los pone el script de la ficha con las clases `mel-tinta-dentro` y
  * `mel-copiado`; este componente solo los pinta.
  *
@@ -12,7 +12,7 @@
  * propietario: que el botón no cambie de tamaño al pasar a «Copiado».
  *
  * La mancha (D-333, elegida por el propietario en una maqueta con mandos): una
- * capa action-primary con su propia copia del texto en text-on-action, recortada
+ * capa action-red con su propia copia del texto en text-on-action, recortada
  * por un círculo que nace donde entra el ratón y se recoge hacia donde sale. El
  * borde irregular, como tinta en papel, sale de un filtro SVG (turbulencia +
  * desplazamiento) que cambia de forma en cada entrada. El script de la ficha
@@ -80,9 +80,9 @@ const { id, class: className = '' } = Astro.props;
     /* 11 y no 12: en Figma el borde va POR DENTRO de la caja (42 px de alto
        con 14/18 de letra); en CSS suma, así que se le resta al relleno. */
     padding: 11px 16px;
-    border: 1px solid var(--mel-action-secondary);
+    border: 1px solid var(--mel-border-tinted);
     background-color: transparent;
-    color: var(--mel-action-secondary);
+    color: var(--mel-text-tinted);
     white-space: nowrap;
     /* Esta es la transición de VUELTA (de «Copiado» o de la mancha a reposo,
        D-328/D-333): la mancha se recoge en 500 ms lineal y el borde con ella;
@@ -96,7 +96,7 @@ const { id, class: className = '' } = Astro.props;
   /* La ida de la mancha: 800 ms frenando fuerte (los valores que eligió el
      propietario en la maqueta). */
   .boton-compartir:global(.mel-tinta-dentro) {
-    border-color: var(--mel-action-primary);
+    border-color: var(--mel-border-red);
     transition:
       background-color 0.6s cubic-bezier(0, 0, 0.2, 1),
       border-color 0.8s cubic-bezier(0.21, 0.8, 0.41, 0.9),
@@ -123,7 +123,7 @@ const { id, class: className = '' } = Astro.props;
   .boton-compartir-tinta-fondo {
     position: absolute;
     inset: -8px;
-    background-color: var(--mel-action-primary);
+    background-color: var(--mel-bg-red);
     clip-path: circle(var(--tinta-r) at calc(var(--tinta-x) + 8px) calc(var(--tinta-y) + 8px));
   }
   .boton-compartir-tinta-encima {
@@ -133,7 +133,7 @@ const { id, class: className = '' } = Astro.props;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    color: var(--mel-text-on-action);
+    color: var(--mel-text-on-tinted);
     clip-path: circle(var(--tinta-r) at var(--tinta-x) var(--tinta-y));
   }
 
@@ -142,9 +142,9 @@ const { id, class: className = '' } = Astro.props;
      instante la letra oscura a medio cambiar y la ✓ no se veía (visto en la
      maqueta, D-333). */
   .boton-compartir:global(.mel-copiado) {
-    background-color: var(--mel-action-primary);
-    border-color: var(--mel-action-primary);
-    color: var(--mel-text-on-action);
+    background-color: var(--mel-bg-red);
+    border-color: var(--mel-border-red);
+    color: var(--mel-text-on-tinted);
     transition:
       background-color 0.35s cubic-bezier(0.4, 0, 0.2, 1),
       border-color 0.35s cubic-bezier(0.4, 0, 0.2, 1),
@@ -161,7 +161,7 @@ const { id, class: className = '' } = Astro.props;
   }
 
   .boton-compartir:focus-visible {
-    outline: 2px solid var(--mel-action-primary);
+    outline: 2px solid var(--mel-border-red);
     outline-offset: 2px;
   }
 </style>

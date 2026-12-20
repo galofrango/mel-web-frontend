@@ -8018,3 +8018,46 @@ editor de estilos → pegar → Aplicar → Guardar → Publicar.
 
 **Pendiente**, en el código y con su versión: `maxZoom` 20–21 y `minZoom` 8–9 en
 `createGoogleMapInstance()` (`index.astro`).
+
+## D-357 · Los colores y espaciados de la web se llaman como en Figma
+
+**Contexto (20/12/2026).** En Figma se rehízo la colección «Color Mode» con el
+propietario: los colores se agrupan por lo que pintan y se retiran los nombres de
+primary / secondary / tertiary, que no decían qué color era cada uno («no habíamos
+dicho que no llamaríamos primary y secondary a los colores de los botones?»). La web
+copia esos nombres tal cual, para que una variable de Figma y una de `global.css` se
+puedan comparar sin tabla de traducción.
+
+**Lo que cambia.**
+- `bg-primary/secondary/tertiary` → `surface-close/mid/far` (fondos de pantalla).
+- `text-primary/secondary/tertiary` → `text-default/subtle/disabled`.
+- `action-red`, `action-tinted`, `action-tertiary` (un color que servía a la vez de
+  relleno, texto y borde) → se parten por propiedad: `bg-red`, `text-red`,
+  `border-red`; `bg-tinted`…; y el tercero pasa a llamarse por su color,
+  `soft-brown`. El cambio se hizo por la propiedad CSS que usaba cada aparición
+  (`background` → `bg-`, `color` → `text-`, `border`/`outline` → `border-`), no a mano.
+- `text-on-action` → `text-on-tinted`; `text-on-action-red` → `text-on-red`.
+- `border` → `border-default`; la familia banner sigue a Figma
+  (`border-banner-error`, `bg-banner-warning`…; `success` → `positive`).
+- Estados nuevos, ya definidos aunque aún no los use ningún componente (los estrena
+  D-358): `bg-tinted-hover/pressed/ghost`, `bg-red-hover/pressed/ghost`,
+  `text-red-hover/pressed`, `bg-disabled`, `border-focus`, `border-disabled`,
+  `bg-cluster`.
+- Espaciados por su valor: `--mel-spacing-xs/s/m/l/xl` → `--mel-space-8/16/24/32/40`
+  (más `4` y `12`, que Figma ya tenía). Clases `gap-mel-24`, `pb-mel-16`…
+
+**Tres cambios que se ven, solo de noche** (decididos el 19/12 en Figma):
+1. El fondo de página pasa de LE 950 a **TINTED 950** (algo menos rojo). También
+   cambia el color de la barra de Chrome en Android (`Layout.astro`, `#181012`).
+2. El rojo sube de LE 400 a **LE 300**.
+3. El texto sobre rojo pasa de LE 50 a **TINTED 900** (oscuro): sobre LE 300, un texto
+   casi blanco se queda en 2,75:1 de contraste; el oscuro da 5,6:1. Es la misma regla
+   que ya tenía el texto sobre tinted.
+
+**Por qué varias variables valen lo mismo.** `bg-red`, `text-red` y `border-red` hoy
+son el mismo color. Es el precio de separarlas por papel y es justo lo que permite
+arreglar un color de botón sin cambiar los enlaces.
+
+**Verificación**: `npm run build`; cada clase de color usada en `src/` existe en el CSS
+compilado (comprobado una a una); portada en claro y oscuro, y el botón del estado
+vacío en oscuro con su hover rojo y texto oscuro.
