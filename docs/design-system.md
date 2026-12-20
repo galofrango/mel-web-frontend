@@ -51,7 +51,8 @@ Nombres calcados de la colección «Color Mode» de Figma (D-357): `Surface/Mid`
 | `bg-red` (+`-hover`, `-pressed`, `-ghost`) | le-500 · 400 · 600 · le-100 | le-300 · 200 · 100 · le-900 | Botones rojos, hover de los tinted |
 | `bg-disabled` | = surface-far | = surface-far | Relleno desactivado |
 | `bg-soft-brown` | tinted-500 | tinted-400 | Barras de desplazamiento, piezas secundarias |
-| `bg-cluster` | le-700 | le-200 | Grupos de marcadores del mapa |
+| `bg-cluster` | le-600 | le-200 | Grupos de marcadores del mapa |
+| `halo-cluster` / `halo-red` | bg-cluster / bg-red al 32 % | (sigue al tema) | Halo plano de 8 px del cluster, en reposo y en hover (D-360) |
 | `border-default` | tinted-200 | tinted-700 | Divisores y bordes (antes `border`) |
 | `border-tinted` / `border-red` / `border-soft-brown` | le-800 / le-500 / tinted-500 | le-100 / le-300 / tinted-400 | Bordes de botones y estados |
 | `border-focus` | = bg-red | = bg-red | Anillo de foco |

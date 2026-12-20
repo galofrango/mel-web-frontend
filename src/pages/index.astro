@@ -1318,9 +1318,12 @@ const tags = [
                 background-color 0.15s ease-out;
   }
 
+  .mel-marker-wrapper.exiting,
+  .mel-marker-wrapper.mel-relevo {
+    pointer-events: none;
+  }
   .mel-marker-wrapper.exiting {
     animation: marker-fade-out 0.15s cubic-bezier(0.4, 0, 1, 1) forwards;
-    pointer-events: none;
   }
 
   /* Burbujas de cluster que CONTINÚAN un grupo ya visible (D-250): sin
@@ -1329,7 +1332,7 @@ const tags = [
      rebote de escala de `marker-fade-in` repetido en cada tirón del slider
      era los "saltitos" que veía el propietario. La entrada con rebote queda
      solo para grupos que aparecen de verdad (carga inicial del mapa). */
-  .mel-marker-wrapper.sin-entrada {
+  .mel-marker-wrapper.sin-entrada:not(.exiting) {
     animation: none;
   }
 
@@ -1379,9 +1382,9 @@ const tags = [
      LE-400 (D-232). El halo difuminado que se sumaba en `:hover`
      —`drop-shadow(0 6px 16px …)`— se ha retirado de esa regla: eran dos
      sombras a la vez y el conjunto se ensuciaba. El `filter: none` de aquí
-     es una guarda por si alguien vuelve a colgar un filtro del wrapper; no
-     toca el `brightness` del cuerpo ni del puntero, que van en sus propios
-     selectores y sí forman parte del estado activo. */
+     es una guarda por si alguien vuelve a colgar un filtro del wrapper. (El
+     `brightness(1.05)` que llevaban cuerpo y puntero en hover y activo se
+     quitó en D-360: aclaraba el rojo de Figma, un color inventado.) */
   .mel-marker-wrapper:hover,
   .mel-marker-wrapper.active {
     filter: none;
@@ -1393,35 +1396,19 @@ const tags = [
     background-color: var(--mel-shadow-red);
   }
 
-  /* MODO OSCURO (D-243). La sombra plana desaparece en TODOS los estados: es
-     una mancha clara pensada para un mapa claro, y sobre el mapa oscuro se
-     lee como suciedad debajo del marcador. En su lugar, el resplandor que
-     especificó el propietario (Figma: X 0 · Y 4 · Blur 4 · Spread 0 ·
-     #190609 al 100%).
-     Va como `drop-shadow` y no como `box-shadow` a propósito: `box-shadow`
-     dibujaría un rectángulo, y el marcador no lo es — tiene la punta del
-     puntero. `drop-shadow` sigue la silueta real de las dos piezas.
-     Se repite en `:hover` y `.active` porque esos dos estados llevan un
-     `filter: none` que si no lo borraría. */
-  .dark .mel-marker-shadow {
-    display: none;
-  }
-  .dark .mel-marker-wrapper,
-  .dark .mel-marker-wrapper:hover,
-  .dark .mel-marker-wrapper.active {
-    filter: drop-shadow(0 4px 4px #190609);
-  }
+  /* MODO OSCURO: la misma sombra que en claro (D-360, Figma). Antes
+     (D-243) se ocultaba y llevaba un resplandor oscuro en su lugar; Figma ya
+     no hace distinción: `--mel-shadow-*` sale del color del marcador, que en
+     oscuro es claro. */
 
   .mel-marker-wrapper.active {
     z-index: 99998 !important;
   }
   .mel-marker-wrapper.active .mel-marker-body {
     background-color: var(--mel-bg-red) !important;
-    filter: brightness(1.05);
   }
   .mel-marker-wrapper.active .mel-marker-pointer {
     border-top-color: var(--mel-border-red) !important;
-    filter: brightness(1.05);
   }
   .mel-marker-wrapper.active .mel-marker-label {
     color: var(--mel-text-on-red) !important;
@@ -1445,13 +1432,14 @@ const tags = [
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 10px 12px 10px 8px;
-    min-width: 40px;
+    padding: 8px 12px 8px 8px;
+    min-width: 36px;
     width: auto;
-    height: 40px;
+    height: 36px;
     background-color: var(--mel-bg-tinted);
     border: none;
-    transition: background-color 0.15s ease-out, filter 0.15s ease-out, transform 0.15s ease-out;
+    transition: background-color 0.15s ease-out, filter 0.15s ease-out, transform 0.15s ease-out,
+                box-shadow 0.15s ease-out;
     box-sizing: border-box;
   }
 
@@ -1469,6 +1457,10 @@ const tags = [
     text-align: center;
     color: var(--mel-text-on-tinted);
     white-space: nowrap;
+    /* Cifras de ancho fijo (D-360): con las proporcionales de Space Grotesk el
+       globo cambiaba de ancho en cada fotograma del rodillo y, anclado por el
+       centro, temblaba de lado a lado. */
+    font-variant-numeric: tabular-nums;
     transition: color 0.15s ease-out;
   }
 
@@ -1488,9 +1480,11 @@ const tags = [
      necesita una caja de bloque con ancho acotado, y así no hay que sembrar
      `min-width: 0` por toda la cadena de padres (regla 6 de AGENTS.md). El
      `bottom` evita que el hueco del descender desalinee el contador. */
+  /* D-360: 126px = los 100 de antes + lo que ocupaba « (7)» (26px), que ya no
+     sale; el marcador más ancho mide lo mismo que antes. */
   .mel-marker-nombre {
     display: inline-block;
-    max-width: 100px;
+    max-width: 126px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1500,9 +1494,10 @@ const tags = [
   /* Mismo acotado que `.mel-marker-wrapper:hover` de arriba, y mismo motivo:
      puro adorno de ratón, sin equivalente táctil necesario. */
   @media (hover: hover) and (pointer: fine) {
+    /* Figma «Map Marker» State=Hover: Background/Red/Hover (D-360). El activo
+       sigue en Background/Red/Resting (su regla lleva !important). */
     .mel-marker-wrapper:hover .mel-marker-body {
-      background-color: var(--mel-bg-red);
-      filter: brightness(1.05);
+      background-color: var(--mel-bg-red-hover);
     }
 
     .mel-marker-wrapper:hover .mel-marker-label {
@@ -1528,8 +1523,22 @@ const tags = [
   /* Mismo acotado que el resto de `:hover` del marcador — ver más arriba. */
   @media (hover: hover) and (pointer: fine) {
     .mel-marker-wrapper:hover .mel-marker-pointer {
-      border-top-color: var(--mel-border-red);
-      filter: brightness(1.05);
+      border-top-color: var(--mel-bg-red-hover);
+    }
+  }
+
+  /* CLUSTER (D-360, Figma «Map Marker» Type=Cluster): sin pico ni sombra, con
+     un halo plano de 8px de su color al 32%. En hover, rojo con halo rojo y
+     sin despegarse (no hay sombra de la que despegarse). */
+  .mel-cluster .mel-marker-body {
+    background-color: var(--mel-bg-cluster);
+    box-shadow: 0 0 0 8px var(--mel-halo-cluster);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .mel-cluster:hover .mel-marker-body {
+      background-color: var(--mel-bg-red-hover);
+      box-shadow: 0 0 0 8px var(--mel-halo-red);
+      transform: none;
     }
   }
 
@@ -3648,20 +3657,24 @@ const tags = [
   // Smooth numeric counter roll animation. `prefix` va pegado a cada
   // fotograma del rodillo (los clusters del mapa lo usan con '+', D-250) —
   // escribirlo aparte dejaría el número desnudo durante la animación.
+  // Un solo rodillo vivo por elemento (D-360): si llega otro antes de que
+  // acabe el anterior (cada tirón del slider), el viejo se cancela. Antes los
+  // dos escribían a la vez, fotograma a fotograma, y la cifra saltaba.
   function animateValue(obj, start, end, duration = 250, prefix = '') {
-    if (start === end) return;
+    cancelAnimationFrame(obj._melRodillo);
+    if (start === end) { obj.textContent = prefix + end; return; }
     let startTimestamp = null;
     const step = (timestamp) => {
       if (!startTimestamp) startTimestamp = timestamp;
       const progress = Math.min((timestamp - startTimestamp) / duration, 1);
       obj.textContent = prefix + Math.floor(progress * (end - start) + start);
       if (progress < 1) {
-        window.requestAnimationFrame(step);
+        obj._melRodillo = window.requestAnimationFrame(step);
       } else {
         obj.textContent = prefix + end;
       }
     };
-    window.requestAnimationFrame(step);
+    obj._melRodillo = window.requestAnimationFrame(step);
   }
 
   // Pagination lives INSIDE whichever list scroll container is currently
@@ -4985,6 +4998,8 @@ const tags = [
     envoltorios.forEach(w => {
       const marcador = w.closest('gmp-advanced-marker');
       if (!marcador) return;
+      // Relevos y despedidas (D-360) se quedan debajo: no compiten por el orden.
+      if (w.classList.contains('mel-relevo')) return;
       // El activo, mientras esté indultado, ni se mide ni se toca: su z lo
       // pone la pasada de `activeEntries` y tiene que sobrevivir a esto, que
       // corre en cada fotograma del gesto.
@@ -5111,12 +5126,58 @@ const tags = [
   // reaparezca mucho después rueda desde una cifra vieja — cosmético.
   const ultimaCifraDeCluster = new Map();
 
+  // Ancla de cada burbuja (D-360). La librería pone el cluster en el punto medio
+  // de sus locales, así que cada local que entraba o salía lo movía unos
+  // milímetros: con el deslizador, los clusters «vibraban». Ahora la burbuja se
+  // clava en uno de sus locales y se queda en él mientras siga dentro; solo
+  // salta si ese local se va. `anclasPrevias` son las del último repintado;
+  // `anclasNuevas`, las que se van eligiendo en este (se cambian en
+  // `clusteringend`).
+  let anclasPrevias = new Set();
+  // Mientras el agrupador recalcula (de `clusteringbegin` a `clusteringend`)
+  // no se deja que quite locales del mapa: se apuntan aquí y se deciden al
+  // terminar (D-360). Si se quitan y se vuelven a poner, Google tarda un
+  // fotograma en repintarlos y el local parpadea antes de desvanecerse.
+  let agrupando = false;
+  const quitarAlAcabar = new Set();
+  function retenerAlAgrupar(marker) {
+    let d = null;
+    for (let o = Object.getPrototypeOf(marker); o && !d; o = Object.getPrototypeOf(o)) d = Object.getOwnPropertyDescriptor(o, 'map');
+    if (!d || !d.set) return;   // sin acceso: se queda el parpadeo, nada más
+    Object.defineProperty(marker, 'map', {
+      configurable: true,
+      get() { return d.get.call(this); },
+      set(v) {
+        if (v === null && agrupando) { quitarAlAcabar.add(this); return; }
+        quitarAlAcabar.delete(this);
+        d.set.call(this, v);
+      },
+    });
+    marker._melQuitarDeVerdad = () => d.set.call(marker, null);
+  }
+  let anclasNuevas = new Set();
+  const latLngLiteral = (p) => (typeof p.lat === 'function' ? { lat: p.lat(), lng: p.lng() } : p);
+  function elegirAncla(markers, centro) {
+    const previas = markers.filter(m => anclasPrevias.has(m.melLocKey));
+    const candidatos = previas.length ? previas : markers;
+    const c = latLngLiteral(centro);
+    let mejor = candidatos[0], dMejor = Infinity;
+    candidatos.forEach(m => {
+      const q = latLngLiteral(m.position);
+      const d = (q.lat - c.lat) ** 2 + (q.lng - c.lng) ** 2;
+      if (d < dMejor) { dMejor = d; mejor = m; }
+    });
+    anclasNuevas.add(mejor.melLocKey);
+    return latLngLiteral(mejor.position);
+  }
+
   const clusterRenderer = {
     render: ({ count, position, markers }) => {
-      // `count` is the number of distinct location pins folded into this
-      // cluster — what actually matters to a visitor is how many events live
-      // behind it, i.e. the sum of each pin's own event count.
-      const eventCount = (markers || []).reduce((sum, m) => sum + (m.eventCount || 1), 0);
+      // Cuántos LOCALES hay dentro (D-360), no cuántos eventos: `count` es el
+      // número de marcadores plegados, y cada marcador es un local. Los
+      // eventos de cada local ya los dice su propio marcador al abrirse.
+      const cifra = count;
+      const ancla = elegirAncla(markers || [], position);
 
       // ¿Algún miembro venía ya de un grupo visible? Entonces esta burbuja
       // es continuación, no estreno. Con varios candidatos manda el mayor
@@ -5129,33 +5190,31 @@ const tags = [
       });
 
       const clusterContent = document.createElement('div');
-      clusterContent.className = 'mel-marker-wrapper' + (cifraPrevia !== null ? ' sin-entrada' : '');
+      clusterContent.className = 'mel-marker-wrapper mel-cluster' + (cifraPrevia !== null ? ' sin-entrada' : '');
       // El `+` delante distingue de un golpe un grupo de un marcador suelto: un
       // "12" a secas se lee como "aquí hay doce eventos", cuando lo que dice en
       // realidad es "aquí y alrededor". Solo lo llevan los clusters; los pines
       // individuales siguen con su número tal cual (se pintan en otro sitio).
       clusterContent.innerHTML = `
         <div class="mel-marker-body">
-          <span class="mel-marker-label">+${cifraPrevia !== null ? cifraPrevia : eventCount}</span>
+          <span class="mel-marker-label">+${cifraPrevia !== null ? cifraPrevia : cifra}</span>
         </div>
-        <div class="mel-marker-pointer"></div>
-        <div class="mel-marker-shadow"></div>
       `;
-      if (cifraPrevia !== null && cifraPrevia !== eventCount) {
+      if (cifraPrevia !== null && cifraPrevia !== cifra) {
         // Mismo rodillo que las tags de la cabecera, con el `+` en cada
         // fotograma (ver animateValue).
-        animateValue(clusterContent.querySelector('.mel-marker-label'), cifraPrevia, eventCount, 250, '+');
+        animateValue(clusterContent.querySelector('.mel-marker-label'), cifraPrevia, cifra, 250, '+');
       }
-      (markers || []).forEach(m => { if (m.melLocKey) ultimaCifraDeCluster.set(m.melLocKey, eventCount); });
+      (markers || []).forEach(m => { if (m.melLocKey) ultimaCifraDeCluster.set(m.melLocKey, cifra); });
 
       const clusterMarker = new markerLib.AdvancedMarkerElement({
-        position,
+        position: ancla,
         content: clusterContent,
         // Misma regla que cualquier otro marcador: manda la posición en
         // pantalla, no el tipo (D-230). Antes los clusters se colaban en
         // `MAX_ZINDEX + count` (≈1.000.000), muy por encima de todo, así que
         // su sombra tapaba pines que estaban más abajo en la pantalla.
-        zIndex: zIndexPorLatitud(position),
+        zIndex: zIndexPorLatitud(ancla),
       });
 
       clusterMarker.addListener('click', () => {
@@ -5171,7 +5230,7 @@ const tags = [
         // instant panTo beforehand) so the cluster gradually drifts toward
         // the center as it zooms in and breaks apart, rather than jumping
         // to its final position first.
-        smoothZoomTo(Math.min(Math.round(googleMap.getZoom()) + 3, 20), position);
+        smoothZoomTo(Math.min(Math.round(googleMap.getZoom()) + 3, 20), ancla);
       });
 
       return clusterMarker;
@@ -5276,8 +5335,95 @@ const tags = [
     // y se pueden ordenar. Sin esto, una burbuja recién creada se quedaba con
     // su z de latitud hasta el siguiente movimiento de cámara.
     if (googleMapClusterer && typeof googleMapClusterer.addListener === 'function') {
+      // Foto de las burbujas de antes de repintar (D-360). Además se les quita
+      // la burbuja a la librería: ella las borraría un fotograma ANTES de que
+      // Google pinte las nuevas, y en ese fotograma no había ningún cluster en
+      // el mapa. Pasaba en cada repintado y con todos a la vez: era la
+      // «vibración» al mover el deslizador. Así las retiramos nosotros, cuando
+      // las nuevas —en el mismo sitio, por el ancla— ya están encima.
+      let burbujasAntes = null;
+      googleMapClusterer.addListener('clusteringbegin', () => {
+        agrupando = true;
+        burbujasAntes = googleMapClusterer.clusters;
+        burbujasAntes.forEach(c => {
+          if (c.markers && c.markers.length > 1 && c.marker) { c._melBurbuja = c.marker; c.marker = null; }
+        });
+      });
       googleMapClusterer.addListener('clusteringend', () => {
+        agrupando = false;
+        const retenidos = [...quitarAlAcabar];
+        quitarAlAcabar.clear();
+        const plegados = new Set();
+        (googleMapClusterer.clusters || []).forEach(c => {
+          if (c.markers && c.markers.length > 1) c.markers.forEach(m => plegados.add(m));
+        });
+        retenidos.forEach(m => {
+          // DESPEDIDA de los locales que se pliegan en un cluster (D-360): sin
+          // salir del mapa, se desvanecen y luego se quitan de verdad. Lo que se
+          // va por otro motivo (fuera de la vista), se quita ya.
+          const estabaALaVista = m.content && !m.content.classList.contains('exiting') && m.content.isConnected;
+          if (!plegados.has(m) || !estabaALaVista) { m._melQuitarDeVerdad(); return; }
+          m.content.classList.add('exiting');
+          setTimeout(() => {
+            m.content.classList.remove('exiting');
+            // Si en estos 150 ms ha vuelto a salir del cluster, es de la librería.
+            const sigue = (googleMapClusterer.clusters || []).some(k => k.markers && k.markers.length > 1 && k.markers.includes(m));
+            if (sigue) m._melQuitarDeVerdad();
+          }, 150);
+        });
         requestAnimationFrame(reordenarMarcadoresPorPantalla);
+        if (!burbujasAntes) return;
+        // Sin cambios (misma lista) la librería no repinta nada: se le devuelve
+        // cada burbuja tal cual.
+        if (burbujasAntes === googleMapClusterer.clusters) {
+          burbujasAntes.forEach(c => { if (c._melBurbuja) { c.marker = c._melBurbuja; delete c._melBurbuja; } });
+          burbujasAntes = null;
+          return;
+        }
+        anclasPrevias = anclasNuevas;
+        anclasNuevas = new Set();
+        // Los locales plegados dentro de un cluster no están en la página: se
+        // les devuelve la entrada para cuando vuelvan a salir (D-360).
+        const enBurbuja = new Set();
+        googleMapClusterer.clusters.forEach(c => {
+          if (c.markers && c.markers.length > 1) c.markers.forEach(m => {
+            enBurbuja.add(m.melLocKey);
+            if (m.content) m.content.classList.remove('sin-entrada');
+          });
+        });
+        const relevos = [];
+        burbujasAntes.forEach(c => {
+          const vieja = c._melBurbuja;
+          if (!vieja) return;
+          delete c._melBurbuja;
+          const continua = c.markers.some(m => enBurbuja.has(m.melLocKey));
+          if (continua) {
+            // RELEVO: quieta y por debajo de todo hasta que la nueva está
+            // pintada, y ni un fotograma más: dos halos al 32% uno encima de
+            // otro se ven más oscuros (lo notó Galo al mover el deslizador).
+            vieja.content.classList.add('sin-entrada', 'mel-relevo');
+            vieja.zIndex = 0;
+            relevos.push(vieja);
+          } else {
+            // SALIDA: ninguno de sus locales sigue en una burbuja; se desvanece
+            // como un local que sale del filtro. Las que se parten al acercar
+            // no salen: las continúan sus hijas.
+            vieja.content.classList.add('exiting');
+            setTimeout(() => { vieja.map = null; }, 150);
+          }
+        });
+        if (relevos.length) {
+          const nuevas = googleMapClusterer.clusters
+            .filter(c => c.markers && c.markers.length > 1 && c.marker)
+            .map(c => c.marker.content);
+          let espera = 0;
+          const quitar = () => {
+            if (nuevas.some(n => !n.isConnected) && ++espera < 20) return requestAnimationFrame(quitar);
+            relevos.forEach(v => { v.map = null; });
+          };
+          requestAnimationFrame(quitar);
+        }
+        burbujasAntes = null;
       });
     }
 
@@ -6253,7 +6399,6 @@ const tags = [
 
     Object.keys(locationGroups).forEach(locKey => {
       const group = locationGroups[locKey];
-      const count = group.events.length;
       const isActive = activeSidePanelKey === locKey;
       let entry = locationMarkers.get(locKey);
 
@@ -6262,11 +6407,23 @@ const tags = [
         markerContent.className = 'mel-marker-wrapper';
         markerContent.innerHTML = `
           <div class="mel-marker-body text-marker">
-            <span class="mel-marker-label"><span class="mel-marker-nombre"></span><span class="mel-marker-cuenta"></span></span>
+            <span class="mel-marker-label"><span class="mel-marker-nombre"></span></span>
           </div>
           <div class="mel-marker-pointer"></div>
           <div class="mel-marker-shadow"></div>
         `;
+
+        // La entrada se ve una vez POR APARICIÓN (D-360). Google saca el marcador
+        // de la página y lo vuelve a meter cada vez que pasa del agrupador al mapa
+        // o al revés —al pulsarlo, al cerrar su panel—, y una animación CSS
+        // empieza de cero al volver: el marcador desaparecía y reaparecía (en el
+        // móvil, «se queda transparente» al pulsarlo). Así que, acabada la
+        // entrada, se apaga; y se vuelve a encender cuando el local se pliega en
+        // un cluster (ver `clusteringend`), para que al salir de él otra vez,
+        // al acercar, aparezca con su fundido como siempre.
+        markerContent.addEventListener('animationend', (e) => {
+          if (e.animationName === 'marker-fade-in') markerContent.classList.add('sin-entrada');
+        });
 
         const marker = new markerLib.AdvancedMarkerElement({
           position: group.coords,
@@ -6276,6 +6433,7 @@ const tags = [
         // La clave viaja con el marcador: clusterRenderer la necesita para
         // saber si una burbuja recreada continúa un grupo visible (D-250).
         marker.melLocKey = locKey;
+        retenerAlAgrupar(marker);
 
         // Add click listener to show the details Side Panel. El marcador es un
         // interruptor: si el panel ya está abierto en ESTE local, volver a
@@ -6310,16 +6468,12 @@ const tags = [
       }
 
       entry.group = group;
-      entry.marker.eventCount = count;
-      // Nombre y contador por separado para que el truncado se coma solo el
-      // nombre (ver `.mel-marker-nombre` en el CSS). `textContent` sobre los
-      // dos nodos ya creados, no `innerHTML` sobre el padre: esto corre en
-      // cada tirón del slider y no hace falta rehacer nodos —ni escapar nada—
-      // para cambiar dos cadenas.
+      // Solo el nombre: el número de eventos entre paréntesis se quitó en
+      // D-360 (le quitaba sitio al nombre y ensuciaba, decisión de Galo).
+      // `textContent` sobre el nodo ya creado: esto corre en cada tirón del
+      // slider y no hace falta rehacer nodos ni escapar nada.
       const nombreEl = entry.marker.content.querySelector('.mel-marker-nombre');
-      const cuentaEl = entry.marker.content.querySelector('.mel-marker-cuenta');
       if (nombreEl) nombreEl.textContent = group.locationName;
-      if (cuentaEl) cuentaEl.textContent = ` (${count})`;
       // El `title` del marcador (ya se le daba al crearlo) conserva el nombre
       // entero para el que quede recortado, así que se refresca aquí también.
       entry.marker.title = group.locationName;
@@ -6365,37 +6519,11 @@ const tags = [
         if (toRemoveFromClusterer.length > 0) googleMapClusterer.removeMarkers(toRemoveFromClusterer, true);
         if (toAddToClusterer.length > 0) googleMapClusterer.addMarkers(toAddToClusterer, true);
         googleMapClusterer.render();
-      } else {
-        // Nothing joined or left any cluster this cycle — only member counts
-        // changed (e.g. dragging the date slider while every matching
-        // location still has at least one event). Skip render() entirely
-        // and just refresh each existing bubble's own number in place, so
-        // clusters don't visibly fall apart and reform for no topological
-        // reason — only once a cluster actually needs to gain/lose a member.
-        (googleMapClusterer.clusters || []).forEach(cluster => {
-          if (!cluster.marker || !cluster.markers || cluster.markers.length <= 1) return;
-          const sum = cluster.markers.reduce((s, m) => s + (m.eventCount || 1), 0);
-          const label = cluster.marker.content && cluster.marker.content.querySelector('.mel-marker-label');
-          // El `+` tiene que estar AQUÍ además de en clusterRenderer: son los dos
-          // sitios que escriben esta etiqueta y este reescribe la del otro cada
-          // vez que un grupo gana o pierde un miembro. Con el `+` solo en el
-          // renderer, desaparecía al reagrupar — un fallo intermitente de los
-          // que cuestan una tarde. Si cambias el formato, cámbialo en los dos
-          // (aquí va como `prefix` de animateValue, D-250).
-          if (label) {
-            const actual = parseInt((label.textContent || '').replace(/[^0-9]/g, ''), 10);
-            if (Number.isFinite(actual) && actual !== sum) {
-              // El rodillo de las tags de la cabecera, en vez del cambio seco.
-              animateValue(label, actual, sum, 250, '+');
-            } else if (!Number.isFinite(actual)) {
-              label.textContent = '+' + sum;
-            }
-          }
-          // La memoria de continuidad también se actualiza por aquí: si no,
-          // el siguiente reagrupado rodaría desde una cifra atrasada.
-          cluster.markers.forEach(m => { if (m.melLocKey) ultimaCifraDeCluster.set(m.melLocKey, sum); });
-        });
       }
+      // Sin cambio de miembros no hay nada que repintar (D-360): la cifra es
+      // de locales, y solo cambia si un local entra o sale del grupo. Aquí se
+      // reescribía antes la suma de EVENTOS en cada tirón del slider, con un
+      // rodillo encima de otro, y era lo que hacía vibrar los clusters.
     }
 
     activeEntries.forEach(entry => {

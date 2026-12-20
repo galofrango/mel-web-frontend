@@ -97,6 +97,10 @@
      `--mel-bg-red` ya cambian en `.dark`. */
   --mel-shadow-tinted: color-mix(in srgb, var(--mel-bg-tinted) 16%, transparent);
   --mel-shadow-red: color-mix(in srgb, var(--mel-bg-red) 16%, transparent);
+  /* Halos de Figma (D-360): el mismo dueño al 32% (`Effects/Halo/Cluster`,
+     `Effects/Halo/Red`). Hoy solo los lleva el cluster del mapa. */
+  --mel-halo-cluster: color-mix(in srgb, var(--mel-bg-cluster) 32%, transparent);
+  --mel-halo-red: color-mix(in srgb, var(--mel-bg-red) 32%, transparent);
 
   /* Equivalentes a las utilidades genéricas de Tailwind (misma geometría),
      recoloreadas al primitivo del sitio en vez del negro por defecto. */
@@ -174,7 +178,7 @@
   --mel-bg-red-ghost: var(--mel-primitive-le-100);        /* LE 100, fondo del Ghost Red */
   --mel-bg-disabled: var(--mel-surface-far);
   --mel-bg-soft-brown: var(--mel-primitive-tinted-500);   /* TINTED 500 */
-  --mel-bg-cluster: var(--mel-primitive-le-700);          /* LE 700 */
+  --mel-bg-cluster: var(--mel-primitive-le-600);          /* LE 600 (D-360) */
 
   /* Border */
   --mel-border-default: var(--mel-primitive-tinted-200);  /* TINTED 200 */

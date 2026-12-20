@@ -8160,3 +8160,115 @@ de las etiquetas, flechitas de `Link`, logotipo y los de `/panel`.
 (medido en Chromium, ninguno sale como texto); menú lateral en claro y oscuro (grado
 −25 aplicado), tabla con orden por fecha, Lista y botón de ordenar en móvil, Compartir
 ⇄ ✓; en WebKit, Lista e Info en oscuro.
+
+## D-360 · Cluster de Figma, cifra de locales y marcadores sin parpadeos
+
+**Contexto (20/12/2026).** Al revisar v1.19.0, Galo pidió llevar al mapa lo que
+quedaba de Figma («Map Marker», 261:10331) y señaló tres fallos.
+
+**Qué cambia.**
+- **Cluster como en Figma** (Type=Cluster): 36 px de alto, sin pico ni sombra, fondo
+  `bg-cluster` y un halo plano de 8 px de su color al 32 % (`--mel-halo-cluster`).
+  En hover, fondo rojo con halo rojo (`--mel-halo-red`) y sin despegarse. Clase
+  `.mel-cluster` en el envoltorio.
+- **La cifra del cluster cuenta LOCALES, no eventos** (lo que se había decidido): es
+  el `count` del agrupador. Los eventos de cada local los dice su marcador.
+- **Sombra también en oscuro.** Se retira D-243 (sombra oculta + resplandor oscuro):
+  Figma ya no distingue, y `--mel-shadow-*` sale del color del marcador, claro en
+  oscuro.
+- **El marcador ya no se vuelve transparente al pulsarlo.** Al pulsar (y al cerrar el
+  panel) el marcador sale del agrupador y Google lo saca y lo vuelve a meter en la
+  página; una animación CSS empieza de cero al volver, así que la entrada
+  (`marker-fade-in`, desde opacidad 0) se repetía. Medido en WebKit como iPhone: en
+  producción reaparecía al 36 % y tardaba 200 ms en verse entero. Ahora cada
+  marcador de local se gana `sin-entrada` al acabar su entrada y la pierde al
+  plegarse en un cluster (`clusteringend`), así que al volver a salir de él, al
+  acercar, aparece con su fundido como antes. (Un primer intento la dejaba puesta
+  para siempre y los locales salían de los clusters «secos»; lo vio Galo.)
+  `.sin-entrada` ya no anula la salida (`:not(.exiting)`). Comprobado en WebKit:
+  al mover el deslizador, mismas entradas y salidas que producción; al alejar y
+  acercar, los 10 locales que salen de clusters lo hacen con fundido.
+- **Los clusters ya no vibran.** Dos causas: (1) en cada tirón del deslizador se
+  reescribía la suma de eventos con un rodillo nuevo encima del anterior, y los dos
+  escribían a la vez; (2) las cifras de Space Grotesk tienen anchos distintos
+  («+11» 23,9 px, «+88» 29,5 px) y el globo, anclado por el centro, cambiaba de
+  ancho en cada fotograma. Arreglo: con la cifra de locales ese refresco sobra (solo
+  cambia si un local entra o sale, y entonces el agrupador rehace el globo), así que
+  se borra; `animateValue` cancela el rodillo anterior del mismo elemento (arregla
+  también las cifras de la cabecera); y la etiqueta usa cifras de ancho fijo
+  (`tabular-nums`). Tercera causa, la que Galo seguía viendo («se mueven
+  milímetros»): la librería pone el cluster en el punto medio de sus locales, y
+  cada local que entraba o salía lo desplazaba. Ahora cada burbuja se **clava en
+  uno de sus locales** (`elegirAncla`: el ancla anterior si sigue dentro; si no,
+  el local más cercano al punto medio) y solo cambia de sitio si ese local se va.
+  Medido en WebKit, deslizador ida y vuelta: de 22 posiciones distintas de
+  cluster a 9.
+  Cuarta causa, la definitiva: en cada repintado **todos los clusters
+  desaparecían un fotograma**. La librería (MarkerClusterer) quita las burbujas
+  viejas en el fotograma siguiente a crear las nuevas, pero Google tarda uno más
+  en pintar las nuevas. Arreglo: en `clusteringbegin` se le quita a la librería
+  la burbuja de cada grupo viejo (`c.marker = null`, guardada en `_melBurbuja`;
+  si al final no hubo cambios se le devuelve) y la retiramos nosotros: si el
+  grupo continúa, se queda quieta y por debajo (`.mel-relevo`, z 0) hasta el
+  fotograma en que la nueva, en el mismo sitio por el ancla, ya está en la
+  página, y se quita en ese mismo fotograma. Con un margen fijo de 200 ms los
+  dos halos al 32% se sumaban y el halo se oscurecía al mover el deslizador (lo
+  vio Galo). Medido en WebKit fotograma a fotograma durante el deslizador: 0
+  huecos, y un solo fotograma de solape por repintado (antes, unos doce).
+- **Los clusters que desaparecen se desvanecen** como los locales (antes se
+  quitaban de golpe): los grupos viejos que no continúa ninguna burbuja nueva se
+  quedan 150 ms con `.exiting`. Los que se parten al acercar en otros clusters no
+  salen (los continúan sus hijas); el que se parte en locales sueltos, sí.
+- **Los locales que se pliegan en un cluster se desvanecen** (antes, de golpe).
+  Mientras el agrupador recalcula (`clusteringbegin` → `clusteringend`) no puede
+  quitar un local del mapa: `retenerAlAgrupar` envuelve la propiedad `map` de
+  cada marcador y aparca esas bajas; al terminar, los que se han plegado se
+  desvanecen 150 ms sin salir del mapa y luego se quitan de verdad, y el resto
+  se quita ya. Primero se probó una copia, y luego quitar y volver a poner el
+  original: en los dos casos Google tarda un fotograma en pintarlo y el local
+  desaparecía, volvía y se desvanecía (lo vio Galo). Medido en WebKit: al
+  alejar, los 11 locales visibles se desvanecen de seguido, sin hueco; al
+  volver a acercar, los 10 que salen lo hacen con fundido.
+
+**Colores de Figma (20/12, cambiados por Galo en el componente).** Cluster en
+reposo `Background/Cluster` = LE 600 en claro (era LE 700; LE 200 en oscuro, sin
+cambio). Hover de todos los marcadores, locales y clusters: `Background/Red/Hover`
+(`--mel-bg-red-hover`, LE 400 claro / LE 200 oscuro); el activo sigue en
+`Background/Red/Resting`. El halo rojo del cluster en hover sale de
+Red/Resting al 32%. Ojo: en oscuro el cluster en reposo y en hover tienen el
+mismo color de fondo (LE 200); solo cambia el halo.
+
+**Hover, solo con ratón.** Además de lo que dice Figma (cuerpo rojo, sombra roja
+y más estrecha, el local se despega 4px; halo rojo en el cluster), la web hace
+crecer todo el marcador un 5 % (`scale(1.05)`, de julio de 2026, anterior al
+marcador de Figma): **se queda**, Galo lo ha apuntado en Figma. El rojo se
+aclaraba además un 5 % (`brightness(1.05)`, también en el local activo): **quitado**
+por decisión de Galo, «estamos inventando colores».
+
+**Sin resolver.** Galo no veía la sombra en el móvil ni en claro. No se reproduce:
+en Chrome como móvil y en WebKit como iPhone 13 la sombra está (al 16 %, suave).
+Queda pendiente mirarlo en su teléfono.
+
+**Fuera el número de eventos del marcador (20/12, Galo).** «The Jungle (7)» pasa a
+«The Jungle»: le quitaba sitio al nombre y ensuciaba. El nombre hereda ese
+sitio: `.mel-marker-nombre` sube de 100px a 126px (100 + los 26px de « (7)»), así
+que el marcador más ancho mide lo mismo que antes y caben enteros, por ejemplo,
+«Cerca de Omaña» y «Sala Hotachy».
+
+**Pendiente para otra pasada (20/12, Galo lo deja aquí: «no vamos a marear más
+la perdiz»).**
+- Hover sobre el marcador **activo**: debe pasar al rojo de hover. Hoy se queda
+  en el rojo de reposo (la regla de `.active` lleva `!important`).
+- Revisar los colores de los marcadores en modo oscuro (entre otras cosas, el
+  cluster en reposo y en hover tienen el mismo fondo, LE 200).
+- Deslizador: el cluster ya no se mueve de sitio, pero sigue parpadeando un poco
+  por detrás del halo (queda un fotograma de solape por repintado). Y los
+  marcadores normales se vuelven transparentes del todo un instante antes de
+  empezar su animación de salida.
+- Pulsar un cluster: suavizar la animación del zoom y asegurar que acerca hasta
+  que el cluster se deshace (no lo hace con el de Mansilla de las Mulas).
+
+**Verificación**: build; en el servidor de pruebas (4500), clusters con halo y
+cifra de locales en claro (Chrome) y oscuro (WebKit iPhone); deslizador a
+2013–2026 sin errores; toque en WebKit iPhone: el marcador vuelve opaco; cifras
+de ancho fijo medidas.
