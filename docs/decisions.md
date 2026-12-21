@@ -8368,6 +8368,7 @@ se ha tocado.
   que abre el menú, en móvil y en escritorio.
 - Vuelve el título «Menú» (Figma «Overlay Title», 644:51415): H2, Text/Default,
   a 24px del borde, 8 arriba y 32 hasta la lista.
+  (Actualizado el 21/12/2026: H3 en todos los anchos, también en móvil; así está en Figma.)
 - El botón de menú desde `md` es solo la palabra «Menú» en Text Tinted (hover
   rojo, como antes), sin el icono: tener palabra e icono a la vez era raro.
   Por debajo de `md`, el botón del sistema: IconButton Ghost Tinted de 48.
