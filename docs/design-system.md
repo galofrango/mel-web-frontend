@@ -121,8 +121,8 @@ los once estilos; si se cambia uno en un lado, se cambia en el otro.
 | `typo-h0` | H0 | Sans · 700 | 40 / 49 | 40 / 48 | −4% | Título de sección de página |
 | `typo-h1` | H1 | Sans · 700 | 32 / 39 | 40 / 40 | −3% | — (definido, aún sin uso) |
 | `typo-h2` | H2 | Sans · 700 | 28 / 31 | 32 / 32 | −2% | Títulos grandes: estados vacíos, ficha, panel del mapa |
-| `typo-h3` | H3 | Sans · 700 | 22 / 22 | 28 / 28 | −2% | Fila del header: "Menú", buscador, título de páginas sin buscador. **No escala** (D-159) |
-| `typo-h4` | H4 | Sans · 700 | 20 / 20 | 24 / 24 | −2% | Títulos de acordeón |
+| `typo-h3` | H3 | Sans · 700 | 22 / 22 | 28 / 28 | −2% | Títulos del menú lateral y del panel del local en escritorio. **No escala** (D-159). Hasta D-366, la fila del header |
+| `typo-h4` | H4 | Sans · 700 | 20 / 20 | 24 / 24 | −2% | Fila del header (D-366): "Menú", buscador, título de páginas sin buscador; **no escala**. Títulos de acordeón |
 | `typo-lead` | Lead | Sans · 500 | 17 / 16 | 28 / 28 | −1% | Texto de introducción y resúmenes |
 | `typo-body-sans` | Body | Sans · 400 | 17 / 16 | 28 / 28 | −1% | Cuerpo de texto Sans estándar |
 | `typo-body-roman` | Body Roman (Lora) | Lora · 500 | 16 / 15 | 24 / 24 | +1% | Valores de datos, celdas y enlaces de artistas |

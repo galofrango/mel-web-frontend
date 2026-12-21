@@ -8613,3 +8613,13 @@ la galería, mapa, etc.» Y del botón de ordenar y su aviso: «Son un component
   el selector se pliega al buscar (D-339). La cuenta en JavaScript que colocaba el aviso
   (`colocarWhisper`) desaparece; lo coloca el CSS.
 - El final de la galería reserva 24 en vez de `13vh`: aquel hueco era para el botón de abajo.
+
+## D-366 · La cabecera pasa de H3 a H4
+
+**Propietario**: «Todo lo que vaya en H3 en esa cabecera pasaría a H4.»
+
+**Decisión** (Figma 1759:103829): el buscador en todos sus estados, «Menú» y el título de
+Información, Exposiciones y la página de error van en `typo-h4` (20/24) en todos los anchos. La fila
+sigue midiendo 48 y las siglas aparecen en el mismo punto (480). El título lleva 1 px por debajo para
+que su línea base siga coincidiendo con la del logo. No cambian el título «Menú» de dentro del cajón
+ni el del panel del local, que no están en la cabecera.

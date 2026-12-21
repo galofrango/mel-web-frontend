@@ -40,13 +40,13 @@ import MenuItem from './MenuItem.astro';
           <a href="/" class="flex items-center h-[48px] no-underline text-mel-text-tinted hover:text-mel-text-red transition-colors duration-200">
             <!-- Grupo «Logo & Title» de Figma (1437:63783): 32px de alto, logo y texto
                  ALINEADOS POR ABAJO (`items-end`), 8px entre ellos. La línea de
-                 texto mide 28 (22/28 del typo-h3) y se apoya en el borde inferior
-                 del logo; el dibujo del logo acaba en y=26 de su caja y la línea
-                 base del texto cae a ~25,6, así que la base del logo y la del
-                 texto coinciden. Centrarlos (`items-center`) los desalinea 2-3px. -->
+                 texto mide 24 (20/24 del typo-h4, D-366) y se apoya en el borde
+                 inferior del logo con 1px de ajuste (`pb-px`); el dibujo del logo
+                 acaba en y=26 de su caja y la línea base del texto cae a ~25,9, así
+                 que la base del logo y la del texto coinciden. Centrarlos (`items-center`) los desalinea 2-3px. -->
             <span class="flex items-end gap-2">
             <span class="mel-logo shrink-0" aria-hidden="true"></span>
-            <span class="typo-h3 whitespace-nowrap select-none">
+            <span class="typo-h4 pb-px whitespace-nowrap select-none">
           <!-- Colapso a siglas en 480px (antes 440, D-152): con el logo (32 + 8 de
                hueco) la fila gana 40px y a 440 el hueco hasta el menú se quedaba en
                12 (medido). El propietario acepta 24px, como en Figma. Cuenta:
@@ -61,6 +61,8 @@ import MenuItem from './MenuItem.astro';
                Solo manda el primer tramo (los demás empiezan en 640 o más). 480
                deja 44px en ese tramo y es el MISMO punto que la home (regla 10),
                donde además cabría el logo con la pica (si se añade: mínimo 461).
+               Cuentas hechas con H3; con H4 (D-366) el título y el menú miden un
+               9 % menos, así que sobra algo más de sitio.
                Si cambia el texto del título, el del menú o el padding de la
                página, hay que rehacer esta cuenta. -->
               <span class="min-[480px]:hidden">M.E.L.</span><span class="hidden min-[480px]:inline">Memoria Electrónica Leonesa</span>

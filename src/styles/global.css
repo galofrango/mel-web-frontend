@@ -544,6 +544,9 @@ button:disabled { cursor: not-allowed; }
   }
 }
 
+/* La fila de la cabecera —título del sitio, "Menú", campo del buscador— desde
+   D-366 (antes H3). NO escala en escritorio: si lo hace, el título salta de tamaño
+   al navegar entre páginas o al pulsar el buscador (regla 10). */
 @utility typo-h4 {
   font-family: var(--font-sans);
   font-size: 20px;
@@ -552,13 +555,8 @@ button:disabled { cursor: not-allowed; }
   letter-spacing: -0.02em;
 }
 
-/* NO escala en escritorio, y es a propósito (decisión del propietario,
-   30/07/2026; Figma también es 22/28 en los dos anchos desde D-354). Su único
-   consumidor real es la fila del header —título del sitio, "Menú", campo del
-   buscador— y esa fila NO puede crecer: si lo hace, el título salta de tamaño al navegar
-   entre páginas o al pulsar el buscador (regla 10). Se probó con el escalado
-   puesto y "Menú" salía visiblemente mayor que "Memoria Electrónica Leonesa".
-   Cuando aparezca un H3 que sí deba escalar, esto se replantea. */
+/* Tampoco escala (Figma, 22/28 en los dos anchos desde D-354). Era la letra de la
+   cabecera hasta D-366. */
 @utility typo-h3 {
   font-family: var(--font-sans);
   font-size: 22px;
