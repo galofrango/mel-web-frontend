@@ -309,6 +309,23 @@ const tags = [
             pointer-events: none;
             transition: transform var(--mel-pliegue), margin-bottom var(--mel-pliegue), opacity 0s linear 320ms;
           }
+          /* El botón de ordenar y su aviso no suben con las vistas (D-367): bajan
+             lo mismo que ellas suben (48 del selector + 24 del hueco) y a la vez,
+             así que se quedan quietos. El botón se desvanece ahí y vuelve al cerrar
+             el teclado; el aviso lo apaga `ocultarWhisper()`. */
+          :global(#boton-orden),
+          :global(#whisper-sitio) {
+            --mel-pliegue: 320ms cubic-bezier(0.4, 0, 0.2, 1);
+            transition: transform var(--mel-pliegue), opacity 320ms, visibility 0s, background-color 200ms, color 200ms;
+          }
+          :global(body:has(#search-box-container:is([data-state="placeholder"], [data-state="filling"])) :is(#boton-orden, #whisper-sitio)) {
+            transform: translateY(72px);
+          }
+          :global(body:has(#search-box-container:is([data-state="placeholder"], [data-state="filling"])) #boton-orden) {
+            opacity: 0;
+            visibility: hidden;
+            transition: transform var(--mel-pliegue), opacity 320ms, visibility 0s linear 320ms;
+          }
         }
         /* La cuarta columna de la galería se cuelga del MISMO estado que decide
            que el selector de vista quepa en el renglón de las tags — que es la
@@ -3835,6 +3852,13 @@ const tags = [
       const listTableWrapper = document.getElementById('list-table-wrapper');
       const listMobileCards = document.getElementById('list-mobile-cards');
 
+      // Si la búsqueda no encuentra nada en NINGÚN año, el slider sobra: moverlo no
+      // cambia nada (D-367). Si son los años los que dejan la búsqueda a cero, se
+      // queda: si no, desaparecería bajo el dedo al arrastrarlo.
+      const consulta = normalizarParaBuscar(searchQuery);
+      document.getElementById('franja-slider')?.classList.toggle('hidden',
+        filtered.length === 0 && !archives.some(item => coincideConLaBusqueda(item, consulta)));
+
       if (filtered.length === 0) {
         if (gridContainer) gridContainer.innerHTML = '';
         if (viewsEmptyState) {
@@ -6737,7 +6761,7 @@ const tags = [
       updateMapMarkers(false);
     }, { signal: wSig });
 
-    document.getElementById('search-active-input')?.addEventListener('focus', soltarWhisperPorTeclado, { signal: wSig });
+    document.getElementById('search-active-input')?.addEventListener('focus', ocultarWhisper, { signal: wSig });
 
     // Listen for search events
     window.addEventListener('mel-search', (e) => {
@@ -7513,22 +7537,11 @@ const tags = [
     const t = document.getElementById('whisper-texto');
     if (!w || !t) return;
     t.textContent = texto;
-    w.removeAttribute('style');   // suelta la posición que fijó el teclado
     w.dataset.visible = 'true';
     // Pulsando otra vez con uno en pantalla, el texto cambia y el reloj vuelve a
     // empezar. No se apilan ni se encolan.
     clearTimeout(whisperTimer);
     whisperTimer = setTimeout(() => { w.dataset.visible = 'false'; }, ms);
-  }
-
-  // Al abrirse el teclado para buscar, el aviso se desvanece donde está (D-365):
-  // las vistas suben en ese momento (D-339) y se lo llevarían con ellas.
-  function soltarWhisperPorTeclado() {
-    const w = document.getElementById('whisper');
-    if (!w || w.dataset.visible !== 'true') return;
-    const r = w.getBoundingClientRect();
-    Object.assign(w.style, { position: 'fixed', top: r.top + 'px', left: r.left + 'px', width: r.width + 'px' });
-    ocultarWhisper();
   }
 
   // El whisper del ORDEN solo donde vive el botón: por encima de 440px se ordena

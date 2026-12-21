@@ -8624,3 +8624,17 @@ Información, Exposiciones y la página de error van en `typo-h4` (20/24) en tod
 sigue midiendo 48 y las siglas aparecen en el mismo punto (480). El título lleva 1 px por debajo para
 que su línea base siga coincidiendo con la del logo. No cambian el título «Menú» de dentro del cajón
 ni el del panel del local, que no están en la cabecera.
+
+## D-367 · Al buscar, fuera lo que estorba: botón de ordenar y slider
+
+**Propietario**: «Si se da un empty state por buscador, tb debería desaparecer el slider de tiempo» y
+«en el móvil no veo que desaparezca el botón de sort al abrir el teclado».
+
+**Decisión**:
+
+- **Botón de ordenar**: con el buscador abierto se desvanece sin moverse y vuelve al cerrarlo o fijar
+  la búsqueda. Las vistas suben 72 en ese momento (D-339) y él baja lo mismo a la vez. El aviso usa
+  la misma compensación.
+- **Slider**: se esconde solo si la búsqueda no encuentra nada en ningún año. Si hay resultados en
+  otros años, se queda: es la forma de llegar a ellos, y esconderlo lo quitaría de debajo del dedo a
+  quien lo está arrastrando.
