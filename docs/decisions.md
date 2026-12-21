@@ -8591,3 +8591,25 @@ pintado, el arrastre y el clic en la barra. Como la caja ya no crece, la punta m
 **Medido** (motor de Safari a 390 y 1350, de 2000 a 2026; arrastre también en Chrome): 64 en todos
 los años y en los dos tiradores, año centrado, 24 hasta el borde, la caja sigue al cursor y el clic
 en la barra deja la punta en el sitio pulsado.
+
+## D-365 · El slider de años vive al pie de la pantalla
+
+**Propietario**: «En mi cabeza debería estar siempre visible, haciendo más pequeñas las ventanas de
+la galería, mapa, etc.» Y del botón de ordenar y su aviso: «Son un componente y van juntos.»
+
+**Decisión** (Figma 1759:103827 y 1759:117191):
+
+- El slider sale de la cabecera a una franja propia, `#franja-slider`, última fila de la portada. No
+  flota: galería, mapa y lista terminan donde empieza ella. Mide 72 en móvil y tablet y 100 en
+  escritorio, y sustituye al `pb-[3vh]` de la página y a los márgenes de −3vh que lo anulaban.
+- En el código va antes que las vistas (`order-last` la baja): con el tabulador se llega al slider
+  sin pasar por todos los carteles.
+- Nombre propio en los cambios de página (`mel-franja-slider`), apagado en la ida y la vuelta de una
+  ficha, igual que `#bloque-cabecera`: sin él, los carteles le pasarían por delante.
+- El botón de ordenar y su aviso suben al inicio de las vistas. El aviso va centrado y, si no cabe,
+  se corre a la izquierda hasta dejar 16 con el botón, como antes. Al abrirse el teclado para buscar
+  se desvanece sin moverse, aunque las vistas suban (petición del propietario). Van en el
+  mismo cambio porque abajo competían con el slider. Ya no son `fixed`: suben con las vistas cuando
+  el selector se pliega al buscar (D-339). La cuenta en JavaScript que colocaba el aviso
+  (`colocarWhisper`) desaparece; lo coloca el CSS.
+- El final de la galería reserva 24 en vez de `13vh`: aquel hueco era para el botón de abajo.

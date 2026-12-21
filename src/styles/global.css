@@ -1154,10 +1154,12 @@ button:disabled { cursor: not-allowed; }
 /* La franja de cabecera completa — desde D-261, LA ÚNICA pieza de la franja:
    los nombres interiores que la despedazaban (mel-header, mel-toolbar, y el
    del slider fuera de su salto) ya no existen, así que buscador, cifras,
-   slider y toggle viajan todos dentro de esta foto, con su fondo, como el
-   conjunto que el propietario pidió. Pieza opaca por encima de las tarjetas
+   y toggle viajan todos dentro de esta foto, con su fondo, como el
+   conjunto que el propietario pidió. El slider vive en su propia franja, al
+   pie de la pantalla, desde D-365. Pieza opaca por encima de las tarjetas
    (z 99) y por debajo de los flotantes (100+). */
-html::view-transition-group(mel-bloque-cabecera) {
+html::view-transition-group(mel-bloque-cabecera),
+html::view-transition-group(mel-franja-slider) {
   z-index: 99;
 }
 /* RETIRADO un `::view-transition-new(mel-bloque-cabecera)` a 0s que estaba SIN
@@ -1207,6 +1209,7 @@ html::view-transition-group(mel-bloque-cabecera) {
    (regla 2). La clase la pone `navigateToEvent()` justo antes de salir. */
 html.mel-ida .gallery-item:not(.mel-viajando),
 html.mel-ida #bloque-cabecera,
+html.mel-ida #franja-slider,
 html.mel-ida #boton-orden,
 html.mel-ida #whisper,
 html.mel-ida #pagination-controls-desktop,
@@ -1214,6 +1217,7 @@ html.mel-ida #map-side-panel,
 html.mel-ida #slider-track-wrapper,
 html.mel-vuelta .gallery-item,
 html.mel-vuelta #bloque-cabecera,
+html.mel-vuelta #franja-slider,
 html.mel-vuelta #boton-orden,
 html.mel-vuelta #whisper,
 html.mel-vuelta #pagination-controls-desktop,

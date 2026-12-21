@@ -150,7 +150,7 @@ const tags = [
   <!-- El `pt` superior ya no vive aquí sino en #bloque-cabecera, para que su
        fondo opaco llegue hasta el borde de arriba de la pantalla. La geometría
        resultante es idéntica: el bloque es el primer hijo. -->
-  <div id="pantalla-home" class="w-full max-w-[1440px] h-dvh mx-auto bg-mel-surface-close px-6 sm:px-12 lg:px-[108px] pb-[3vh] flex flex-col gap-mel-24 md:gap-mel-32 overflow-hidden" data-node-id="Screen / Desktop / Gallery">
+  <div id="pantalla-home" class="w-full max-w-[1440px] h-dvh mx-auto bg-mel-surface-close px-6 sm:px-12 lg:px-[108px] flex flex-col gap-mel-24 md:gap-mel-32 overflow-hidden" data-node-id="Screen / Desktop / Gallery">
     
     <!-- Page Header: Search (Typing Title prompt) and Menu. Single row on every
          breakpoint — on mobile the title collapses to "M.E.L." and the menu to
@@ -160,7 +160,7 @@ const tags = [
          shrinks (and truncates its placeholder) once it's genuinely out of
          room, i.e. down to that gap from the menu, instead of being capped at
          a fixed half of the row regardless of how little the menu needs. -->
-    <!-- Bloque fijo de cabecera: título, slider, cifras y selector de vista.
+    <!-- Bloque fijo de cabecera: título, cifras y selector de vista.
          Existe como elemento por una razón concreta y no por orden: al reordenar
          el archivo, las tarjetas viajan por la capa superior del navegador, que
          se salta el z-index de la página (regla 2). La cabecera y la toolbar ya
@@ -177,7 +177,7 @@ const tags = [
          tarjetas se promocionan por su flyer-img-… y se veían POR LOS HUECOS
          entre los grupos sueltos de cabecera y toolbar, cuyos margins no eran
          de nadie. Desde D-261 esos grupos sueltos YA NO EXISTEN: este bloque es
-         la única pieza nombrada de la franja y todo (buscador, slider, cifras,
+         la única pieza nombrada de la franja y todo (buscador, cifras,
          toggle, fondo) viaja dentro de su foto. Sus reglas de apilamiento y
          ritmo viven en global.css (D-260: en el CSS de una página solo actúan
          cuando esa página es el destino). Solo actúa en los cambios de página:
@@ -227,6 +227,7 @@ const tags = [
          escritorio (`XS`) en vez de restar en móvil, que es lo que pidió el
          propietario: una talla más entre título y slider en todas las pantallas.
          Título→slider queda en 24 (móvil) / 32 (tablet) / 40 (escritorio).
+         (Desde D-365 el slider está al pie: es el hueco título→cifras.)
          El `pb` baja a `XS` en escritorio: allí el hueco hasta la galería suma
          además los 16px del `lg:mt` de la propia galería (D-064) y se iba a 56,
          que el propietario ve excesivo. Con esto, 48. -->
@@ -234,24 +235,16 @@ const tags = [
          #home-header: el toggle y las cifras iban en una capa aparte y se
          fundían a destiempo del fondo del bloque. -->
     <div id="home-toolbar" class="flex flex-col gap-mel-24 md:gap-mel-32 pb-mel-16 lg:pb-mel-8 shrink-0 lg:mt-mel-8">
-      <!-- Year Slider Bar (Removed text header label as requested). On mobile the
-           slider runs full-bleed to the screen edges (negative margins cancel the
-           page's px-6), per the mobile toolbar design (Figma 315:17658). -->
-      <div class="flex flex-col gap-2 -mx-6 sm:mx-0">
-        <TimeSlider min={rangoAnios.min} max={rangoAnios.max} />
-      </div>
-
       <!-- Filter Tags and View Switcher (Figma node 341:26425). True
            flex-wrap, not a `lg` breakpoint switch: the Toggle sits beside the
            tags row whenever both fit at their natural sizes, and drops to
            its own full-width line the moment they don't. gap-y-8 (32px,
            D-060): the propietario asked for at least 32px of vertical gap
-           between the tags and a wrapped Toggle — mt-0 lg:mt-2 (unrelated:
-           the slider→toolbar gap) stays as-is. -->
+           between the tags and a wrapped Toggle. -->
       <!-- `gap-y` solo se ve cuando el selector cae bajo las tags, o sea en
            móvil. `gap-x` es el hueco entre tags y selector cuando comparten
            renglón. Los dos en `M`, el mismo ritmo que el resto. -->
-      <div id="home-highlights-toolbar" class="flex flex-wrap items-center gap-x-mel-24 gap-y-mel-24 md:gap-x-mel-32 md:gap-y-mel-32 mt-0 lg:mt-2">
+      <div id="home-highlights-toolbar" class="flex flex-wrap items-center gap-x-mel-24 gap-y-mel-24 md:gap-x-mel-32 md:gap-y-mel-32">
         <!-- Event Stats Tags — AdaptiveTagsRow.astro (D-059/D-060), shared
              with the event detail's horizontal tags row and the map side
              panel. Layout mode (equal-width grid vs content-sized+scroll)
@@ -337,21 +330,38 @@ const tags = [
     </div>
     </div><!-- /#bloque-cabecera -->
 
-    <!-- Main Visual Space: Galería / Mapa / Lista dynamic views -->
-    <!-- Va fuera del contenedor de vistas y no dentro: es `fixed`, así que su
-         sitio no depende de dónde esté en el marcado, y colgándolo de una vista
-         concreta desaparecería al cambiar de pestaña. -->
-    <BotonOrden />
-    <!-- Fuera del contenedor de vistas por el mismo motivo que el botón: es
-         `fixed`, así que su sitio no depende de dónde esté en el marcado, y
-         colgándolo de una vista concreta desaparecería al cambiar de pestaña. -->
-    <Whisper />
+    <!-- Franja del slider de años, al pie de la pantalla (D-365; Figma 1759:103827
+         y 1759:117191). Ocupa su propio sitio, no flota: galería, mapa y lista
+         terminan donde empieza ella, así que no tapa ni el logo de Google ni la
+         paginación. El `-mt` anula el `gap` de la página para que las vistas lleguen
+         justo hasta su borde.
+         Va ANTES de las vistas en el marcado y al final con `order-last`: con el
+         tabulador se llega al slider sin pasar por todos los carteles.
+         Alto de Figma: 72 en móvil (18 + 36 + 18), 32 de aire desde `lg`. En móvil
+         corre de borde a borde. Este relleno sustituye al `pb-[3vh]` de la página.
+         Nombre propio, como #bloque-cabecera: en los cambios de página las tarjetas
+         se promocionan por encima de todo (regla 2) y le pasarían por delante. -->
+    <div
+      id="franja-slider"
+      style="view-transition-name: mel-franja-slider;"
+      class="order-last shrink-0 bg-mel-surface-close -mx-6 sm:mx-0 -mt-mel-24 md:-mt-mel-32 py-[18px] lg:py-mel-32"
+      data-node-id="1759:104813"
+    >
+      <TimeSlider min={rangoAnios.min} max={rangoAnios.max} />
+    </div>
 
+    <!-- Main Visual Space: Galería / Mapa / Lista dynamic views -->
     <!-- `lg:-mt-6` sube las TRES vistas 16px más respecto del toggle en escritorio
          (petición del propietario). Se toca AQUÍ y no en cada vista, para que
          galería, mapa y lista sigan arrancando a la misma altura — desalinear una
          sola ya se probó y se notó al instante (D-168). -->
     <div id="content-views" class="relative flex-1 min-h-0 w-full overflow-visible flex flex-col justify-between transition-colors duration-300 -mt-[8px] lg:-mt-6">
+      <!-- Botón de orden y su aviso, arriba a la derecha de las vistas (D-365).
+           Cuelgan de este contenedor y no de una vista concreta, que al cambiar de
+           pestaña los escondería; y no van `fixed`, para subir con las vistas
+           cuando el selector se pliega al buscar (D-339). -->
+      <BotonOrden />
+      <Whisper />
       <!-- Single Sitewide Empty State Overlay anchored to content-views for Galería, Mapa, and Lista -->
       <!-- Cubre desde top-0, no desde top-[24px]: la vista Mapa arranca en 0 bajo
            lg, así que esos 24px dejaban asomar una banda de calles por encima
@@ -370,7 +380,7 @@ const tags = [
            (D-340). En Galería y Lista no se nota: es del color de la página. Los
            24 px se devuelven por dentro (`px-6`): el contenido mide lo mismo que
            antes y el texto no cambia de renglones. -->
-      <div id="views-empty-state" class="hidden absolute top-0 bottom-[-3vh] lg:bottom-0 -left-6 -right-6 sm:left-0 sm:right-0 px-6 sm:px-0 bg-mel-surface-close z-[30] items-start justify-center pb-24 lg:items-center overflow-y-auto">
+      <div id="views-empty-state" class="hidden absolute top-0 bottom-0 -left-6 -right-6 sm:left-0 sm:right-0 px-6 sm:px-0 bg-mel-surface-close z-[30] items-start justify-center pb-24 lg:items-center overflow-y-auto">
         <EmptyState variant="no-results" class="pt-0 lg:pt-[24px]" />
       </div>
 
@@ -390,11 +400,8 @@ const tags = [
            top of that was pushing the grid down further than intended.
            lg:mt-[32px]/lg:pt-[8px] (D-064; 32 desde D-320) still stand on desktop, where the
            opposite problem existed (cards sitting too close during scroll).
-           -mb-[3vh] cancels the page's own pb-[3vh] (the calibrated top/bottom
-           breathing room, rule 9 — not touching that) so the scroll
-           container's own box reaches the literal bottom of the screen
-           instead of stopping 3vh short of it. -->
-      <div id="view-galería" class="view-panel active flex-1 w-[calc(100%+88px)] -ml-[44px] -mb-[3vh] overflow-y-auto transition-all duration-500 px-[44px] pt-0 lg:pt-[8px] lg:mt-[32px] relative">
+           The box ends where the year slider strip begins (D-365). -->
+      <div id="view-galería" class="view-panel active flex-1 w-[calc(100%+88px)] -ml-[44px] overflow-y-auto transition-all duration-500 px-[44px] pt-0 lg:pt-[8px] lg:mt-[32px] relative">
         <!-- Nunca menos de DOS columnas, ni en el móvil más estrecho. A una sola,
              el flyer mediano mide 462px en una ventana de galería de 484: ocupa
              la pantalla entera, no cabe entero casi nunca y no se ve nada más.
@@ -403,7 +410,7 @@ const tags = [
              21; a dos, los 21, y se ven cuatro a la vez (D-124).
              La cuarta columna la enciende `.galeria-cuatro`, ver
              updateHomeToolbarLayout(). -->
-        <div id="gallery-grid" class="grid grid-cols-2 md:grid-cols-3 gap-x-mel-24 lg:gap-x-10 auto-rows-[4px] w-full pb-[13vh]">
+        <div id="gallery-grid" class="grid grid-cols-2 md:grid-cols-3 gap-x-mel-24 lg:gap-x-10 auto-rows-[4px] w-full pb-mel-24">
           {initialArchives.slice(0, 32).map((item, i) => {
             const imgSrc = extractDriveImage(item.carruselItems[0]?.urlDrive, ANCHO_TARJETA) || `/flyers/flyer-${((i % 13) + 1)}.png`;
             const imgSrcset = srcSetDrive(item.carruselItems[0]?.urlDrive, ANCHOS_TARJETA);
@@ -671,15 +678,11 @@ const tags = [
            banner y dejaba el Mapa 8px por encima de Galería y Lista — el
            propietario lo detectó al instante. El aire del banner se resuelve por
            otro lado, no desalineando la vista. -->
-      <!-- `bottom-[-3vh]` en móvil cancela el `pb-[3vh]` de la página, igual que
-           la galería hace con su `-mb-[3vh]`: el mapa llega al borde inferior de
-           la pantalla en vez de dejar una franja de fondo debajo. Desde `lg` se
-           queda como estaba. -->
       <!-- El sangrado lateral se corta en `sm`, no en `lg`: el slider vuelve a
-           los márgenes de la página en `sm` (ver su envoltorio `-mx-6 sm:mx-0`)
+           los márgenes de la página en `sm` (`#franja-slider`, `-mx-6 sm:mx-0`)
            y el mapa seguía a sangre hasta `lg`, así que entre 640 y 1024px uno
            llegaba al borde y el otro no. Si cambias uno, cambia el otro. -->
-      <div id="view-mapa" class="view-panel hidden absolute top-0 lg:top-[24px] bottom-[-3vh] lg:bottom-0 overflow-hidden flex -left-6 -right-6 sm:left-0 sm:right-0">
+      <div id="view-mapa" class="view-panel hidden absolute top-0 lg:top-[24px] bottom-0 overflow-hidden flex -left-6 -right-6 sm:left-0 sm:right-0">
         <!-- El mapa y su franja de estado comparten caja, con la franja SUPERPUESTA
              (`absolute` dentro de este `relative`). Así el InfoBanner mide justo lo
              que mide el mapa —y encoge con él al desplegarse el panel, sin calcular
@@ -783,12 +786,8 @@ const tags = [
       <!-- 3. LIST VIEW. pt-0 on mobile, lg:pt-[24px] on desktop (D-067) — same split as
            the gallery/map views above: raise all three home views' content by 24px on
            mobile specifically, desktop untouched.
-           -mb-[3vh] (D-064, restored in D-066): cancels the page's own pb-[3vh] so the
-           scroll containers inside (#list-mobile-cards/#list-table-wrapper, both flex-1)
-           reach the literal bottom of the screen. Safe again now that pagination-controls
-           lives INSIDE those containers (D-066) instead of as a flex sibling here — nothing
-           left for a negative margin on this element to disturb. -->
-      <div id="view-lista" class="view-panel hidden flex-col justify-start w-full relative flex-1 min-h-0 pt-0 lg:pt-[24px] -mb-[3vh]">
+           The box ends where the year slider strip begins (D-365). -->
+      <div id="view-lista" class="view-panel hidden flex-col justify-start w-full relative flex-1 min-h-0 pt-0 lg:pt-[24px]">
         <!-- The border lives on the <table> itself (top+bottom), not this wrapper — the wrapper
              is flex-1/stretches to fill whatever vertical space is available, so its own border
              would sit at the wrapper's edge (often below the actual last row, with an empty gap,
@@ -6738,6 +6737,8 @@ const tags = [
       updateMapMarkers(false);
     }, { signal: wSig });
 
+    document.getElementById('search-active-input')?.addEventListener('focus', soltarWhisperPorTeclado, { signal: wSig });
+
     // Listen for search events
     window.addEventListener('mel-search', (e) => {
       const busquedaAnterior = searchQuery;
@@ -7500,57 +7501,6 @@ const tags = [
   const WHISPER_MS = 3000;   // igual en todas partes, mapa incluido
   let whisperTimer = null;
 
-  // Centrado en pantalla, salvo que eso lo pegue al botón de ordenación: en ese
-  // caso se desplaza a la izquierda hasta dejar 16px.
-  //
-  // La cuenta: el botón ocupa de `ancho−64` a `ancho−16`, así que el borde
-  // derecho del whisper no puede pasar de `ancho−80`, y su izquierda no baja de
-  // 16. De ahí que su ancho máximo con botón sea `ancho−96` — con eso, aunque el
-  // texto llene el tope, los 16px de separación siguen saliendo.
-  function colocarWhisper() {
-    const w = document.getElementById('whisper');
-    if (!w) return;
-
-    // Sobre el MAPA se coloca contra el mapa, no contra la ventana: a 24px de su
-    // borde inferior y centrado en LA PARTE VISIBLE. `#map-container` es `flex-1`
-    // y encoge cuando se despliega el panel lateral, así que centrarse en su caja
-    // hace que el whisper se desplace solo hacia la izquierda al abrirse el panel
-    // — que es justo lo que pidió el propietario, y sale de leer la caja en vez de
-    // calcular el ancho del panel a mano.
-    const mapa = document.getElementById('view-mapa');
-    const cajaMapa = document.getElementById('map-container');
-    if (mapa && !mapa.classList.contains('hidden') && cajaMapa) {
-      const r = cajaMapa.getBoundingClientRect();
-      if (r.width > 0 && r.height > 0) {
-        w.style.maxWidth = Math.min(344, Math.round(r.width) - 32) + 'px';
-        const ancho = w.getBoundingClientRect().width;
-        w.style.left = Math.round(r.left + (r.width - ancho) / 2) + 'px';
-        w.style.bottom = Math.round(document.documentElement.clientHeight - r.bottom + 24) + 'px';
-        return;
-      }
-    }
-
-    // Galería y Lista: contra la ventana, a la altura del botón, y esquivándolo.
-    //
-    // El límite lateral es el MARGEN REAL de la página (24 en móvil, 48 y 108
-    // después), leído del contenedor en vez de repetir los breakpoints aquí — así
-    // no se desincroniza el día que ese padding cambie.
-    const pantalla = document.getElementById('pantalla-home');
-    const margen = pantalla ? parseFloat(getComputedStyle(pantalla).paddingLeft) || 16 : 16;
-    const boton = document.getElementById('boton-orden');
-    const conBoton = !!boton && getComputedStyle(boton).display !== 'none';
-    const vw = document.documentElement.clientWidth;
-    w.style.bottom = '32px';
-    // Con botón hay que reservar además su ancho y los 16 de separación; sin él,
-    // el whisper puede llegar hasta el margen por los dos lados.
-    const reservaDerecha = conBoton ? (vw - boton.getBoundingClientRect().left) + 16 : margen;
-    w.style.maxWidth = Math.max(0, vw - margen - reservaDerecha) + 'px';
-    const ancho = w.getBoundingClientRect().width;   // `visibility:hidden` conserva layout
-    const centrado = Math.round((vw - ancho) / 2);
-    const tope = vw - reservaDerecha - ancho;
-    w.style.left = Math.max(margen, Math.min(centrado, tope)) + 'px';
-  }
-
   function ocultarWhisper() {
     const w = document.getElementById('whisper');
     if (!w || w.dataset.visible !== 'true') return;
@@ -7563,12 +7513,22 @@ const tags = [
     const t = document.getElementById('whisper-texto');
     if (!w || !t) return;
     t.textContent = texto;
-    colocarWhisper();
+    w.removeAttribute('style');   // suelta la posición que fijó el teclado
     w.dataset.visible = 'true';
     // Pulsando otra vez con uno en pantalla, el texto cambia y el reloj vuelve a
     // empezar. No se apilan ni se encolan.
     clearTimeout(whisperTimer);
     whisperTimer = setTimeout(() => { w.dataset.visible = 'false'; }, ms);
+  }
+
+  // Al abrirse el teclado para buscar, el aviso se desvanece donde está (D-365):
+  // las vistas suben en ese momento (D-339) y se lo llevarían con ellas.
+  function soltarWhisperPorTeclado() {
+    const w = document.getElementById('whisper');
+    if (!w || w.dataset.visible !== 'true') return;
+    const r = w.getBoundingClientRect();
+    Object.assign(w.style, { position: 'fixed', top: r.top + 'px', left: r.left + 'px', width: r.width + 'px' });
+    ocultarWhisper();
   }
 
   // El whisper del ORDEN solo donde vive el botón: por encima de 440px se ordena
