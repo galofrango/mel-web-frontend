@@ -1,0 +1,53 @@
+---
+/**
+ * Fila de cifras (Figma «Highlights 2.0», con «Value for highlights» 1759:117167):
+ * portada y panel del local. D-368.
+ *
+ * En una línea: «142 EVENTOS | 439 ARTISTAS…», y si no cabe se desliza de lado.
+ * Con `apilada`, desde 1240px (77.5rem) cada cifra va encima de su nombre y se reparten el
+ * ancho a partes iguales (portada, donde comparten fila con el selector de vista).
+ *
+ * El nombre va en singular con el 1. Al cambiar la cifra en el navegador lo hace
+ * `ponerCifra()` (index.astro), con los dos nombres que viajan en `data-uno` y
+ * `data-varios`.
+ */
+interface Props {
+  id: string;
+  valores?: Record<string, number>;
+  apilada?: boolean;
+  class?: string;
+}
+
+const NOMBRES: Record<string, [string, string]> = {
+  Eventos: ['evento', 'eventos'],
+  Artistas: ['artista', 'artistas'],
+  Diseñadores: ['diseñador', 'diseñadores'],
+  Promotores: ['promotor', 'promotores'],
+};
+
+const { id, valores = {}, apilada = false, class: className = '' } = Astro.props;
+---
+<div id={id} class={`flex items-center gap-mel-24 overflow-x-auto overflow-y-hidden touch-pan-x no-scrollbar ${className}`}>
+  {Object.entries(NOMBRES).map(([categoria, [uno, varios]], i) => {
+    const n = valores[categoria] ?? 0;
+    return (
+      <>
+        {i > 0 && <div class={`w-px h-4 shrink-0 bg-mel-border-default ${apilada ? 'min-[77.5rem]:h-12' : ''}`} />}
+        <p
+          class={`m-0 flex gap-mel-8 shrink-0 whitespace-nowrap select-text ${apilada ? 'min-[77.5rem]:flex-col min-[77.5rem]:gap-mel-4 min-[77.5rem]:flex-1' : ''}`}
+          data-category={categoria}
+          data-uno={uno}
+          data-varios={varios}
+        >
+          <span class={`cifra-valor typo-overline text-mel-text-default ${apilada ? 'min-[77.5rem]:typo-button' : ''}`}>{n}</span>
+          <span class="cifra-nombre typo-overline text-mel-text-subtle">{n === 1 ? uno : varios}</span>
+        </p>
+      </>
+    );
+  })}
+</div>
+
+<style>
+  /* Overline en Regular (Figma): el 700 del estilo es para los títulos. */
+  .cifra-nombre { font-weight: 400; }
+</style>

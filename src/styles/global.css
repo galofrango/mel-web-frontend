@@ -721,9 +721,9 @@ button:disabled { cursor: not-allowed; }
   scrollbar-width: none;
 }
 
-/* Shared responsive TagWithLink row (D-059/D-060) — home toolbar Highlights,
-   the event detail's horizontal tags row, and the map side panel all use
-   AdaptiveTagsRow.astro for markup and this same CSS for the two layout
+/* Shared responsive TagWithLink row (D-059/D-060) — hoy solo la fila de
+   etiquetas de la ficha de evento: portada y panel del local usan Cifras.astro
+   (D-368). It uses AdaptiveTagsRow.astro for markup and this same CSS for the two layout
    modes a client-side measurement (updateAdaptiveTagsRow(), duplicated by
    hand into each page's own <script>, see AGENTS.md rule 7) switches
    between. Keyed off the stable `.adaptive-tags-row` class, not an

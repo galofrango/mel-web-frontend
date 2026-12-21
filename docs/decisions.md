@@ -8638,3 +8638,24 @@ ni el del panel del local, que no están en la cabecera.
 - **Slider**: se esconde solo si la búsqueda no encuentra nada en ningún año. Si hay resultados en
   otros años, se queda: es la forma de llegar a ellos, y esconderlo lo quitaría de debajo del dedo a
   quien lo está arrastrando.
+
+
+## D-368 · Cifras comprimidas en la portada y el panel del local
+
+**Propietario**: nueva versión de los highlights en Figma (móvil 1759:119008, escritorio 1759:105816,
+hoja del local 1759:120413, panel del local 1759:105815). «Singulares siempre» y, en el panel del
+local, «la versión horizontal, igual que en el móvil».
+
+**Decisión**:
+
+- **Componente nuevo `Cifras.astro`** en lugar de `AdaptiveTagsRow` + `TagWithLink`, que se quedan
+  solo para las etiquetas de la ficha de evento. En una línea por defecto («142 EVENTOS»); con
+  `apilada`, la cifra encima del nombre desde 1240 px.
+- **1240 px es un corte fijo**: ahí las cifras y el selector comparten fila y la galería pasa a cuatro
+  columnas. Antes se medía en vivo (D-059, D-293) y salía en torno a ese mismo ancho; con cifras de
+  tamaño previsible la medición ya no aporta nada, así que se retira de la portada entera. La ficha de
+  evento conserva la suya.
+- **Por debajo de 1240 px**, en línea y con el selector debajo a todo el ancho. En Figma no hay
+  diseño para ese tramo (768–1239).
+- **Plegado al buscar en el móvil (D-339)**: la fila ya no es bastante alta para tapar el selector
+  cuando sube, así que el selector se recorta por arriba lo mismo que sube.
