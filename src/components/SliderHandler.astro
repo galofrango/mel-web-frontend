@@ -9,10 +9,14 @@ interface Props {
 
 const { id, year, direction, class: className = "", style = "" } = Astro.props;
 ---
+<!-- 64 de ancho FIJO y el año centrado (D-364, Figma 225:4733). Antes el ancho lo
+     ponía el texto (`min-width: 60px`) y, como los números de Space Grotesk no
+     miden todos lo mismo, la caja cambiaba de tamaño con cada año. Si se toca,
+     tocar también `TIRADOR` en TimeSlider.astro. -->
 <div
   id={id}
-  class={`absolute z-40 backdrop-blur-[2px] bg-mel-bg-tinted text-mel-text-on-tinted px-[12px] py-[8px] flex items-center justify-center select-none cursor-pointer touch-none border border-mel-border-tinted ${className}`}
-  style={`height: 36px; min-width: 60px; ${style}`}
+  class={`absolute z-40 backdrop-blur-[2px] bg-mel-bg-tinted text-mel-text-on-tinted flex items-center justify-center select-none cursor-pointer touch-none border border-mel-border-tinted ${className}`}
+  style={`height: 36px; width: 64px; ${style}`}
   data-node-id="Slider Handler"
 >
   <span class="typo-caption text-mel-text-on-tinted select-none pointer-events-none">

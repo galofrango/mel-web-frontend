@@ -39,7 +39,7 @@ const { min = 2004, max = 2019 } = Astro.props;
   <div class="h-2 w-full bg-mel-border-default absolute top-1/2 -translate-y-1/2 rounded-none"></div>
   
   <!-- Active Slider Bar Fill (8px height, rounded-none, Background/Tinted, mel-bg-tinted) -->
-  <div id="slider-active-fill" class="h-2 bg-mel-bg-tinted absolute top-1/2 -translate-y-1/2 rounded-none" style="left: 54px; right: 54px;"></div>
+  <div id="slider-active-fill" class="h-2 bg-mel-bg-tinted absolute top-1/2 -translate-y-1/2 rounded-none" style="left: 56px; right: 56px;"></div>
   
   <!-- Dual range input fields (Hidden visually but kept for state/accessibility) -->
   <input 
@@ -110,6 +110,13 @@ const { min = 2004, max = 2019 } = Astro.props;
       return { MIN_YEAR, MAX_YEAR, RANGE: MAX_YEAR - MIN_YEAR || 1 };
     };
 
+    // Medidas del tirador (D-364): caja fija de 64 (SliderHandler.astro), punta de
+    // 12 y 24 de aire hasta el borde. `RESERVA` es lo que se guarda a cada lado de
+    // la barra; la usan el pintado, el arrastre y el clic, y tiene que ser la misma.
+    const TIRADOR = 64;
+    const PUNTA = 12;
+    const RESERVA = TIRADOR + PUNTA + 24;
+
     // Continuous percentage states (0 to 100). Seeded from the inputs' own
     // values rather than hardcoded to the full range: when index.astro restores
     // a year filter on the way back from an event's detail page, the handles
@@ -137,18 +144,17 @@ const { min = 2004, max = 2019 } = Astro.props;
     };
 
     const render = () => {
-      // 96px de margen reservado a cada lado = tirador (min-width 60px) + punta
-      // de flecha (12px) + 24px de aire real hasta el borde de pantalla (D-021).
-      // El tirador max se ancla por `right` (no `left`): su ancho real crece
-      // con el texto del año ("2019" > "2004" en px), así que anclar desde el
-      // lado contrario a su borde exterior es lo único que garantiza los 24px
-      // exactos sin depender de cuánto mida el contenido.
-      minHandle.style.left = `calc(96px + (100% - 192px) * ${minPct / 100} - 72px)`;
+      // El año lo marca la PUNTA de la flecha. La caja cuelga hacia fuera: el mínimo
+      // se coloca por `left` y el máximo por `right`, y en los extremos los dos
+      // dejan 24px hasta el borde (D-021).
+      const posicion = (pct) => `${RESERVA}px + (100% - ${2 * RESERVA}px) * ${pct / 100}`;
+      minHandle.style.left = `calc(${posicion(minPct)} - ${TIRADOR + PUNTA}px)`;
       maxHandle.style.left = 'auto';
-      maxHandle.style.right = `calc(96px + (100% - 192px) * ${(100 - maxPct) / 100} - 72px)`;
+      maxHandle.style.right = `calc(${posicion(100 - maxPct)} - ${TIRADOR + PUNTA}px)`;
 
-      activeFill.style.left = `calc(96px + (100% - 192px) * ${minPct / 100} - 42px)`;
-      activeFill.style.right = `calc(96px + (100% - 192px) * ${(100 - maxPct) / 100} - 42px)`;
+      // El relleno llega hasta el centro de cada caja, escondido debajo.
+      activeFill.style.left = `calc(${posicion(minPct)} - ${TIRADOR / 2 + PUNTA}px)`;
+      activeFill.style.right = `calc(${posicion(100 - maxPct)} - ${TIRADOR / 2 + PUNTA}px)`;
 
       const { MIN_YEAR, RANGE } = getBounds();
       const val1 = Math.round((minPct / 100) * RANGE + MIN_YEAR);
@@ -235,9 +241,8 @@ const { min = 2004, max = 2019 } = Astro.props;
       }, 550);
     };
 
-    // Compensación del punto de agarre. El tirador es una caja de ~66px que
-    // CUELGA a un lado de su ancla (el piquito marca el año; D-021 fija el
-    // -72px para que a pct 0 el borde quede a 24px del margen). El arrastre
+    // Compensación del punto de agarre. El tirador es una caja de 64px que
+    // CUELGA a un lado de su ancla (el piquito marca el año). El arrastre
     // mapeaba el cursor a la posición ABSOLUTA del año, sin importar por
     // dónde agarraras la caja: pillándola por el centro había ~39px de zona
     // muerta hacia un lado y el cursor viajaba fuera de la caja todo el
@@ -263,7 +268,7 @@ const { min = 2004, max = 2019 } = Astro.props;
         // misma cuenta que hace rawPct pero del revés.
         const rect = trackWrapper.getBoundingClientRect();
         const pctActual = which === 'min' ? minPct : maxPct;
-        const anclaX = rect.left + 96 + (rect.width - 192) * (pctActual / 100);
+        const anclaX = rect.left + RESERVA + (rect.width - 2 * RESERVA) * (pctActual / 100);
         agarreOffsetPx = e.clientX - anclaX;
       }
       isTouchDrag = e.pointerType === 'touch' || e.pointerType === 'pen';
@@ -290,7 +295,7 @@ const { min = 2004, max = 2019 } = Astro.props;
       const rect = trackWrapper.getBoundingClientRect();
       // `- agarreOffsetPx`: el cursor manda sobre el ANCLA del tirador
       // conservando la distancia con la que se agarró (ver beginDrag).
-      const rawPct = Math.max(0, Math.min(100, ((e.clientX - agarreOffsetPx - rect.left - 96) / (rect.width - 192)) * 100));
+      const rawPct = Math.max(0, Math.min(100, ((e.clientX - agarreOffsetPx - rect.left - RESERVA) / (rect.width - 2 * RESERVA)) * 100));
       // Mouse input is precise to the pixel — no noise to filter, and
       // smoothing it only adds a laggy trail with nothing to show for it.
       // First sample of a touch drag snaps immediately (no lag grabbing
@@ -370,7 +375,7 @@ const { min = 2004, max = 2019 } = Astro.props;
 
       const { MIN_YEAR, RANGE } = getBounds();
       const rect = trackWrapper.getBoundingClientRect();
-      const pct = Math.max(0, Math.min(100, ((e.clientX - rect.left - 96) / (rect.width - 192)) * 100));
+      const pct = Math.max(0, Math.min(100, ((e.clientX - rect.left - RESERVA) / (rect.width - 2 * RESERVA)) * 100));
       const clickedYear = Math.round((pct / 100) * RANGE + MIN_YEAR);
 
       const val1 = Math.round((minPct / 100) * RANGE + MIN_YEAR);

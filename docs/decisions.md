@@ -174,6 +174,8 @@ Formato: contexto → decisión → motivo → consecuencias. Añade nuevas entr
 
 ## D-021 · Extremos del slider de fecha siempre a 24px del borde (independiente del ancho del texto)
 
+> Las medidas de abajo (96, 192, 72) son de la caja de ancho variable. Desde D-364 la caja mide 64 fijos y la reserva es 100; los 24px hasta el borde siguen igual.
+
 - **Contexto**: `TimeSlider.astro` posiciona los dos tiradores con `style.left` calculado a partir de un margen reservado fijo (antes 104px) menos un offset que asume que la caja del tirador mide exactamente 60px (su `min-width`). En la práctica el texto del año (p. ej. "2019" vs "2004") hace que la caja crezca por encima del `min-width`, así que ese offset fijo solo es exacto para el tirador cuyo **borde exterior coincide con el lado que se posiciona** (el mínimo, anclado por `left`). El tirador máximo se posicionaba también por `left` con un offset distinto, así que su borde exterior real (`left + width`) quedaba a merced del ancho real del contenido — 21.3px en vez de 24px, verificado con `getBoundingClientRect()`.
 - **Decisión**: el tirador máximo pasa a anclarse por `style.right` (con `style.left = 'auto'`) en vez de `style.left`, con la misma fórmula simétrica que ya usa el tirador mínimo (`96px + (100% - 192px) * pct - 72px`, ahora también restando 72 en vez de sumar 12). Anclar por el lado de su propio borde exterior hace que el resultado sea exacto sin importar cuánto mida la caja. El margen reservado base baja de 104px a 96px (104 producía 32px de margen real; 96 produce los 24px pedidos).
 - **Motivo**: `right` posiciona directamente el borde que nos importa (el exterior); `left` sólo lo hace si el ancho de la caja es conocido y constante, lo cual no es cierto aquí.
@@ -8572,3 +8574,20 @@ al orden servido, apaga la flecha de la cabecera y empieza por arriba; búsqueda
 Lista queda también en cronológico. Vale igual pasando antes por el Mapa o llegando por un enlace.
 «Ordenador» es de 440px en adelante, donde no hay botón de ordenar (tablet incluida); en el móvil,
 como estaba. Sustituye a D-073 en ese punto.
+
+## D-364 · Los tiradores del slider miden siempre 64
+
+**Propietario**: «el componente slider handler tiene un ancho variable y no estamos utilizando una
+tipo monoespaciada, por lo que cambia de tamaño en cada año y eso no puede ser».
+
+**Por qué**: la caja tenía un mínimo de 60 y crecía con el texto. El año mide entre 33,8 y 40,5 px
+en el móvil, así que el tirador cambiaba de ancho al arrastrar.
+
+**Decisión** (Figma 225:4733): 64 de ancho fijo y el año centrado (`SliderHandler.astro`). La
+reserva de cada lado pasa de 96 a 100 (64 + 12 de la punta + 24 de aire) y deja de estar escrita a
+mano en cinco sitios: sale de `TIRADOR`, `PUNTA` y `RESERVA` en `TimeSlider.astro`, que usan el
+pintado, el arrastre y el clic en la barra. Como la caja ya no crece, la punta marca el año exacto.
+
+**Medido** (motor de Safari a 390 y 1350, de 2000 a 2026; arrastre también en Chrome): 64 en todos
+los años y en los dos tiradores, año centrado, 24 hasta el borde, la caja sigue al cursor y el clic
+en la barra deja la punta en el sitio pulsado.

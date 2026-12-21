@@ -100,6 +100,7 @@
 
 ## Ideas Pendientes (sin compromiso)
 
+- **Botón de ordenar: que se entienda mejor** (propietario, 21/12/2026, «habría que darle una vuelta»): esconder el botón mientras se muestra el mensaje del orden, y que siga enseñando lo que sucederá al pulsarlo. Hoy conviven los dos y el icono (la acción siguiente) parece contradecir al mensaje (el orden actual). Ojo: alternarlos ya se descartó en D-162, porque esconde el botón justo cuando se está usando y obliga a esperar entre pulsaciones.
 - **Panel del local: foto del local y compartir** (propietario, 21/12/2026, para más adelante): una foto del local en su panel, y el botón de compartir el local que ya asoma en Figma («Page Header» Overlay, 341:25521: compartir arriba a la derecha). Compartir enlazaría a la portada con `?view=mapa&location=…`, que ya abre ese panel.
 - **Animaciones e interacción — lista de trabajo del propietario (02/10/2026)**. Orden propuesto: I1 → T1 → T3 → I7 → T2/T4 → T5 → T6/T7.
   - **T1** Lista y panel del local → ficha: que el cartel viaje como desde la galería (la etiqueta de transición solo en la miniatura tocada y en el momento del toque; regla 2 y regla 15 intactas). **Hecho en prueba (D-308)**: solo el cartel (el propietario quitó la fecha y luego el título).
