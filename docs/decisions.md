@@ -8519,3 +8519,56 @@ componentizados en Figma, «Button» 111:3929, «solo tienes que mirar»):
 **Verificación**: build; en el servidor de pruebas (4500), sombra medida en el menú
 (Chrome, galería) y en el panel de The Jungle (mapa, 1024px), borde 0; manejadores
 sin sombra.
+
+## D-362 · Lista: pasar de página y ordenar, cada fila a su sitio (rehace parte de D-324); Compartir en Safari
+
+**Propietario**: al cambiar de página en la Lista «se ve como una mierda»; al ordenar desde
+cualquier cabecera «parece que solo bajan los items y confunde bastante»; y en Safari de
+escritorio el botón Compartir salía con mordiscos claros en los bordes.
+
+**Por qué** (el vuelo de la imagen a la ficha no tenía nada que ver):
+- **Pasar de página**: la lista se subía arriba DESPUÉS de pintar. Lo que se animaba quedaba
+  fuera de la vista y solo se veía un corte, más el rebote de D-077 encima.
+- **Ordenar**: en la tira de D-324 las que llegaban entraban por el borde contrario al suyo para
+  seguir a las que salían, así que todo bajaba en bloque.
+- **Filas que se van**: Safari ignora `position: relative` en un `<tbody>`; se colocaban respecto a
+  toda la vista, descuadradas y sin recorte (tapaban la barra de años). Además `display: flex`
+  perdía el centrado vertical de las celdas.
+- **Compartir**: Safari aplica el `overflow: hidden` del botón antes del filtro que ondula la
+  mancha, y le quitaba los 8 px de margen.
+
+**Decisión** (`index.astro`, `Boton.astro`):
+- Con el mismo conjunto de eventos, cada fila va de su sitio viejo al nuevo; si uno cae fuera de la
+  página, se pone pasado el borde de ese lado y en su orden (`colocarFuera`). Pasar de página sale
+  como una tira (550 ms: sube al avanzar, baja al volver); al ordenar, las filas se cruzan.
+- Al ordenar, dos curvas: las que llegan entran pronto y por encima; las que se van aguantan debajo
+  (`ORDEN_EASE_LLEGAN`, `ORDEN_EASE_SE_VAN`). Con una sola, la tabla se vaciaba a mitad.
+- Volver arriba se hace dentro del pintado, después de apuntar las posiciones viejas y
+  descontándolo de ellas. Las cabeceras hacen lo mismo que el botón de ordenar: suben y duran igual.
+- Se retira el rebote de D-077. Las filas que siguen se mueven con `el.animate()`, como la galería,
+  y la pasada siguiente corta los vuelos en curso antes de medir.
+- Las filas que se van se colocan respecto a la `<table>` y con `display: table`.
+- Compartir se recorta con `clip-path` en la capa de la mancha, después del filtro.
+- Buscar y mover los años, como en D-334.
+
+**Medido**: Chrome (escritorio y móvil, `lista-hueco.mjs`) y el motor de Safari 18.6 del Mac
+(`safari-captura.swift`): ninguna fila colgada, sin errores; las que se van arrancan a 0,5 px de
+donde estaban; la vuelta de una ficha conserva página y altura. Compartir: 0 píxeles claros en el
+borde con 40 formas de mancha en Chrome, y lleno en Safari.
+
+**Sin verificar**: un iPhone de verdad.
+
+## D-363 · En ordenador, volver a la Galería devuelve el orden a cronológico
+
+**Propietario**: «Cuando volvemos a la galería en desktop, el orden debe resetearse a cronológico de
+antiguo a nuevo. Desde la lista me refiero. El resto de filtros pueden permanecer (búsqueda o
+tiempo) pero el orden no. Solo en desktop.»
+
+**Por qué**: el orden es uno para todas las vistas (D-073). En ordenador la Galería heredaba el de
+una columna de la Lista y no tiene botón con que quitarlo.
+
+**Decisión** (`galeriaACronologico()` en `index.astro`, llamada por `switchView('galería')`): vuelve
+al orden servido, apaga la flecha de la cabecera y empieza por arriba; búsqueda y años, intactos. La
+Lista queda también en cronológico. Vale igual pasando antes por el Mapa o llegando por un enlace.
+«Ordenador» es de 440px en adelante, donde no hay botón de ordenar (tablet incluida); en el móvil,
+como estaba. Sustituye a D-073 en ese punto.

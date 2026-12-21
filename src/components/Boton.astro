@@ -144,7 +144,6 @@ const Tag = href ? 'a' : 'button';
     --tinta-x: 50%;
     --tinta-y: 50%;
     isolation: isolate;
-    overflow: hidden;
     border: 1px solid var(--mel-border-tinted);
     background-color: transparent;
     color: var(--mel-text-tinted);
@@ -179,9 +178,13 @@ const Tag = href ? 'a' : 'button';
      `inherit` copia del PADRE inmediato, y el padre de la copia es esta capa, no
      el botón. Sin pasarlo por aquí, la copia salía sin relleno y pegada a la
      izquierda (visto en Compartir). */
+  /* El recorte al botón va aquí con `clip-path` y no con `overflow: hidden` en
+     el botón: Safari aplica el `overflow` ANTES del filtro, le quitaba a la
+     tinta el margen que le sobra y dejaba mordiscos claros en los bordes. */
   .mel-tinta {
     position: absolute;
     inset: 0;
+    clip-path: inset(0);
     z-index: 1;
     pointer-events: none;
     justify-content: inherit;

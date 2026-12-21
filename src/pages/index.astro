@@ -1570,29 +1570,6 @@ const tags = [
     color: var(--mel-text-red) !important;
   }
 
-  /* Table item update bounce animation */
-  @keyframes tableBounceUpdate {
-    0% {
-      opacity: 0.3;
-      transform: translateY(18px);
-    }
-    65% {
-      opacity: 1;
-      transform: translateY(-5px);
-    }
-    85% {
-      transform: translateY(2px);
-    }
-    100% {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  .animate-table-bounce {
-    animation: tableBounceUpdate 480ms cubic-bezier(0.25, 1.15, 0.45, 1) forwards;
-  }
-
   /* Table link cells (event title, lugar/localidad/organiza/diseño search
      links): same animated underline as the Link.astro component — a
      scaleX(0 -> 1) line from the left, instead of the browser's native
@@ -2376,10 +2353,11 @@ const tags = [
   // Petición del propietario: «menos fundido y más tarjetas moviéndose de
   // verdad hasta su posición». Al reordenar o filtrar, la página de 32 cambia
   // casi entera, y lo que no tenía de dónde venir se fundía. Ahora todo viaja:
-  //  · al ORDENAR o pasar de página (el mismo conjunto en otro orden), las
-  //    que se van salen en bloque hacia ABAJO si en el orden nuevo quedan
-  //    detrás de la página, hacia ARRIBA si quedan delante, y las que llegan
-  //    entran siguiéndolas como una tira;
+  //  · al ORDENAR o pasar de página (el mismo conjunto en otro orden), cada fila
+  //    va de su sitio viejo a su sitio nuevo; si uno de los dos cae fuera de la
+  //    página, se coloca justo pasado el borde de ese lado (D-362,
+  //    `colocarFuera`). Pasar de página sale solo como una tira, y al ordenar
+  //    las filas se cruzan;
   //  · al BUSCAR o mover los años (el conjunto cambia), D-334: las que se van
   //    se meten por debajo de la de encima mientras las demás cierran su
   //    hueco, y las que llegan salen de debajo de la de encima. Un fundido
@@ -2389,23 +2367,21 @@ const tags = [
   // Solo `transform` (y la opacidad en las de debajo): el coste no crece con el
   // archivo (como mucho, las 32 de la página y las que salen). Lo que no se ve
   // ni antes ni después no se anima. Con «reducir movimiento», de golpe.
+  // Los vuelos en curso de las filas vivas: la pasada siguiente los corta después
+  // de apuntar dónde iban, para medir los sitios nuevos sin su desplazamiento.
+  let vuelosLista = [];
+  // Pasar de página dura algo más que un filtrado: la fila cruza la vista entera.
+  const PAGINA_DUR = 550;
+  // Al ordenar, las que se van y las que llegan se cruzan. Con la misma curva
+  // para las dos la tabla se quedaba vacía a mitad de camino: las que llegan
+  // (y las que siguen) entran pronto, por encima, y las que se van aguantan y
+  // arrancan despacio.
+  const ORDEN_EASE_LLEGAN = 'cubic-bezier(0.15, 0.75, 0.2, 1)';
+  const ORDEN_EASE_SE_VAN = 'cubic-bezier(0.8, 0, 0.95, 0.5)';
+  // Lo pone `handlePaginationNav`; lo consume el pintado de la Lista.
+  let cambioDePagina = false;
   let ordenListaPrevio = null;   // { pos: Map(id → índice), inicio } del pintado anterior
   const listaSinMovimiento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  // Hacia dónde sale una fila que deja la página. `posNueva` = índices del
-  // orden nuevo completo; `inicio`/`fin` = la página nueva.
-  function salidaFila(id, posNueva, inicio, fin) {
-    const i = posNueva.get(id);
-    if (i === undefined) return 'debajo';
-    return i < inicio ? 'arriba' : 'abajo';
-  }
-  // Por dónde entra una fila que llega: su sitio en el orden ANTERIOR.
-  function entradaFila(id) {
-    if (!ordenListaPrevio) return 'abajo';
-    const i = ordenListaPrevio.pos.get(id);
-    if (i === undefined) return 'debajo';
-    return i < ordenListaPrevio.inicio ? 'arriba' : 'abajo';
-  }
 
   // La parte del panel que de verdad se ve: en la tabla, la fila de títulos
   // es pegajosa y tapa los primeros ~40 px del panel. Sin descontarla, las
@@ -2417,45 +2393,17 @@ const tags = [
     return { top: tope, bottom: r.bottom };
   }
 
-  // Las filas se mueven EN BLOQUE y como una sola tira: las que salen y las que
-  // entran recorren la MISMA distancia, la altura del panel, así que conservan
-  // su separación y el bloque nuevo llega pegado detrás del viejo. (Cada una
-  // justo hasta el borde las apelotonaba; distancias distintas para los dos
-  // bloques los solapaban.)
-  // La distancia exacta: la que deja la última fila nueva justo pegada a la
-  // primera vieja (o al revés), y nunca menos de lo que hace falta para que las
-  // viejas salgan del todo y las nuevas arranquen fuera de la vista. `viejos` =
-  // las cajas capturadas antes (relativas a `cont`); las que ya no tienen fila
-  // con su id son las que se van. El mismo número para los dos bloques.
-  function distanciaBloque(dir, sr, cont, viejos) {
-    let d = sr.bottom - sr.top + 8;
-    if (cont && viejos && viejos.size) {
-      const cr = cont.getBoundingClientRect();
-      const vivas = new Set();
-      const nuevas = [];
-      [...cont.children].forEach((el) => {
-        if (!el.dataset || !el.dataset.id) return;
-        vivas.add(el.dataset.id);
-        if (viejos.has(el.dataset.id)) return;
-        const r = el.getBoundingClientRect();
-        if (r.bottom > sr.top && r.top < sr.bottom) nuevas.push(r);
-      });
-      const salen = [];
-      viejos.forEach((v, id) => {
-        if (vivas.has(id)) return;
-        const top = cr.top + v.top, bottom = top + v.height;
-        if (bottom > sr.top && top < sr.bottom) salen.push({ top, bottom });
-      });
-      if (nuevas.length && salen.length) {
-        d = dir === 'arriba'
-          ? Math.max(Math.max(...salen.map((r) => r.bottom)) - Math.min(...nuevas.map((r) => r.top)),
-              Math.max(...salen.map((r) => r.bottom)) - sr.top, sr.bottom - Math.min(...nuevas.map((r) => r.top)))
-          : Math.max(Math.max(...nuevas.map((r) => r.bottom)) - Math.min(...salen.map((r) => r.top)),
-              sr.bottom - Math.min(...salen.map((r) => r.top)), Math.max(...nuevas.map((r) => r.bottom)) - sr.top);
-      }
-    }
-    d = Math.round(d);
-    return dir === 'arriba' ? -d : d;
+  // Sitio de las filas que no caben en la vista (D-362): pegadas al borde por el
+  // que quedan y en su orden, una detrás de otra. `i` = índice de la fila en el
+  // orden donde está fuera (el nuevo si se va, el viejo si llega); `inicio` =
+  // dónde empezaba la página en ese orden. Rellena `y`, el borde de arriba.
+  // Hasta D-362 las que llegaban entraban por el borde CONTRARIO al suyo para
+  // hacer una tira con las que salían: al ordenar, todo bajaba en bloque.
+  function colocarFuera(filas, sr, inicio) {
+    let y = sr.top;
+    filas.filter((f) => f.i < inicio).sort((a, b) => b.i - a.i).forEach((f) => { y -= f.r.height; f.y = y; });
+    y = sr.bottom;
+    filas.filter((f) => f.i >= inicio).sort((a, b) => a.i - b.i).forEach((f) => { f.y = y; y += f.r.height; });
   }
 
   // Las filas que pasan «por debajo de la de encima» (D-334) llevan z-index
@@ -2473,15 +2421,25 @@ const tags = [
     const cont = fila.parentElement;
     if (!viejo || !cont || !scroller || listaSinMovimiento()) { fila.remove(); return null; }
     fila.style.pointerEvents = 'none';
-    if (getComputedStyle(cont).position === 'static') cont.style.position = 'relative';
+    aislarCapas(fila);   // por debajo de las que se quedan o llegan
+    // Respecto a la TABLA, no al <tbody>: Safari ignora `position: relative` en
+    // las partes de una tabla, y la fila se colocaba respecto a toda la vista,
+    // descuadrada y sin que el panel la recortara (tapaba la barra de años).
+    const base = fila.closest('table') || cont;
+    if (getComputedStyle(base).position === 'static') base.style.position = 'relative';
+    const cr = cont.getBoundingClientRect(), br = base.getBoundingClientRect();
+    const dy = cr.top - br.top - base.clientTop, dx = cr.left - br.left - base.clientLeft;
     if (fila.tagName === 'TR') {
       // Una fila de tabla fuera de flujo pierde las columnas: se fijan los
       // anchos de sus celdas tal como estaban.
       const anchos = [...fila.children].map((td) => td.getBoundingClientRect().width);
-      fila.style.display = 'flex';
-      [...fila.children].forEach((td, i) => { td.style.flex = 'none'; td.style.width = anchos[i] + 'px'; td.style.boxSizing = 'border-box'; });
+      // `table` y no `flex`: conserva el centrado vertical de las celdas (con
+      // flex el nombre y el resto de datos quedaban a distinta altura).
+      fila.style.display = 'table';
+      fila.style.tableLayout = 'fixed';
+      [...fila.children].forEach((td, i) => { td.style.width = anchos[i] + 'px'; td.style.boxSizing = 'border-box'; });
     }
-    Object.assign(fila.style, { position: 'absolute', left: viejo.left + 'px', top: viejo.top + 'px', width: viejo.width + 'px', height: viejo.height + 'px', zIndex: '1', margin: '0', boxSizing: 'border-box' });
+    Object.assign(fila.style, { position: 'absolute', left: viejo.left + dx + 'px', top: viejo.top + dy + 'px', width: viejo.width + 'px', height: viejo.height + 'px', zIndex: '-1', margin: '0', boxSizing: 'border-box' });
     const sr = zonaVisible(scroller);
     const r = fila.getBoundingClientRect();
     if (r.bottom <= sr.top || r.top >= sr.bottom) { fila.remove(); return null; }   // fuera de la vista
@@ -2489,27 +2447,24 @@ const tags = [
   }
 
   // Saca los fantasmas y los retira al terminar. Dos maneras (D-334):
-  //  · 'abajo'/'arriba' (al ordenar o pasar de página: el mismo conjunto en
-  //    otro orden): en bloque por ese borde, como una tira;
-  //  · 'debajo' (al buscar o mover los años: el conjunto cambia): sube hasta
+  //  · con `i` (al ordenar o pasar de página): a su sitio nuevo, pasado el
+  //    borde (`colocarFuera`; `inicio` = el de la página NUEVA);
+  //  · sin `i` (al buscar o mover los años: el conjunto cambia): sube hasta
   //    quedar escondida debajo de la fila que se queda justo encima (`borde`,
   //    el de abajo de esa fila ya en su sitio nuevo; sin ninguna, el de arriba
   //    de la zona visible), mientras las que siguen cierran el hueco. Una
   //    racha de varias seguidas se recoge como un abanico, cada una por debajo
   //    de la anterior. Se apaga en el último 30 %.
-  function sacarFantasmas(fantasmas, scroller, dur, ease, viejos) {
+  function sacarFantasmas(fantasmas, scroller, dur, ease, inicio) {
     if (!fantasmas.length) return;
     const sr = zonaVisible(scroller);
-    ['abajo', 'arriba'].forEach((dir) => {
-      const grupo = fantasmas.filter((f) => f.dir === dir);
-      if (!grupo.length) return;
-      const d = distanciaBloque(dir, sr, grupo[0].fila.parentElement, viejos);
-      grupo.forEach(({ fila }) => {
-        const a = fila.animate([{ transform: 'none' }, { transform: `translateY(${d}px)` }], { duration: dur, easing: ease, fill: 'forwards' });
-        a.onfinish = a.oncancel = () => fila.remove();
-      });
+    const viajan = fantasmas.filter((f) => f.i !== undefined).map((f) => ({ ...f, r: f.fila.getBoundingClientRect() }));
+    colocarFuera(viajan, sr, inicio);
+    viajan.forEach(({ fila, r, y }) => {
+      const a = fila.animate([{ transform: 'none' }, { transform: `translateY(${y - r.top}px)` }], { duration: dur, easing: ease, fill: 'forwards' });
+      a.onfinish = a.oncancel = () => fila.remove();
     });
-    fantasmas.filter((f) => f.dir === 'debajo').forEach(({ fila, borde }, i) => {
+    fantasmas.filter((f) => f.i === undefined).forEach(({ fila, borde }, i) => {
       aislarCapas(fila);
       fila.style.zIndex = String(-1 - i);
       const hasta = (borde ?? sr.top) - fila.getBoundingClientRect().bottom;
@@ -2521,29 +2476,25 @@ const tags = [
     });
   }
 
-  // Las que llegan, ya en su sitio final, arrancan desde fuera y viajan:
-  // 'abajo'/'arriba', en bloque desde ese borde (la tira); 'debajo', desde
-  // escondidas debajo de la fila de encima que ya estaba (la primera hacia
+  // Las que llegan, ya en su sitio final, arrancan desde fuera y viajan: con
+  // `i`, desde su sitio viejo pasado el borde (`inicio` = el de la página
+  // VIEJA); sin él, desde
+  // debajo de la fila de encima que ya estaba (la primera hacia
   // arriba que no es nueva; sin ninguna, el borde de arriba de la zona
   // visible), encendiéndose en el primer cuarto. Una racha de varias se abre
   // como un abanico, cada una por debajo de la anterior.
-  function meterLlegadas(llegadas, scroller, dur, ease, viejos) {
+  function meterLlegadas(llegadas, scroller, dur, ease, viejos, inicio) {
     if (!llegadas.length || !scroller || listaSinMovimiento()) return;
     const sr = zonaVisible(scroller);
     const aLaVista = llegadas
-      .map(({ fila, dir }) => ({ fila, dir, r: fila.getBoundingClientRect() }))
+      .map(({ fila, i }) => ({ fila, i, r: fila.getBoundingClientRect() }))
       .filter((x) => x.r.bottom > sr.top && x.r.top < sr.bottom);   // las que acaban a la vista
-    ['abajo', 'arriba'].forEach((dir) => {
-      const grupo = aLaVista.filter((x) => x.dir === dir);
-      if (!grupo.length) return;
-      // Las que llegan por arriba siguen a las que salen por abajo: misma
-      // distancia, calculada con la dirección de las que salen.
-      const d = -distanciaBloque(dir === 'arriba' ? 'abajo' : 'arriba', sr, grupo[0].fila.parentElement, viejos);
-      grupo.forEach(({ fila }) => {
-        fila.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: dur, easing: ease, fill: 'backwards' });
-      });
+    const viajan = aLaVista.filter((x) => x.i !== undefined);
+    colocarFuera(viajan, sr, inicio);
+    viajan.forEach(({ fila, r, y }) => {
+      vuelosLista.push(fila.animate([{ transform: `translateY(${y - r.top}px)` }, { transform: 'none' }], { duration: dur, easing: ease, fill: 'backwards' }));
     });
-    aLaVista.filter((x) => x.dir === 'debajo').forEach(({ fila, r }, i) => {
+    aLaVista.filter((x) => x.i === undefined).forEach(({ fila, r }, i) => {
       let encima = fila.previousElementSibling;
       while (encima && !(encima.dataset && encima.dataset.id && viejos && viejos.has(encima.dataset.id))) encima = encima.previousElementSibling;
       const borde = encima ? encima.getBoundingClientRect().bottom : sr.top;
@@ -2552,6 +2503,7 @@ const tags = [
       fila.style.zIndex = String(-1 - i);
       const desde = Math.min(0, borde - r.bottom);
       const a = fila.animate([{ transform: `translateY(${desde}px)` }, { transform: 'none' }], { duration: dur, easing: ease, fill: 'backwards' });
+      vuelosLista.push(a);
       fila.animate([{ opacity: 0 }, { opacity: 1 }], { duration: dur * 0.25, easing: 'ease-out', fill: 'backwards' });
       a.onfinish = a.oncancel = () => { fila.style.position = ''; fila.style.zIndex = ''; };
     });
@@ -4166,49 +4118,45 @@ const tags = [
         if (isListVisible) {
           capturarFilas(listBody);
           capturarFilas(tarjetasLista);
+          vuelosLista.forEach((a) => a.cancel());
+          vuelosLista = [];
         }
         // Para el movimiento de las que se van y llegan (D-324): el sitio de
         // cada evento en el orden nuevo, la página que se va a ver y el compás.
         const posNuevaLista = new Map(filtered.map((x, i) => [x.idMel, i]));
         const inicioPagina = (currentPage - 1) * PAGE_SIZE;
         const finPagina = inicioPagina + PAGE_SIZE;
-        const durLista = animacionOrdenLenta ? duracionOrden : FLIP_DUR;
-        const easeLista = animacionOrdenLenta ? ORDEN_ANIM_EASE : FLIP_EASE;
-        // Como una cinta: si las que se van salen sobre todo por abajo, las que
-        // llegan entran por arriba siguiéndolas (y al revés). Si no, cada una
-        // entra por donde venía. Sin esto, al invertir el orden se cruzaban.
+        const durLista = animacionOrdenLenta ? duracionOrden : cambioDePagina ? PAGINA_DUR : FLIP_DUR;
+        const easeLista = animacionOrdenLenta ? ORDEN_EASE_LLEGAN : FLIP_EASE;
+        const easeSeVan = animacionOrdenLenta ? ORDEN_EASE_SE_VAN : FLIP_EASE;
         // Dos movimientos según lo que haya pasado (D-334): si es el MISMO
-        // conjunto de eventos en otro orden (ordenar, pasar de página), la
-        // tira vertical; si el conjunto ha cambiado (buscar, mover los años),
+        // conjunto de eventos en otro orden (ordenar, pasar de página), cada
+        // fila viaja de su sitio viejo al nuevo (D-362); si el conjunto ha cambiado (buscar, mover los años),
         // las que se van se meten por debajo de la de encima y las que llegan
         // salen de debajo de ella.
         const mismoConjunto = !!ordenListaPrevio && ordenListaPrevio.pos.size === posNuevaLista.size
           && [...posNuevaLista.keys()].every((id) => ordenListaPrevio.pos.has(id));
-        const salidaDe = (id) => (mismoConjunto ? salidaFila(id, posNuevaLista, inicioPagina, finPagina) : 'debajo');
-        const idsPaginaNueva = new Set(paginated.map((x) => x.idMel));
-        let salenAbajo = 0, salenArriba = 0;
-        oldRowRects.forEach((_, id) => {
-          if (idsPaginaNueva.has(id)) return;
-          const d = salidaDe(id);
-          if (d === 'abajo') salenAbajo++; else if (d === 'arriba') salenArriba++;
-        });
-        const entradaDe = (id) => {
-          if (!mismoConjunto) return 'debajo';
-          const propia = entradaFila(id);
-          if (propia === 'debajo') return 'debajo';
-          if (salenAbajo > salenArriba) return 'arriba';
-          if (salenArriba > salenAbajo) return 'abajo';
-          return propia;
-        };
+        const salidaDe = (id) => (mismoConjunto ? posNuevaLista.get(id) : undefined);
+        const entradaDe = (id) => (mismoConjunto ? ordenListaPrevio.pos.get(id) : undefined);
+        const inicioPrevio = ordenListaPrevio ? ordenListaPrevio.inicio : 0;
 
-        // Mismo truco que en la galería, y por el mismo motivo: el scroll se pone
-        // a cero DESPUÉS de apuntar las posiciones viejas y ANTES de medir las
-        // nuevas, así que el desplazamiento del scroll entra dentro del salto que
-        // calcula el FLIP y las filas suben reordenándose de una sola vez.
-        if (animacionOrdenLenta) {
-          const listaScroller = document.getElementById('list-mobile-cards');
-          if (listaScroller) listaScroller.scrollTop = 0;
+        // Al ordenar o pasar de página se vuelve arriba, y se hace AQUÍ: después
+        // de apuntar las posiciones viejas y antes de medir las nuevas. Lo que
+        // sube el scroll se descuenta de las viejas, así que cada fila arranca
+        // del punto de la pantalla donde se la estaba viendo. Hecho después del
+        // pintado (como estaba al pasar de página), lo que se animaba quedaba
+        // fuera de la vista y solo se veía un corte (D-362).
+        if (animacionOrdenLenta || cambioDePagina) {
+          let subido = 0;
+          ['list-table-wrapper', 'list-mobile-cards'].forEach((id) => {
+            const sc = document.getElementById(id);
+            if (!sc || !sc.scrollTop) return;
+            subido += sc.scrollTop;
+            sc.scrollTop = 0;
+          });
+          oldRowRects.forEach((r) => { r.top -= subido; });
         }
+        cambioDePagina = false;
 
         // El FLIP se reproduce por separado para la tabla y para las tarjetas de
         // móvil, y cada uno JUSTO DESPUÉS de que su contenedor se haya
@@ -4232,9 +4180,7 @@ const tags = [
             if (oldRect) {
               const deltaY = oldRect.top - (el.getBoundingClientRect().top - baseNueva.top);
               if (Math.abs(deltaY) > 1) {
-                el.style.transition = 'none';
-                el.style.transform = `translateY(${deltaY}px)`;
-                toPlay.push(el);
+                toPlay.push([el, deltaY]);
               }
             } else if (oldRowRects.size > 0) {
               // Solo se tratan como "nuevas" cuando hay un render anterior con
@@ -4247,46 +4193,17 @@ const tags = [
             }
           });
 
-          // Reordenando, las filas SIN pareja entran en cascada en vez de dar el
-          // parpadeo corto de `list-row-intro`.
-          //
-          // En la galería el truco es nombrar por hueco: como cada cartel mide
-          // distinto, el hueco 3 cae en otro píxel al reordenar y las cajas
-          // viajan de verdad. En la Lista ese truco no sirve para nada: todas las
-          // filas miden lo mismo, así que el hueco 3 está en el MISMO píxel antes
-          // y después y no habría nada que animar. Lo único que puede moverse son
-          // las filas que existían antes en otro sitio; para el resto, la cascada
-          // es lo que hace que el cambio se lea como un gesto y no como un corte.
-          // Las que llegan entran deslizándose: en la tira al ordenar, desde
-          // debajo de la de encima al buscar (D-324, D-334). Antes: fundido en
-          // cascada al ordenar, despliegue con fundido al filtrar.
+          // Las que llegan entran deslizándose: desde su sitio viejo al ordenar
+          // o pasar de página, desde debajo de la de encima al buscar (D-334, D-362).
           if (aEntrar.length > 0) {
-            meterLlegadas(aEntrar.map((el) => ({ fila: el, dir: entradaDe(el.dataset.id) })), scrollerLista, durLista, easeLista, oldRowRects);
+            meterLlegadas(aEntrar.map((el) => ({ fila: el, i: entradaDe(el.dataset.id) })), scrollerLista, durLista, easeLista, oldRowRects, inicioPrevio);
           }
 
-          if (toPlay.length === 0) return;
-          if (listaSinMovimiento()) {
-            toPlay.forEach((el) => { el.style.transition = ''; el.style.transform = ''; });
-            return;
-          }
-          // Fuerza el cálculo de layout para que el transform invertido quede
-          // comprometido antes de quitarlo. Sin esto no hay transición: el
-          // navegador funde los dos estados en un solo recálculo y no anima nada.
-          void toPlay[0].offsetHeight;
-          // Viniendo del botón de ordenación se alarga, igual que en la galería y
-          // con los mismos dos valores: allí el movimiento ES el contenido, no un
-          // efecto secundario de haber filtrado.
-          // Misma respiración que la galería (D-252): FLIP_DUR/FLIP_EASE.
-          const dur = animacionOrdenLenta ? duracionOrden : FLIP_DUR;
-          const ease = animacionOrdenLenta ? ORDEN_ANIM_EASE : FLIP_EASE;
-          requestAnimationFrame(() => {
-            toPlay.forEach((el) => {
-              el.style.transition = `transform ${dur}ms ${ease}`;
-              el.style.transform = '';
-            });
-            setTimeout(() => {
-              toPlay.forEach((el) => { el.style.transition = ''; el.style.transform = ''; });
-            }, dur + 20);
+          if (listaSinMovimiento()) return;
+          // Viniendo del botón de ordenación o de una cabecera se alarga, igual
+          // que en la galería: allí el movimiento ES el contenido.
+          toPlay.forEach(([el, dy]) => {
+            vuelosLista.push(el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: durLista, easing: easeLista }));
           });
         };
 
@@ -4409,9 +4326,9 @@ const tags = [
             if (filasConservadas.has(id)) { encimaTabla = tr; return; }
             delete tr.dataset.id;
             const f = hacerFantasmaFila(tr, oldRowRects.get(id), scrollerTabla);
-            if (f) fantasmasTabla.push({ fila: f, dir: salidaDe(id), borde: encimaTabla ? encimaTabla.getBoundingClientRect().bottom : null });
+            if (f) fantasmasTabla.push({ fila: f, i: salidaDe(id), borde: encimaTabla ? encimaTabla.getBoundingClientRect().bottom : null });
           });
-          sacarFantasmas(fantasmasTabla, scrollerTabla, durLista, easeLista, oldRowRects);
+          sacarFantasmas(fantasmasTabla, scrollerTabla, durLista, easeSeVan, inicioPagina);
 
           // FLIP "play" step: rows that existed before (matched by id) get
           // slid from their old position to the new one; rows that are
@@ -4506,10 +4423,10 @@ const tags = [
             // construye una fresca y listo.
             delete f.dataset.id;
             const g = hacerFantasmaFila(f, oldRowRects.get(id), scrollerTarjetas);
-            if (g) fantasmasTarjetas.push({ fila: g, dir: salidaDe(id), borde: encimaTarjeta ? encimaTarjeta.getBoundingClientRect().bottom : null });
+            if (g) fantasmasTarjetas.push({ fila: g, i: salidaDe(id), borde: encimaTarjeta ? encimaTarjeta.getBoundingClientRect().bottom : null });
           });
           // Las que se van, deslizándose en bloque por el borde (D-324).
-          sacarFantasmas(fantasmasTarjetas, scrollerTarjetas, durLista, easeLista, oldRowRects);
+          sacarFantasmas(fantasmasTarjetas, scrollerTarjetas, durLista, easeSeVan, inicioPagina);
           // Aquí, y no arriba con la tabla: hasta esta línea las tarjetas nuevas
           // no existían.
           if (isListVisible) reproducirFlip(Array.from(mobileListItems.children));
@@ -4584,40 +4501,15 @@ const tags = [
     animacionOrdenLenta = false;
   }
 
-  function triggerTableBounceAnimation() {
-    const tableWrapper = document.getElementById('list-table-wrapper');
-    const mobileCards = document.getElementById('list-mobile-cards');
-    const listBody = document.getElementById('list-table-body');
-    const target = (tableWrapper && !tableWrapper.classList.contains('hidden')) ? tableWrapper : (mobileCards || listBody);
-    if (target) {
-      target.classList.remove('animate-table-bounce');
-      void target.offsetWidth; // Force reflow
-      target.classList.add('animate-table-bounce');
-      setTimeout(() => {
-        target.classList.remove('animate-table-bounce');
-      }, 500);
-    }
-  }
-
   function handlePaginationNav(newPage) {
     currentPage = newPage;
+    cambioDePagina = true;   // sube al principio y mueve las filas en el mismo gesto (D-362)
     syncState();
     filterArchives();
-
-    // Reset container scroll position so top items are displayed
-    const tableWrapper = document.getElementById('list-table-wrapper');
-    if (tableWrapper) tableWrapper.scrollTop = 0;
-    const mobileCards = document.getElementById('list-mobile-cards');
-    if (mobileCards) mobileCards.scrollTop = 0;
-    const viewLista = document.getElementById('view-lista');
-    if (viewLista) viewLista.scrollTop = 0;
 
     // Smooth scroll page view up to content area
     const cv = document.getElementById('content-views');
     if (cv) cv.scrollIntoView({ behavior: 'smooth' });
-
-    // Trigger subtle bounce visual cue indicating table items updated
-    triggerTableBounceAnimation();
   }
 
   // Pagination click handlers — called from initHomePage()
@@ -4733,6 +4625,9 @@ const tags = [
         panel.classList.remove('active');
       }
     });
+
+    // Antes de remedir: puede repintar la galería, ya visible.
+    if (viewName === 'galería') galeriaACronologico();
 
     // Tarjetas reconstruidas (búsqueda/filtro/orden) mientras la galería
     // estaba oculta tras otra pestaña miden clientWidth=0 en ese momento:
@@ -7426,6 +7321,35 @@ const tags = [
     } catch (e) {}
   }
 
+  // En ordenador, la Galería va SIEMPRE en cronológico, de antiguo a nuevo
+  // (D-363): el orden de una columna de la Lista no la sigue, porque aquí no hay
+  // botón con que quitarlo. La búsqueda y los años sí se conservan. El corte es
+  // el de `BotonOrden.astro`: por debajo de 440px hay botón y el orden manda.
+  function galeriaACronologico() {
+    if (!window.matchMedia('(min-width: 440px)').matches) return;
+    if (!currentSortCol && ordenActual() === 'asc') return;
+    cancelarVuelta();
+    // El orden servido y no `aplicarOrden('fecha')`: ordenar es acumulativo, y
+    // los eventos del mismo día conservarían el orden de la columna anterior.
+    const pos = new Map(initialArchives.map((x, i) => [x.idMel, i]));
+    archives.sort((a, b) => (pos.get(a.idMel) ?? Infinity) - (pos.get(b.idMel) ?? Infinity));
+    _s.archives = archives;
+    guardarSecuenciaDeLaSesion();
+    currentSortCol = null;
+    currentSortDir = 'asc';
+    currentPage = 1;
+    galleryVisibleCount = PAGE_SIZE;
+    try {
+      sessionStorage.removeItem('mel-sort-state');
+      sessionStorage.removeItem('mel-orden-galeria');
+    } catch (e) {}
+    syncState();
+    updateSortHeaderIcons();
+    const galeria = document.getElementById('view-galería');
+    if (galeria) galeria.scrollTop = 0;
+    filterArchives(false);
+  }
+
   // Baraja el archivo entero, Fisher-Yates, y lo deja como secuencia de la
   // sesión. Cada pulsación da un orden NUEVO: el propietario prefirió que
   // barajar sorprenda a que devuelva el orden con el que se entró.
@@ -7476,7 +7400,11 @@ const tags = [
     const galeria = document.getElementById('view-galería');
     if (galeria && !galeria.classList.contains('hidden')) return galeria;
     const lista = document.getElementById('view-lista');
-    if (lista && !lista.classList.contains('hidden')) return document.getElementById('list-mobile-cards');
+    if (lista && !lista.classList.contains('hidden')) {
+      // La tabla o las tarjetas: la que tenga caja a este ancho.
+      const tabla = document.getElementById('list-table-wrapper');
+      return tabla && tabla.offsetHeight ? tabla : document.getElementById('list-mobile-cards');
+    }
     return null;
   }
   // Ease-in-out, pero de los pronunciados. Los dos números que importan son el
@@ -7676,6 +7604,15 @@ const tags = [
       : `${sinUbicar} eventos no se muestran en el mapa`;
   }
 
+  function medirDuracionOrden() {
+    const scroller = scrollerActivo();
+    const distancia = scroller ? scroller.scrollTop : 0;
+    duracionOrden = Math.min(
+      ORDEN_ANIM_MS_MAX,
+      Math.round(ORDEN_ANIM_MS_BASE + distancia * ORDEN_MS_POR_PX)
+    );
+  }
+
   function avanzarOrden() {
     // Elegir un orden nuevo deja de ser "estoy volviendo de una ficha": si la
     // vuelta siguiera viva se saltaría la transición y el cambio ocurriría en un
@@ -7685,12 +7622,7 @@ const tags = [
     // Se mide AQUÍ, antes de nada: el scroll se pone a cero dentro de
     // performDOMUpdates, así que a partir de ese momento la distancia ya se ha
     // perdido y no habría con qué calcular.
-    const scroller = scrollerActivo();
-    const distancia = scroller ? scroller.scrollTop : 0;
-    duracionOrden = Math.min(
-      ORDEN_ANIM_MS_MAX,
-      Math.round(ORDEN_ANIM_MS_BASE + distancia * ORDEN_MS_POR_PX)
-    );
+    medirDuracionOrden();
 
     // Del ciclo VIGENTE, que no siempre es el de tres: con una búsqueda activa
     // el barajado no se ofrece (ver siguienteOrden).
@@ -7743,8 +7675,11 @@ const tags = [
 
     updateSortHeaderIcons();
 
-    // Re-render starting at page 1
+    // Re-render starting at page 1. Mismo gesto que el botón de ordenar (D-362):
+    // vuelve arriba y con el mismo compás.
+    medirDuracionOrden();
     currentPage = 1;
+    animacionOrdenLenta = true;
     filterArchives();
   }
 
