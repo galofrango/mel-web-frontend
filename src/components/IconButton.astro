@@ -10,15 +10,31 @@
  * Los colores de cada estado viven en `lib/ds.ts` (D-358).
  *
  * Tallas: 48 (icono de 32) y 40 (icono de 24). Iconos Material (Icon.astro).
+ *
+ * `shadow`: la propiedad «Shadow» del Button de Figma (D-361). Lleva
+ * `Effects/Shadow/Button Tinted` en reposo, hover y foco; Figma la quita al
+ * pulsar y en desactivado.
+ *
+ * Si un botón cambia de icono (el de ordenar lleva tres y enseña uno), los
+ * iconos entran por el hueco (slot) en lugar de por `icon`. El botón sigue
+ * siendo este: nada de botones montados por piezas.
+ *
+ * Los atributos que no son props (`data-*`, `type`…) pasan tal cual al botón.
  */
 import Icon from './Icon.astro';
-import { PHANTOM_ESTADOS, PRIMARIO_ESTADOS } from '../lib/ds';
+import { PHANTOM_ESTADOS, PHANTOM_ROJO_ESTADOS, PRIMARIO_ESTADOS, SOMBRA_BOTON } from '../lib/ds';
 
 interface Props {
-  icon: string;
+  icon?: string;
+  shadow?: boolean;
   size?: 48 | 40;
+  // 48 en móvil y 40 desde `lg` (la X del menú lateral: a 48 se veía enorme en
+  // escritorio). Solo esa combinación, que es la única que se usa.
+  sizeLg?: 40;
   type?: 'primary' | 'phantom';
   variant?: 'ghost' | 'outline'; // Legacy mapping
+  // Color del Ghost en Figma: Tinted (por defecto) o Red.
+  color?: 'tinted' | 'red';
   class?: string;
   id?: string;
   'aria-label'?: string;
@@ -31,13 +47,17 @@ interface Props {
 const {
   icon,
   size = 40,
+  sizeLg,
   type: propType,
   variant,
+  color = 'tinted',
   class: className = '',
   id,
   'aria-label': ariaLabel,
   instantaneo = false,
-  href
+  shadow = false,
+  href,
+  ...rest
 } = Astro.props;
 
 // Determine final DS type
@@ -45,33 +65,40 @@ const finalType = propType || (variant === 'ghost' ? 'phantom' : 'primary');
 
 // Tallas de Figma (D-359): 48 con Icon/32 y 40 con Icon/24. La de 24 se retiró:
 // donde iba, Figma pone ahora el icono suelto.
-const sizeClasses = size === 48 ? 'w-12 h-12' : 'w-10 h-10';
+const encoge = size === 48 && sizeLg === 40;
+const sizeClasses = encoge ? 'w-12 h-12 lg:w-10 lg:h-10' : size === 48 ? 'w-12 h-12' : 'w-10 h-10';
 const iconSize = size === 48 ? 32 : 24;
+// El icono lleva su tamaño en línea (Icon.astro); `!` para poder bajarlo a 24
+// (Regular, no Medium) desde `lg`.
+const iconClass = encoge ? 'lg:!text-[24px] lg:!font-normal' : '';
 
 // Tokens de estado (Resting/Hover/Pressed según Figma 111:3929). Viven en
-// `lib/ds.ts` y no aquí porque MenuItem.astro necesita los mismos y no puede
-// usar este componente — ver el comentario de ese fichero.
+// `lib/ds.ts` y no aquí porque EmptyState.astro (botón con texto) usa los
+// mismos.
 const variantClasses = finalType === 'primary'
   ? `${PRIMARIO_ESTADOS} backdrop-blur-[2px]`
-  : `bg-transparent ${PHANTOM_ESTADOS}`;
+  : `bg-transparent ${color === 'red' ? PHANTOM_ROJO_ESTADOS : PHANTOM_ESTADOS}`;
+const shadowClasses = shadow ? SOMBRA_BOTON : '';
 ---
 
 {href ? (
   <a
     id={id}
     href={href}
-    class={`flex items-center justify-center cursor-pointer transition-all duration-200 shrink-0 no-underline ${sizeClasses} ${variantClasses} ${className}`}
+    class={`flex items-center justify-center cursor-pointer transition-all duration-200 shrink-0 no-underline ${sizeClasses} ${variantClasses} ${shadowClasses} ${className}`}
     aria-label={ariaLabel}
+    {...rest}
   >
-    <Icon icon={icon} size={iconSize} />
+    {icon ? <Icon icon={icon} size={iconSize} class={iconClass} /> : <slot />}
   </a>
 ) : (
   <button
     id={id}
-    class={`flex items-center justify-center cursor-pointer transition-all duration-200 shrink-0 rounded-none ${sizeClasses} ${variantClasses} ${className}`}
+    class={`flex items-center justify-center cursor-pointer transition-all duration-200 shrink-0 rounded-none ${sizeClasses} ${variantClasses} ${shadowClasses} ${className}`}
     aria-label={ariaLabel}
     data-mel-instantaneo={instantaneo ? '' : undefined}
+    {...rest}
   >
-    <Icon icon={icon} size={iconSize} />
+    {icon ? <Icon icon={icon} size={iconSize} class={iconClass} /> : <slot />}
   </button>
 )}

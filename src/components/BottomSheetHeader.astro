@@ -8,10 +8,8 @@
  * IMPORTANTE — nada en este sitio tiene esquinas redondeadas: ni el tirador ni
  * el panel. El único recurso decorativo del borde superior es este pliegue.
  *
- * El pliegue es una CAPA CLARA superpuesta (dog-ear), NO un recorte del sheet:
- * si recortáramos la esquina se vería el DIM oscuro por el hueco (parecía un
- * agujero, no papel). Al pintar un triángulo claro con la sombra del doblez,
- * se lee como esquina de papel doblada sobre cualquier fondo.
+ * El pliegue son dos piezas: el sheet lleva la esquina CORTADA (clip-path) y
+ * aquí se pinta la solapa doblada hacia dentro con su sombra plana (D-361).
  *
  * Escala en horizontal sin límite (`w-full`): el pliegue mantiene su tamaño
  * fijo en la esquina en vez de deformarse con el ancho.
@@ -40,12 +38,21 @@ const { notch = 40, height = 56, handleId, closeId, class: className = '' } = As
   data-node-id="269:11222"
   data-name="Bottom Sheet Header"
 >
-  <!-- El pliegue NO se pinta aquí: la esquina superior derecha va simplemente
-       CORTADA en el propio sheet (clip-path, ver la media query de
-       #map-side-panel). Se intentó emular el doblez del diseño de tres maneras
-       (triángulo más oscuro, más claro, y del mismo color con sombra) y ninguna
-       convencía; queda pendiente resolverlo con una imagen de cabecera para
-       claro y oscuro — ver "Ideas Pendientes" en roadmap.md. -->
+  <!-- Pliegue (D-361): el componente «Pliegue» de Figma (1636:88780), en la
+       esquina que el sheet lleva cortada (clip-path, ver #map-side-panel). Es la
+       solapa doblada hacia dentro: un triángulo del mismo color que el sheet y,
+       debajo, su sombra plana `Effects/Shadow/Surface`, sin desenfoque. La sombra
+       vieja con desenfoque está oculta en Figma y no se pinta. Coordenadas de
+       Figma: el componente mide 44 y la sombra asoma 4 a la izquierda y abajo. En
+       oscuro la sombra es del color del sheet, así que solo se ve el corte. -->
+  <svg
+    class="absolute top-0 right-0 pointer-events-none"
+    width="48" height="48" viewBox="-4 0 48 48" aria-hidden="true"
+    data-node-id="1636:88780" data-name="Pliegue"
+  >
+    <polygon points="-4,48 4,4 44,40 39,40" fill="var(--mel-shadow-surface)" />
+    <polygon points="4,0 4,40 44,40" fill="var(--mel-surface-close)" />
+  </svg>
 
   <!-- Tirador: rectángulo recto (SIN redondear), color borde. -->
   <div

@@ -3,7 +3,7 @@
  *
  * Nace de un desajuste real: al cambiar el pulsado del botón phantom (Figma
  * 111:3934, de "el icono cambia de color" a "una placa detrás"), el cambio se
- * aplicó en `IconButton.astro` y `MenuItem.astro` se quedó atrás — pintaba los
+ * aplicó en `IconButton.astro` y `MenuItem.astro` (hoy ya un IconButton) se quedó atrás — pintaba los
  * mismos tokens a mano porque no puede anidar el componente (ver abajo). Dos
  * copias, una actualizada. Aquí hay una sola.
  *
@@ -13,10 +13,8 @@
  * generaría esa utilidad y la clase quedaría escrita en el HTML sin ningún CSS
  * detrás. Es el fallo clásico de este framework, y es silencioso.
  *
- * - `PHANTOM_ESTADOS`: para cuando el propio elemento es el botón.
- * - `PHANTOM_ESTADOS_GRUPO`: para cuando el botón es un ANCESTRO con `.group` y
- *   este elemento es solo su hueco de icono. Pasa en `MenuItem`, que ya es un
- *   `<button>` con su texto: meterle dentro otro `<button>` es HTML inválido.
+ * (`PHANTOM_ESTADOS_GRUPO`, la versión para un hueco de icono dentro de otro
+ * botón, se borró en D-361: el botón de menú ya es un IconButton de verdad.)
  *
  * D-358 — Los estados son los del componente «Button» de Figma (111:3929), uno
  * a uno: `PRIMARIO_ESTADOS` = Filled Tinted (hover y pulsado oscurecen o aclaran
@@ -26,9 +24,6 @@
  * lado, sin sombra («hasta nueva orden») y con el anillo de foco `.mel-foco`
  * (global.css). Para cambiar un color de botón: aquí o en el token, nunca en
  * cada componente.
- *
- * `PHANTOM_ESTADOS_GRUPO` NO se ha tocado: es el hueco de icono del Menu Item,
- * que en Figma es otro componente con sus propios estados.
  *
  * `.mel-pulsado` es el pulsado que SOBREVIVE al dedo (ver `Layout.astro`): en un
  * teléfono, `:active` se suelta al levantar el dedo, así que si la acción tarda
@@ -43,13 +38,26 @@ export const PHANTOM_ESTADOS =
   '[&.mel-pulsado]:bg-mel-bg-tinted-ghost [&.mel-pulsado]:text-mel-text-default ' +
   'disabled:bg-transparent disabled:text-mel-text-disabled disabled:cursor-default mel-foco';
 
-export const PHANTOM_ESTADOS_GRUPO =
-  'text-mel-text-tinted group-hover:text-mel-text-red ' +
-  'group-active:bg-mel-surface-mid group-active:text-mel-text-tinted ' +
-  'group-[.mel-pulsado]:bg-mel-surface-mid group-[.mel-pulsado]:text-mel-text-tinted';
+// Ghost Red (D-361): la X de una búsqueda fijada, en rojo para que no se olvide
+// que hay un filtro puesto. Placa `bg-red-ghost` en hover y pulsado.
+export const PHANTOM_ROJO_ESTADOS =
+  'text-mel-text-red border border-transparent ' +
+  'hover:bg-mel-bg-red-ghost hover:text-mel-text-red-hover ' +
+  'active:bg-mel-bg-red-ghost active:text-mel-text-red-pressed ' +
+  '[&.mel-pulsado]:bg-mel-bg-red-ghost [&.mel-pulsado]:text-mel-text-red-pressed ' +
+  'disabled:bg-transparent disabled:text-mel-text-disabled disabled:cursor-default mel-foco';
 
 export const PRIMARIO_ESTADOS =
   'bg-mel-bg-tinted text-mel-text-on-tinted border border-transparent ' +
   'hover:bg-mel-bg-tinted-hover ' +
   'active:bg-mel-bg-tinted-pressed [&.mel-pulsado]:bg-mel-bg-tinted-pressed ' +
   'disabled:bg-mel-bg-disabled disabled:text-mel-text-disabled disabled:cursor-default mel-foco';
+
+/**
+ * Propiedad «Shadow=Yes» del Button de Figma (D-361): `Effects/Shadow/Button
+ * Tinted` (-4 4 0) en reposo, hover y foco; sin sombra al pulsar ni desactivado.
+ * La usa `IconButton` con `shadow`.
+ */
+export const SOMBRA_BOTON =
+  'shadow-[-4px_4px_0_var(--mel-shadow-tinted)] ' +
+  'active:shadow-none [&.mel-pulsado]:shadow-none disabled:shadow-none';

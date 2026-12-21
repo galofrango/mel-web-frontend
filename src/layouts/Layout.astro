@@ -85,7 +85,7 @@ const canonica = Astro.response.status === 404 ? null : new URL(Astro.url.pathna
     <Font cssVariable="--font-lora" preload={[{ subset: 'latin' }]} />
     <!-- Iconos (D-359): 9 KB, precargados para que no haya un hueco al pintar
          los botones (la fuente es `block`: hasta que llega no se ve el icono). -->
-    <link rel="preload" href="/vendor/material-symbols-sharp-v388/mel-iconos.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/vendor/material-symbols-sharp-v388-21/mel-iconos.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preconnect" href="https://maps.googleapis.com">
     <link rel="preconnect" href="https://maps.gstatic.com" crossorigin>
     <link rel="dns-prefetch" href="https://maps.googleapis.com">
@@ -588,8 +588,18 @@ const canonica = Astro.response.status === 404 ? null : new URL(Astro.url.pathna
         //  - La acción falla o tarda una barbaridad → reloj de seguridad.
         var PULSADO = 'mel-pulsado';
         var SEGURIDAD_MS = 4000;
+        // D-361: lo que NO cambia de página (ordenar, abrir el menú, compartir,
+        // modo oscuro…) se quedaba «pulsado» los 4 s del reloj, sin sombra, si
+        // nadie le había puesto `data-mel-instantaneo`. Ahora se mira a los
+        // 400 ms si ha empezado una navegación: si no, se suelta ahí; si sí, se
+        // queda hasta que llegue la página nueva (o el reloj de seguridad).
+        var COMPROBAR_MS = 400;
+        var navegando = false;
         var relojPulsado = null;
         var candidato = null;
+        // Astro lanza sus avisos en `document` y no suben a `window`.
+        document.addEventListener('astro:before-preparation', function () { navegando = true; });
+        addEventListener('beforeunload', function () { navegando = true; });
 
         function limpiarPulsado() {
           clearTimeout(relojPulsado);
@@ -631,12 +641,16 @@ const canonica = Astro.response.status === 404 ? null : new URL(Astro.url.pathna
             if (!bajoElDedo || !boton.contains(bajoElDedo)) return;
           }
           boton.classList.add(PULSADO);
-          relojPulsado = setTimeout(limpiarPulsado, SEGURIDAD_MS);
+          navegando = false;
+          relojPulsado = setTimeout(function () {
+            relojPulsado = navegando ? setTimeout(limpiarPulsado, SEGURIDAD_MS - COMPROBAR_MS) : null;
+            if (!navegando) limpiarPulsado();
+          }, COMPROBAR_MS);
         }, { passive: true });
 
-        ['astro:before-swap', 'astro:page-load', 'pageshow'].forEach(function (evento) {
-          addEventListener(evento, limpiarPulsado);
-        });
+        document.addEventListener('astro:before-swap', limpiarPulsado);
+        document.addEventListener('astro:page-load', limpiarPulsado);
+        addEventListener('pageshow', limpiarPulsado);
       })();
     </script>
   </head>

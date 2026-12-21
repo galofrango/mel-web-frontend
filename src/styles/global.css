@@ -86,10 +86,6 @@
 
   /* Elevaciones nombradas (todas derivan de --mel-shadow-rgb) */
   --mel-shadow-button: 0px 4px 8px rgb(var(--mel-shadow-rgb) / 0.32);
-  --mel-shadow-handle: 0px 4px 4px rgb(var(--mel-shadow-rgb) / 0.32);
-  --mel-shadow-menu: 0px 8px 32px rgb(var(--mel-shadow-rgb) / 0.24);
-  --mel-shadow-marker-active: 0px 4px 16px rgb(var(--mel-shadow-rgb) / 0.32);
-  --mel-shadow-flyer-label: 0px -4px 10px rgb(var(--mel-shadow-rgb) / 0.15);
 
   /* Effects de Figma (D-358): sombras geométricas del color de su dueño al 16%
      (`Effects/Shadow/Tinted`, `Effects/Shadow/Red`). Hoy las usan los
@@ -97,6 +93,11 @@
      `--mel-bg-red` ya cambian en `.dark`. */
   --mel-shadow-tinted: color-mix(in srgb, var(--mel-bg-tinted) 16%, transparent);
   --mel-shadow-red: color-mix(in srgb, var(--mel-bg-red) 16%, transparent);
+  /* `Effects/Shadow/Surface` (D-361): la sombra plana de las superficies que
+     se superponen a la página (menú lateral, panel del local en escritorio).
+     Se usa como `box-shadow: -8px 8px 0 var(--mel-shadow-surface)`. TINTED 300
+     al 40% de día; de noche, TINTED 950 al 40% (bloque `.dark`). */
+  --mel-shadow-surface: color-mix(in srgb, var(--mel-primitive-tinted-300) 40%, transparent);
   /* Halos de Figma (D-360): el mismo dueño al 32% (`Effects/Halo/Cluster`,
      `Effects/Halo/Red`). Hoy solo los lleva el cluster del mapa. */
   --mel-halo-cluster: color-mix(in srgb, var(--mel-bg-cluster) 32%, transparent);
@@ -264,6 +265,9 @@
   --mel-bg-red-ghost: var(--mel-primitive-le-900);
   --mel-bg-soft-brown: var(--mel-primitive-tinted-400);
   --mel-bg-cluster: var(--mel-primitive-le-200);
+
+  /* Sombra de superficie (D-361), Figma `Effects/Shadow/Surface` en Dark. */
+  --mel-shadow-surface: color-mix(in srgb, var(--mel-primitive-tinted-950) 40%, transparent);
 
   /* Border */
   --mel-border-default: var(--mel-primitive-tinted-700);
@@ -458,46 +462,45 @@ label[for] {
 }
 button:disabled { cursor: not-allowed; }
 
-/* Figma Typographic style sheets helper utilities (responsive Mobile vs Desktop) */
-.typo-lead {
+/* Figma Typographic style sheets helper utilities (responsive Mobile vs Desktop)
+   D-361: son `@utility` de Tailwind y no clases sueltas, para poder cambiar de
+   estilo según el ancho escribiendo `lg:typo-h3` (el título del panel del mapa,
+   «Menú»): antes había que copiar los valores a mano en una regla aparte. Al
+   ser utilidades entran en la capa de Tailwind: comprobado que no hay ninguna
+   otra clase de tamaño o peso peleando con ellas en el mismo elemento. */
+@utility typo-lead {
   font-family: var(--font-sans);
   font-size: 17px;
   font-weight: 500;
   line-height: 28px;
   letter-spacing: -0.01em;
-}
-@media (min-width: 768px) {
-  .typo-lead {
-    font-size: 16px;
-    line-height: 28px;
+  @media (min-width: 768px) {
+      font-size: 16px;
+      line-height: 28px;
   }
 }
 
-.typo-body-sans {
+@utility typo-body-sans {
   font-family: var(--font-sans);
   font-size: 17px;
   font-weight: 400;
   line-height: 28px;
   letter-spacing: -0.01em;
-}
-@media (min-width: 768px) {
-  .typo-body-sans {
-    font-size: 16px;
-    line-height: 28px;
+  @media (min-width: 768px) {
+      font-size: 16px;
+      line-height: 28px;
   }
 }
 
-.typo-body-roman {
+@utility typo-body-roman {
   font-family: var(--font-serif);
   font-size: 16px;
   font-weight: 500;
   line-height: 24px;
   letter-spacing: 0.01em;
-}
-@media (min-width: 768px) {
-  .typo-body-roman {
-    font-size: 15px;
-    line-height: 24px;
+  @media (min-width: 768px) {
+      font-size: 15px;
+      line-height: 24px;
   }
 }
 
@@ -505,49 +508,43 @@ button:disabled { cursor: not-allowed; }
    marcado (escritos a pelo). Desde D-354 (04/12/2026) estas clases son la fuente
    de verdad de la escala y Figma las replica: «Device (Sizes)» para tamaño e
    interlineado, los estilos «MEL Typo» (en %) para el interletrado. */
-.typo-h0 {
+@utility typo-h0 {
   font-family: var(--font-sans);
   font-size: 40px;
   font-weight: 700;
   line-height: 40px;
   letter-spacing: -0.04em;
-}
-@media (min-width: 768px) {
-  .typo-h0 {
-    font-size: 49px;
-    line-height: 48px;
+  @media (min-width: 768px) {
+      font-size: 49px;
+      line-height: 48px;
   }
 }
 
-.typo-h1 {
+@utility typo-h1 {
   font-family: var(--font-sans);
   font-size: 32px;
   font-weight: 700;
   line-height: 40px;
   letter-spacing: -0.03em;
-}
-@media (min-width: 768px) {
-  .typo-h1 {
-    font-size: 39px;
-    line-height: 40px;
+  @media (min-width: 768px) {
+      font-size: 39px;
+      line-height: 40px;
   }
 }
 
-.typo-h2 {
+@utility typo-h2 {
   font-family: var(--font-sans);
   font-size: 28px;
   font-weight: 700;
   line-height: 32px;
   letter-spacing: -0.02em;
-}
-@media (min-width: 768px) {
-  .typo-h2 {
-    font-size: 31px;
-    line-height: 32px;
+  @media (min-width: 768px) {
+      font-size: 31px;
+      line-height: 32px;
   }
 }
 
-.typo-h4 {
+@utility typo-h4 {
   font-family: var(--font-sans);
   font-size: 20px;
   font-weight: 700;
@@ -562,7 +559,7 @@ button:disabled { cursor: not-allowed; }
    entre páginas o al pulsar el buscador (regla 10). Se probó con el escalado
    puesto y "Menú" salía visiblemente mayor que "Memoria Electrónica Leonesa".
    Cuando aparezca un H3 que sí deba escalar, esto se replantea. */
-.typo-h3 {
+@utility typo-h3 {
   font-family: var(--font-sans);
   font-size: 22px;
   font-weight: 700;
@@ -570,45 +567,39 @@ button:disabled { cursor: not-allowed; }
   letter-spacing: -0.02em;
 }
 
-.typo-caption {
+@utility typo-caption {
   font-family: var(--font-sans);
   font-size: 16px;
   font-weight: 500;
   line-height: 20px;
   letter-spacing: 0em;
-}
-@media (min-width: 768px) {
-  .typo-caption {
-    font-size: 14px;
-    line-height: 18px;
+  @media (min-width: 768px) {
+      font-size: 14px;
+      line-height: 18px;
   }
 }
 
-.typo-overline {
+@utility typo-overline {
   font-family: var(--font-sans);
   font-size: 13px;
   font-weight: 700;
   line-height: 16px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-}
-@media (min-width: 768px) {
-  .typo-overline {
-    font-size: 12px;
+  @media (min-width: 768px) {
+      font-size: 12px;
   }
 }
 
-.typo-button {
+@utility typo-button {
   font-family: var(--font-sans);
   font-size: 17px;
   font-weight: 700;
   line-height: 28px;
   letter-spacing: -0.01em;
-}
-@media (min-width: 768px) {
-  .typo-button {
-    font-size: 16px;
-    line-height: 28px;
+  @media (min-width: 768px) {
+      font-size: 16px;
+      line-height: 28px;
   }
 }
 
@@ -1340,7 +1331,7 @@ html::view-transition-new(mel-slider) {
    Se precarga en Layout.astro. */
 @font-face {
   font-family: 'MEL Iconos';
-  src: url('/vendor/material-symbols-sharp-v388/mel-iconos.woff2') format('woff2');
+  src: url('/vendor/material-symbols-sharp-v388-21/mel-iconos.woff2') format('woff2');
   font-weight: 400 500;
   font-style: normal;
   font-display: block;

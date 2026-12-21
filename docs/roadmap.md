@@ -100,6 +100,7 @@
 
 ## Ideas Pendientes (sin compromiso)
 
+- **Panel del local: foto del local y compartir** (propietario, 21/12/2026, para más adelante): una foto del local en su panel, y el botón de compartir el local que ya asoma en Figma («Page Header» Overlay, 341:25521: compartir arriba a la derecha). Compartir enlazaría a la portada con `?view=mapa&location=…`, que ya abre ese panel.
 - **Animaciones e interacción — lista de trabajo del propietario (02/10/2026)**. Orden propuesto: I1 → T1 → T3 → I7 → T2/T4 → T5 → T6/T7.
   - **T1** Lista y panel del local → ficha: que el cartel viaje como desde la galería (la etiqueta de transición solo en la miniatura tocada y en el momento del toque; regla 2 y regla 15 intactas). **Hecho en prueba (D-308)**: solo el cartel (el propietario quitó la fecha y luego el título).
   - **T2** La animación de las tarjetas de la Lista «parece una interpolación»: fundidos muy evidentes; el propietario quiere menos fundido y tarjetas que se muevan de verdad hasta su sitio. Pasa siempre. **En prueba (D-324 + D-334)**: al ordenar o pasar de página, una tira vertical sin fundidos; al buscar o mover los años, las filas se meten debajo de la de encima y salen de debajo de ella, con un fundido corto.
@@ -196,7 +197,9 @@
   - **¿Se puede acotar la ampliación máxima?** Sí: `font-size: min(1.375rem, 30px)` escala hasta ese techo y ahí se para, y `clamp()` permite suelo y techo. Sirve para que un slider o un toggle no se descuadren. Pero conviene decirlo claro: **poner techo es renunciar a parte del beneficio** — quien necesita el 200% se queda sin él. Mejor techo alto y componentes que aguanten, que techo bajo.
   - Alcance: solo tipografía; bordes y espaciados se quedan en `px` (la regla 9 del proyecto avisa de que están calibrados a mano). Merece su propia sesión con repaso visual completo, empezando por slider y toggles, que son los que más pueden sufrir.
 
-- **Pliegue de papel del bottom sheet como imagen**: la cabecera del bottom
+- ~~**Pliegue de papel del bottom sheet como imagen**~~ — **resuelto sin imagen
+  en D-361** con el componente «Pliegue» de Figma (dos triángulos planos). Nota
+  original: la cabecera del bottom
   sheet (Figma 656:70560) lleva una esquina doblada que no se ha conseguido
   emular en CSS de forma convincente. Hoy queda solo el corte de la esquina
   (`clip-path`), sin doblez. El propietario propone resolverlo aportando la

@@ -98,7 +98,7 @@ Los datos se mapean por índice de columna (`c[n]`). Propiedades resultantes en 
 | `c[2]` | `urlDrive` | URL de Google Drive de la imagen (`/file/d/ID/view`) |
 | `c[3]` | `fecha` | Fecha (formato DD/MM/YYYY) |
 | `c[4]` | `lugar` | Nombre del local o espacio |
-| `c[5]` | `localidad` | Localidad / barrio |
+| `c[5]` | `localidad` | Localidad (pueblo o ciudad; la hoja no lleva barrios) |
 | `c[6]` | `coordenadas` | Coordenadas para el mapa |
 | `c[7]` | `artistas` | Artistas del cartel |
 | `c[8]` | `organiza` | Promotor / organizador |

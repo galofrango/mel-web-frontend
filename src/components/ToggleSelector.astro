@@ -7,16 +7,20 @@ interface Props {
 
 const { class: className = "" } = Astro.props;
 ---
-<!-- D-358 (Figma «Toggle Selector V1»): sin grabado interior, sin borde y sin
-     sombra en la pieza activa. En su lugar, un trazo EXTERIOR de 4px del mismo
-     color del fondo (en Figma, `Surface/Mid` 4px «Outside»): `outline` y no
-     `border` porque no ocupa sitio, igual que el trazo exterior de Figma. -->
+<!-- D-358 (Figma «Toggle Selector V1», 223:5400): sin grabado interior, sin
+     borde y sin sombra en la pieza activa. Hubo un trazo exterior de 4px del
+     color del fondo (`outline`), copiado del trazo «Outside» de Figma; ese trazo
+     está OCULTO en Figma y se quitó en D-361. Rayas de 32 de alto,
+     centradas (8 arriba y 8 abajo): se probaron de arriba abajo y el
+     propietario las prefirió sin llegar a los bordes; maestro 223:5400 y copias
+     ya así en Figma. La raya pegada a la opción activa se oculta
+     (en Figma esa raya está oculta): la lee el CSS del `data-active` que pone
+     el script de la portada al cambiar de vista. -->
 <div 
   class:list={[
     "toggle-selector relative flex items-center bg-mel-surface-mid select-none h-[48px] w-full min-w-[320px]",
     className
   ]}
-  style="outline: 4px solid var(--mel-surface-mid);"
   id="toggle-selector-container"
   data-node-id="Toggle Selector V1"
 >
@@ -30,12 +34,20 @@ const { class: className = "" } = Astro.props;
   <ToggleButton label="Galería" active={true} dataView="galería" class="z-10" />
   
   <!-- Divider 1 -->
-  <div class="h-[32px] w-px bg-mel-border-default shrink-0 z-0"></div>
+  <div class="toggle-divisor h-8 w-px bg-mel-border-default shrink-0 z-0"></div>
   
   <ToggleButton label="Mapa" active={false} dataView="mapa" class="z-10" />
   
   <!-- Divider 2 -->
-  <div class="h-[32px] w-px bg-mel-border-default shrink-0 z-0"></div>
+  <div class="toggle-divisor h-8 w-px bg-mel-border-default shrink-0 z-0"></div>
   
   <ToggleButton label="Lista" active={false} dataView="lista" class="z-10" />
 </div>
+
+<!-- Global: el botón lo pinta ToggleButton y no lleva la marca de este componente. -->
+<style is:global>
+  .toggle-selector .toggle-btn[data-active="true"] + .toggle-divisor,
+  .toggle-selector .toggle-divisor:has(+ .toggle-btn[data-active="true"]) {
+    visibility: hidden;
+  }
+</style>

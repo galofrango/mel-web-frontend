@@ -1,0 +1,241 @@
+---
+/**
+ * Boton.astro — el «Button» de Figma (111:3929) con TEXTO (`Icon only=No`).
+ * El de solo icono es `IconButton.astro`; los dos son el mismo componente de
+ * Figma y comparten los estados de `lib/ds.ts` (D-358, D-361).
+ *
+ * - `variant="filled"` (Filled Tinted): estado vacío, Escríbenos.
+ * - `variant="outline"` (Outline Tinted): borde y texto tinted; en hover, la
+ *   MANCHA DE TINTA roja (D-333), que en Figma es la capa «Tinta» del estado
+ *   Hover; al pulsar, fondo rojo. Compartir de la ficha.
+ *
+ * Tallas de Figma: 48 (relleno 24) y 40 (relleno 16). El borde de 1px va DENTRO
+ * en Figma y aquí suma, así que el relleno es 1px menor (23 y 15). Texto Lead e
+ * icono de 20 DETRÁS del texto, a 8. `shadow` = «Shadow=Yes» (`SOMBRA_BOTON`).
+ * `href` lo pinta como enlace. Los atributos sueltos (`data-*`, `target`…)
+ * pasan tal cual.
+ */
+import Icon from './Icon.astro';
+import { PRIMARIO_ESTADOS, SOMBRA_BOTON } from '../lib/ds';
+
+interface Props {
+  label: string;
+  icon?: string;
+  variant?: 'filled' | 'outline';
+  size?: 48 | 40;
+  shadow?: boolean;
+  href?: string;
+  id?: string;
+  class?: string;
+  [key: string]: any;
+}
+
+const {
+  label,
+  icon,
+  variant = 'filled',
+  size = 48,
+  shadow = false,
+  href,
+  id,
+  class: className = '',
+  ...rest
+} = Astro.props;
+
+const talla = size === 48 ? 'h-12 px-[23px]' : 'h-10 px-[15px]';
+const estilo = variant === 'outline' ? 'mel-boton-outline mel-foco' : PRIMARIO_ESTADOS;
+const clases = `typo-lead relative inline-flex gap-2 items-center justify-center shrink-0 whitespace-nowrap no-underline cursor-pointer select-none transition-colors duration-200 ${talla} ${estilo} ${shadow ? SOMBRA_BOTON : ''} ${className}`;
+const Tag = href ? 'a' : 'button';
+---
+
+<Tag id={id} href={href} type={href ? undefined : 'button'} class={clases} {...rest}>
+  <!-- `aria-live`: si el texto cambia (Compartir → «Copiado»), se anuncia. -->
+  <span class="mel-boton-texto" aria-live="polite">{label}</span>
+  {icon && <Icon icon={icon} size={20} />}
+  {variant === 'outline' && (
+    <>
+      <!-- La mancha: capa roja con su propia copia del texto. Escondida para
+           los lectores de pantalla (el texto de verdad es el de arriba). -->
+      <span class="mel-tinta" aria-hidden="true">
+        <span class="mel-tinta-marco"><span class="mel-tinta-fondo"></span></span>
+        <span class="mel-tinta-encima">
+          <span class="mel-boton-texto">{label}</span>
+          {icon && <Icon icon={icon} size={20} />}
+        </span>
+      </span>
+      <svg width="0" height="0" class="absolute" aria-hidden="true" focusable="false">
+        <filter id="mel-borde-tinta" x="-20%" y="-50%" width="140%" height="200%">
+          <feTurbulence class="mel-tinta-ruido" type="fractalNoise" baseFrequency="0.045" numOctaves="3" seed="7" result="ruido"></feTurbulence>
+          <feDisplacementMap in="SourceGraphic" in2="ruido" scale="14" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+        </filter>
+      </svg>
+    </>
+  )}
+</Tag>
+
+<script>
+  // La mancha de tinta (D-333): nace donde entra el ratón y se recoge hacia
+  // donde sale; con el teclado, desde el centro. Aquí solo se ponen el centro y
+  // el radio; el CSS lo anima (tiempos de ida o de vuelta según lleve o no
+  // `mel-tinta-dentro`). El radio llega a la esquina más lejana del punto.
+  // Los oyentes van en el propio botón, que es nuevo en cada página: no hace
+  // falta AbortController (regla 1 es para `window`/`document`).
+  function engancharTinta(boton: HTMLElement) {
+    if ((boton as any)._melTinta) return;
+    (boton as any)._melTinta = true;
+    const ruido = boton.querySelector('.mel-tinta-ruido');
+    const poner = (x: number, y: number, r?: number) => {
+      boton.style.setProperty('--tinta-x', x + 'px');
+      boton.style.setProperty('--tinta-y', y + 'px');
+      if (r !== undefined) boton.style.setProperty('--tinta-r', r + 'px');
+    };
+    const punto = (e?: PointerEvent): [number, number, number] => {
+      const c = boton.getBoundingClientRect();
+      const x = e ? e.clientX - c.left : c.width / 2, y = e ? e.clientY - c.top : c.height / 2;
+      return [x, y, Math.hypot(Math.max(x, c.width - x), Math.max(y, c.height - y)) + 10];
+    };
+    const entra = (e?: PointerEvent) => {
+      const [x, y, r] = punto(e);
+      // Otra forma de mancha en cada entrada.
+      if (ruido) ruido.setAttribute('seed', String(Math.floor(Math.random() * 1000)));
+      poner(x, y);
+      boton.classList.add('mel-tinta-dentro');
+      poner(x, y, r);
+    };
+    const sale = (e?: PointerEvent) => {
+      const [x, y, r] = punto(e);
+      // Se recentra en el punto de salida con un radio que lo sigue cubriendo
+      // todo —sin transición, para que no se note el salto— y desde ahí se
+      // recoge. Si aún no había mancha, nada que recentrar.
+      if (parseFloat(getComputedStyle(boton).getPropertyValue('--tinta-r')) > 0) {
+        boton.style.transition = 'none';
+        poner(x, y, r);
+        void boton.offsetWidth;
+        boton.style.transition = '';
+      }
+      boton.classList.remove('mel-tinta-dentro');
+      poner(x, y, 0);
+    };
+    // Con el teclado la mancha se va al perder el foco; con el ratón, solo al
+    // salir: copiar el enlace le quita el foco al botón, y eso la recogía a
+    // mitad del «Copiado» (visto en las pruebas).
+    let porTeclado = false;
+    boton.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { porTeclado = false; entra(e); } });
+    boton.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') sale(e); });
+    boton.addEventListener('focus', () => { if (boton.matches(':focus-visible')) { porTeclado = true; entra(); } });
+    boton.addEventListener('blur', () => { if (porTeclado) { porTeclado = false; sale(); } });
+  }
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('.mel-boton-outline').forEach(engancharTinta);
+  });
+</script>
+
+<style is:global>
+  /* El radio de la mancha tiene que ser una propiedad registrada: una variable
+     normal no se interpola y la transición saltaría de golpe. */
+  @property --tinta-r {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 0px;
+  }
+
+  /* Outline Tinted (Figma 111:3929). Reposo: borde y texto tinted. */
+  .mel-boton-outline {
+    --tinta-x: 50%;
+    --tinta-y: 50%;
+    isolation: isolate;
+    overflow: hidden;
+    border: 1px solid var(--mel-border-tinted);
+    background-color: transparent;
+    color: var(--mel-text-tinted);
+    /* La transición de VUELTA (de pulsado o de la mancha a reposo, D-328/D-333):
+       la mancha se recoge en 500 ms lineal y el borde con ella; el fondo y la
+       letra, en 600 ms frenando. */
+    transition:
+      background-color 0.6s cubic-bezier(0, 0, 0.2, 1),
+      border-color 0.5s linear,
+      color 0.6s cubic-bezier(0, 0, 0.2, 1),
+      --tinta-r 0.5s linear;
+  }
+  .mel-boton-outline:disabled {
+    border-color: var(--mel-border-disabled);
+    color: var(--mel-text-disabled);
+    cursor: default;
+  }
+  /* La ida de la mancha: 800 ms frenando fuerte (lo que eligió Galo en la
+     maqueta). */
+  .mel-boton-outline.mel-tinta-dentro {
+    border-color: var(--mel-border-red);
+    transition:
+      background-color 0.6s cubic-bezier(0, 0, 0.2, 1),
+      border-color 0.8s cubic-bezier(0.21, 0.8, 0.41, 0.9),
+      color 0.6s cubic-bezier(0, 0, 0.2, 1),
+      --tinta-r 0.8s cubic-bezier(0.21, 0.8, 0.41, 0.9);
+  }
+  .mel-boton-texto {
+    transition: opacity 0.2s ease;
+  }
+  /* `inherit` de reparto, hueco y relleno aquí Y en `.mel-tinta-encima`: un
+     `inherit` copia del PADRE inmediato, y el padre de la copia es esta capa, no
+     el botón. Sin pasarlo por aquí, la copia salía sin relleno y pegada a la
+     izquierda (visto en Compartir). */
+  .mel-tinta {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    justify-content: inherit;
+    gap: inherit;
+    padding: inherit;
+  }
+  .mel-tinta-marco {
+    position: absolute;
+    inset: 0;
+    filter: url(#mel-borde-tinta);
+  }
+  /* La tinta sobresale 8 px por cada lado: el desplazamiento del filtro mueve
+     los píxeles hasta 7 px y, sin ese margen, dejaba huecos en los bordes. */
+  .mel-tinta-fondo {
+    position: absolute;
+    inset: -8px;
+    background-color: var(--mel-bg-red);
+    clip-path: circle(var(--tinta-r) at calc(var(--tinta-x) + 8px) calc(var(--tinta-y) + 8px));
+  }
+  /* La copia del contenido encima de la tinta: mismo reparto que el botón
+     (hereda alineación y relleno), en el color sobre rojo. */
+  .mel-tinta-encima {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: inherit;
+    gap: inherit;
+    padding: inherit;
+    color: var(--mel-text-on-red);
+    clip-path: circle(var(--tinta-r) at var(--tinta-x) var(--tinta-y));
+  }
+  /* Pulsado (Figma «Pressed»: fondo rojo, texto sobre rojo). También lo usa
+     Compartir para «Copiado» (`mel-copiado`). La mancha NO se apaga: pinta lo
+     mismo y su icono hace la ✓ encima; apagarla dejaba asomar la letra oscura
+     a medio cambiar (D-333). */
+  .mel-boton-outline:active,
+  .mel-boton-outline.mel-pulsado,
+  .mel-boton-outline.mel-copiado {
+    background-color: var(--mel-bg-red);
+    border-color: var(--mel-border-red);
+    color: var(--mel-text-on-red);
+    transition:
+      background-color 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+      border-color 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+      color 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+      --tinta-r 0.5s linear;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mel-boton-outline,
+    .mel-boton-outline.mel-tinta-dentro,
+    .mel-boton-outline.mel-copiado,
+    .mel-boton-texto {
+      transition: none !important;
+    }
+  }
+</style>

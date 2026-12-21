@@ -83,6 +83,7 @@ Actúa como mini-CMS de la página `/info`. Columnas:
 - **E**: Orden del módulo
 - **F**: Imagen (URL de Google Drive convertida a thumbnail)
 - **G**: Contenido (los saltos de línea se convierten en párrafos; los enlaces se detectan solos con `enlazar()` de `src/lib/mel.ts` (D-349): `[texto](https://…)`, `[texto](mailto:…)`, `[texto](/ruta)`, una dirección `https://…` suelta, un email y `@usuario` de Instagram. Un enlace puesto en la hoja con «Insertar enlace» NO llega: `gviz` solo entrega el texto).
+- **H, I, J** (D-361): botón opcional del módulo, tras su texto. H = texto del botón; I = correo a secas (`alguien@ejemplo.com`), `https://…` o `/ruta`; J = asunto, solo si I es un correo. Otra cosa en I se ignora.
 
 ### Procesamiento de Imágenes (Google Drive)
 

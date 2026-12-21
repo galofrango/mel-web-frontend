@@ -3,7 +3,7 @@ import Layout from '../../layouts/Layout.astro';
 import TagWithLink from '../../components/TagWithLink.astro';
 import Link from '../../components/Link.astro';
 import PaginationDot from '../../components/PaginationDot.astro';
-import BotonCompartir from '../../components/BotonCompartir.astro';
+import Boton from '../../components/Boton.astro';
 import Whisper from '../../components/Whisper.astro';
 import IconButton from '../../components/IconButton.astro';
 import AdaptiveTagsRow from '../../components/AdaptiveTagsRow.astro';
@@ -291,7 +291,6 @@ const imagenCompartir = urlCompartir ? {
   alt: `Cartel de ${eventData.title}`,
 } : undefined;
 
-import { PRIMARIO_ESTADOS } from '../../lib/ds';
 import Icon from '../../components/Icon.astro';
 ---
 <Layout title={eventData.title} description={descripcionCompartir || undefined} imagen={imagenCompartir}>
@@ -372,30 +371,29 @@ import Icon from '../../components/Icon.astro';
         id="detail-sticky-header"
         class="w-full bg-mel-surface-close lg:bg-transparent shrink-0 lg:contents"
       >
-        <!-- La X va dentro de una fila de 48px con el icono centrado, que es
-             exactamente lo que pasa en las demás páginas: allí el botón de
-             menú (40px) se centra en la fila del título, que mide 48. Sin esta
-             fila la X quedaba 4px más alta que el icono de menú al cambiar de
-             página. -->
+        <!-- La X va en una fila de 48px, la misma altura que la fila del título
+             de las demás páginas, para que no salte al cambiar de página. Los
+             botones de la cabecera son de 48 en Figma («Page Header», 656:59833),
+             igual que el de menú. -->
         <div class="flex items-center justify-between h-[48px] lg:mb-12">
           <IconButton
             id="detail-close-btn"
             href="/"
             icon="x"
             type="phantom"
-            size={40}
+            size={48}
             class="cursor-pointer shrink-0"
             aria-label="Cerrar detalles de evento"
           />
           <!-- Compartir en teléfono y tableta (D-306, Figma 1354:61067): mismo
                botón fantasma que la X, en el otro extremo de su fila, así que
                se esconde y reaparece con ella al desplazar. Desde `lg` el
-               botón con texto de la columna de info (BotonCompartir). -->
+               botón con texto de la columna de info (Boton outline). -->
           <IconButton
             id="detail-share-btn"
             icon="share"
             type="phantom"
-            size={40}
+            size={48}
             class="cursor-pointer shrink-0 lg:hidden"
             aria-label="Compartir evento"
           />
@@ -628,7 +626,7 @@ import Icon from '../../components/Icon.astro';
             )}
 
             <div class="flex flex-col gap-2">
-              <span id="detail-artistas-etq" class="typo-overline typo-tag-label text-mel-text-default">Artistas</span>
+              <span id="detail-artistas-etq" class="typo-overline text-mel-text-default">Artistas</span>
               <div id="detail-artistas" class="flex flex-wrap gap-y-1 select-text">
                 {ARTISTAS.map((a, idx) => (
                   <span class="inline-flex items-center whitespace-nowrap">
@@ -647,7 +645,12 @@ import Icon from '../../components/Icon.astro';
                botón se separa del contenido una talla más que el contenido de sí
                mismo. -->
           <div class="hidden lg:flex gap-6 items-start lg:mt-2">
-            <BotonCompartir id="btn-compartir" />
+            <!-- «Button / Share» (Figma 1356:62123): el Button del sistema,
+                 Outline Tinted 40 con icono, y su mancha de tinta en hover.
+                 Ancho FIJO de 136 y pegado a la derecha (decisión de Galo,
+                 D-306/D-358): no cambia de tamaño ni mueve el icono al pasar a
+                 «Copiado», que es más corto. -->
+            <Boton id="btn-compartir" variant="outline" size={40} label="Compartir" icon="share" class="w-[136px] justify-end! pl-2!" data-node-id="1356:62123" />
           </div>
 
         </div>
@@ -746,14 +749,19 @@ import Icon from '../../components/Icon.astro';
         class={`relative bg-mel-surface-close flex flex-col items-center transform scale-95 transition-transform duration-300 pt-8 px-8 ${imageUrls.length > 1 ? 'pb-4' : 'pb-8'} h-[76vh] max-w-[92vw] aspect-square max-[479px]:h-dvh max-[479px]:w-full max-[479px]:max-w-none max-[479px]:aspect-auto max-[479px]:px-0 max-[479px]:pt-[calc(env(safe-area-inset-top)+64px)] max-[479px]:pb-[calc(env(safe-area-inset-bottom)+8px)]`}
         data-node-id="841:40541"
       >
-        <!-- Close Button (40px, offset half-outside the top-right corner) -->
-        <button
+        <!-- Cerrar: el botón del sistema, Filled Tinted 48 con sombra (Figma
+             «Modal / Flyer Detail Fat», 841:40543), medio fuera de la esquina
+             superior derecha (-24 = la mitad de 48). Antes era uno de 40 hecho
+             a mano (D-361). -->
+        <IconButton
           id="overlay-close-btn"
-          class={`absolute -top-5 -right-5 max-[479px]:top-[calc(env(safe-area-inset-top)+12px)] max-[479px]:right-4 w-10 h-10 flex items-center justify-center cursor-pointer z-50 transition-colors ${PRIMARIO_ESTADOS}`}
+          icon="close"
+          type="primary"
+          size={48}
+          shadow
+          class="absolute -top-6 -right-6 max-[479px]:top-[calc(env(safe-area-inset-top)+12px)] max-[479px]:right-4 z-50"
           aria-label="Cerrar vista grande"
-        >
-          <Icon icon="close" size={24} />
-        </button>
+        />
 
         <!-- Image Box: fills the modal, sliding track mirrors the main carousel's transition (no autoplay here) -->
         <div id="overlay-image-box" class="relative flex-1 min-h-0 w-full overflow-hidden flex items-center justify-center">
@@ -1428,7 +1436,7 @@ import Icon from '../../components/Icon.astro';
     const COPIADO_MS = 2000;
     function confirmarCopiado(boton) {
       // Dos textos en el de escritorio: el suyo y la copia de la mancha (D-333).
-      const textos = boton.querySelectorAll('.boton-compartir-texto');
+      const textos = boton.querySelectorAll('.mel-boton-texto');
       clearTimeout(boton._melRelojTexto);
       textos.forEach((t) => { t.style.opacity = ''; });
       if (!boton.classList.contains('mel-copiado')) {
@@ -1448,54 +1456,7 @@ import Icon from '../../components/Icon.astro';
       }, COPIADO_MS);
     }
 
-    // La mancha de tinta de Compartir (D-333): nace donde entra el ratón y se
-    // recoge hacia donde sale; con el teclado, desde el centro. El script solo
-    // pone el centro y el radio: el CSS de BotonCompartir lo anima (con los
-    // tiempos de entrada o de salida según lleve o no `mel-tinta-dentro`).
-    // El radio llega hasta la esquina más lejana del punto, para cubrirlo todo.
-    function engancharTinta(boton) {
-      const ruido = boton.querySelector('.boton-compartir-ruido');
-      const poner = (x, y, r) => {
-        boton.style.setProperty('--tinta-x', x + 'px');
-        boton.style.setProperty('--tinta-y', y + 'px');
-        if (r !== undefined) boton.style.setProperty('--tinta-r', r + 'px');
-      };
-      const punto = (e) => {
-        const c = boton.getBoundingClientRect();
-        const x = e ? e.clientX - c.left : c.width / 2, y = e ? e.clientY - c.top : c.height / 2;
-        return [x, y, Math.hypot(Math.max(x, c.width - x), Math.max(y, c.height - y)) + 10];
-      };
-      const entra = (e) => {
-        const [x, y, r] = punto(e);
-        // Otra forma de mancha en cada entrada.
-        if (ruido) ruido.setAttribute('seed', String(Math.floor(Math.random() * 1000)));
-        poner(x, y);
-        boton.classList.add('mel-tinta-dentro');
-        poner(x, y, r);
-      };
-      const sale = (e) => {
-        const [x, y, r] = punto(e);
-        // Se recentra en el punto de salida con un radio que lo sigue cubriendo
-        // todo —sin transición, para que no se note el salto— y desde ahí se
-        // recoge. Si aún no había mancha, nada que recentrar.
-        if (parseFloat(getComputedStyle(boton).getPropertyValue('--tinta-r')) > 0) {
-          boton.style.transition = 'none';
-          poner(x, y, r);
-          void boton.offsetWidth;
-          boton.style.transition = '';
-        }
-        boton.classList.remove('mel-tinta-dentro');
-        poner(x, y, 0);
-      };
-      // Con el teclado la mancha se va al perder el foco; con el ratón, solo al
-      // salir: copiar el enlace le quita el foco al botón, y eso la recogía a
-      // mitad del «Copiado» (visto en las pruebas).
-      let porTeclado = false;
-      boton.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { porTeclado = false; entra(e); } });
-      boton.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') sale(e); });
-      boton.addEventListener('focus', () => { if (boton.matches(':focus-visible')) { porTeclado = true; entra(); } });
-      boton.addEventListener('blur', () => { if (porTeclado) { porTeclado = false; sale(); } });
-    }
+    // La mancha de tinta la pone el propio Boton.astro (todos los outline).
 
     const botonCompartirMovil = document.getElementById('detail-share-btn');
     if (botonCompartirMovil) {
@@ -1526,7 +1487,6 @@ import Icon from '../../components/Icon.astro';
 
     const botonCompartir = document.getElementById('btn-compartir');
     if (botonCompartir) {
-      engancharTinta(botonCompartir);
       botonCompartir.addEventListener('click', async () => {
         if (await copiarEnlace(enlaceOficial())) confirmarCopiado(botonCompartir);
         else avisar('No se pudo copiar el enlace');
@@ -3109,17 +3069,6 @@ import Icon from '../../components/Icon.astro';
     }
   }
 
-
-  /* Custom Typography style sheets mapping Figma tokens */
-  .typo-tag-label {
-    font-family: var(--font-sans);
-    font-weight: 700;
-    font-size: 13px;
-    line-height: 16px;
-    letter-spacing: 0.12em; /* 1.56px letter-spacing */
-    text-transform: uppercase;
-    color: var(--mel-text-default);
-  }
 
   /* Custom vector diagonal line pattern with -45deg incline and border color */
 </style>

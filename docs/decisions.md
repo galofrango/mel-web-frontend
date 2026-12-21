@@ -8267,8 +8267,255 @@ la perdiz»).**
   empezar su animación de salida.
 - Pulsar un cluster: suavizar la animación del zoom y asegurar que acerca hasta
   que el cluster se deshace (no lo hace con el de Mansilla de las Mulas).
+- Sombras de los marcadores en el teléfono: Galo no las ve en su iPhone, ni en
+  claro ni en oscuro. En emuladores (Chrome como móvil, WebKit como iPhone 13)
+  sí están. Averiguar por qué, ya con la web publicada en el teléfono real.
 
 **Verificación**: build; en el servidor de pruebas (4500), clusters con halo y
 cifra de locales en claro (Chrome) y oscuro (WebKit iPhone); deslizador a
 2013–2026 sin errores; toque en WebKit iPhone: el marcador vuelve opaco; cifras
 de ancho fijo medidas.
+
+## D-361 · Sombra «Surface» de Figma en el menú y el panel del local; fuera la de los manejadores
+
+**Contexto (20/12/2026).** Galo vio que los manejadores del deslizador seguían con
+la sombra vieja. No era un fallo de actualización: la web tenía sus propias
+sombras con nombre (`--mel-shadow-handle`, `-menu`, `-button`…), escritas a mano
+antes de que Figma tuviera estilos de efecto, y D-358 solo se las quitó a los
+botones. Nada las conecta con Figma, así que hay que cambiarlas una a una.
+
+**Qué cambia.**
+- **Manejadores del deslizador**: sin sombra. Pendiente decidir si llevan una de
+  Figma o ninguna.
+- **Menú lateral y panel del local (escritorio)**: sombra `Effects/Shadow/Surface`
+  de Figma, plana: `-8px 8px 0` de `--mel-shadow-surface` (TINTED 300 al 40 % de
+  día, TINTED 950 al 40 % de noche, como el modo Dark de Figma). Fuera el borde
+  izquierdo de 1px de los dos (en Figma ninguno lo lleva en el menú; el del panel
+  lo pidió quitar Galo, aunque en el componente 341:25521 aún sigue).
+- Borradas las variables que ya nadie usaba: `--mel-shadow-handle`,
+  `--mel-shadow-menu` y `--mel-shadow-marker-active`.
+
+**Segunda tanda (20/12, Galo).**
+- **El borde del panel en Figma está OCULTO, no borrado.** Galo deja cosas
+  ocultas mientras decide si se quedan: lo oculto no va a la web. Antes de pasar
+  algo de Figma hay que mirar si la capa, el trazo, el relleno o el efecto están
+  visibles, y preguntar si hay duda. Cree que se coló alguna cosa más por esto.
+- **Pastilla con el nombre del cartel** (galería, en hover): sin sombra. Borrada
+  `--mel-shadow-flyer-label`.
+- **Botón de ordenar**: sombra `Effects/Shadow/Button Tinted` (-4 4 0,
+  `--mel-shadow-tinted`); al pulsar se quita, como el «Button» Filled de Figma
+  (Pressed y Disabled no llevan sombra). En Figma el «Gallery Sort» tiene
+  todavía `Shadow=No`.
+- **Ese botón ya es el `IconButton` común** (tercera tanda). Galo: «no quiero
+  botones hechos por piezas»; el de ordenar es un botón de los componentizados,
+  y en Figma solo se recomponentizó para fijar sus iconos y su tipo.
+  `BotonOrden.astro` ya no pinta un `<button>` propio: usa `<IconButton
+  type="primary" size={48} shadow>`. Para eso `IconButton` gana: la prop
+  `shadow` (la propiedad «Shadow» del Button de Figma; clases en
+  `SOMBRA_BOTON`, `lib/ds.ts`), un hueco para iconos cuando el botón cambia de
+  icono (el de ordenar lleva tres y el CSS enseña uno) y el paso de atributos
+  sueltos (`data-*`) al botón.
+- **Aviso rojo** (`Whisper`, sale al ordenar): sombra `Button Red` (-4 4 0,
+  `--mel-shadow-red`), por la regla de que la sombra es del color de quien la
+  proyecta. OJO: el componente Whisper de Figma (1163:67466) lleva `Button
+  Tinted`; preguntado a Galo cuál vale.
+- **Panel del local**: no es prioritario ahora.
+- **Tarjeta de la galería** (sombra del efecto de inclinación): se queda de
+  momento. Pendiente revisarla: hay que estudiar bien cómo se mueve con la
+  geometría.
+- El «globo de notas» es el desplegable de notas de cada fila en `/panel`.
+
+**Ojo de noche.** La sombra de noche es TINTED 950, el mismo color que el fondo de
+página: sobre el fondo no se ve; solo se nota sobre el mapa o los carteles.
+
+**Sombras viejas que siguen en la web** (ninguna sale de Figma):
+- Tarjeta de la galería: `--mel-shadow-sm` en reposo; en hover, la sombra de cinco
+  capas (coincide en geometría con el estilo `Shadow/Big` de Figma) y, con ratón,
+  la del efecto de inclinación (`0 8px 16px` al 48 %).
+- Globo de notas de `/panel` (`.notas-popup`): `--mel-shadow-button`.
+- `/panel` (herramienta interna): `--mel-shadow-md/xl/button` y dos a mano en el
+  interruptor.
+
+**Pliegue de la hoja inferior del local, en móvil** (tercera tanda): hecho con
+el componente «Pliegue» de Figma (1636:88780), que va dentro del «Bottom Sheet
+Header» (269:11222). Son dos triángulos planos en un SVG en línea de
+`BottomSheetHeader.astro`: la solapa, del color del sheet (`Surface/Close`), y
+debajo su sombra `Effects/Shadow/Surface` (la misma de D-361), que asoma 4 px a
+la izquierda y abajo. El corte de la esquina sigue siendo el `clip-path` de
+`#map-side-panel`. La sombra vieja con desenfoque («Sombra PLiegue») está
+oculta en Figma y no se ha pasado. Con esto se cierra la idea pendiente de hacer
+la cabecera con una imagen (roadmap). En oscuro la sombra es del mismo color
+que el sheet: solo se ve el corte, igual que en Figma.
+
+**Botones de las cabeceras a 48** (cuarta tanda): en Figma («Page Header»,
+656:59833 y sus variantes) los botones de navegación de la cabecera son de 48
+con icono de 32; en la web estaban a 40. Pasan a 48 la X y el compartir de la
+ficha (`event/[id].astro`) y el botón de menú (`MenuItem.astro`, hueco de 48 e
+icono de 32, también en escritorio junto a la palabra «Menú»). Rehechas las
+cuentas de anchura del título en `HeaderSimple` y `HeaderTitle`: el corte a
+siglas en 480 sigue valiendo. Sin tocar: la X del menú lateral (en Figma está a
+40, dentro de una cabecera antigua; preguntado), los botones del buscador y la
+paginación, que no son de cabecera. La cabecera de escritorio de Figma
+(«Menú» Size=L, con Proyecto, Contacto y el modo de color) es otro diseño y no
+se ha tocado.
+
+**Menú lateral y botón de menú** (quinta tanda):
+- La X del menú lateral pasa a 48 (Galo corrigió Figma: era de 40 con icono de
+  32). Se quita el `min-h` de móvil de su fila, que venía de cuando el pt de
+  móvil era 10vh y la bajaba ~12px: ahora cae exactamente donde está el botón
+  que abre el menú, en móvil y en escritorio.
+- Vuelve el título «Menú» (Figma «Overlay Title», 644:51415): H2, Text/Default,
+  a 24px del borde, 8 arriba y 32 hasta la lista.
+- El botón de menú desde `md` es solo la palabra «Menú» en Text Tinted (hover
+  rojo, como antes), sin el icono: tener palabra e icono a la vez era raro.
+  Por debajo de `md`, el botón del sistema: IconButton Ghost Tinted de 48.
+  `MenuItem.astro` pinta los dos y enseña uno; SideMenu abre con cualquiera
+  (`data-abre-menu`). Se borra `PHANTOM_ESTADOS_GRUPO` (`lib/ds.ts`), que solo
+  servía para imitar el botón dentro del de texto. Rehechas las cuentas de
+  anchura del título (siguen sobrando).
+- En Figma el componente «Menú» (1447:64724, página Basic Components) aún no lo
+  refleja: Size=S y M llevan botón de 40 con icono, y el texto dice «Menu» sin
+  tilde. Anotado en el propio componente.
+
+**Botones del sistema donde había botones hechos a mano** (sexta tanda; Galo:
+«ahora que tenemos botones, aplícalos allí donde veas»):
+- Modo de color del menú lateral → IconButton Filled Tinted 40 con dos iconos
+  (luna/sol), como «Button / Color Mode» de Figma.
+- Cerrar del visor grande de la ficha → IconButton Filled Tinted **48 con
+  sombra**, como Figma (841:40543); era uno de 40 sin sombra hecho a mano.
+- Dudas, sin tocar: el botón con texto del estado vacío (`EmptyState`, ya con
+  los estados del sistema pero sin componente de botón con texto), Compartir de
+  la ficha en escritorio (`BotonCompartir`, con su mancha de tinta) y los
+  números de la paginación.
+
+**Botón con texto del sistema** (séptima tanda; Galo: los botones ya están
+componentizados en Figma, «Button» 111:3929, «solo tienes que mirar»):
+- Nuevo `Boton.astro`: el Button de Figma con texto. Filled Tinted y Outline
+  Tinted, tallas 48 y 40, icono opcional de 20 detrás del texto, sombra
+  opcional. La mancha de tinta (D-333) es el hover del Outline en Figma (capa
+  «Tinta»), así que vive en el componente: CSS y el script que la mueve, para
+  todo botón outline. Se borra `BotonCompartir.astro`.
+- **Compartir** (ficha, escritorio) = `<Boton variant="outline" size={40}>`, con
+  su ancho fijo de 136 y pegado a la derecha. Medido igual que antes.
+- **Estado vacío** = `<Boton>` Filled 48 (Figma 810:71904 → 1666:54659).
+- **Escríbenos** (`/info`, Contacto): el párrafo de la hoja que sea SOLO un
+  enlace `[Texto](dirección)`, con o sin punto final, sale como Button Filled
+  Tinted 40 (Figma 1666:24346); si es un correo, con el icono `mail`. A 32 del
+  texto de encima (a 16, como entre párrafos, se veía pegado: el texto lleva aire
+  en su altura de línea y el botón no).
+- La sombra que se ve bajo la pastilla de la galería al pasar el ratón es la de
+  la TARJETA al inclinarse (la que se deja hasta revisarla); la pastilla no
+  tiene sombra propia (medido).
+- Arreglo de Compartir: la capa roja de la mancha copiaba relleno y reparto
+  con `inherit` de su padre inmediato (la capa de la tinta, sin relleno), no del
+  botón; el texto salía pegado a la izquierda en hover y en «Copiado». La capa
+  intermedia también hereda ahora reparto, hueco y relleno.
+- **Menú lateral**, estados como «Menu Item» de Figma (502:245297): solo cambia
+  el fondo; el texto se queda en Text/Default y el chevron en Text/Soft Brown
+  (antes el texto pasaba a tinted y el chevron a rojo).
+- **Selector de vista** (223:5400): fuera el trazo exterior de 4px del color del
+  fondo (D-358 lo copió de Figma, donde está OCULTO); y la raya pegada a la
+  opción activa se oculta, como en Figma. Las rayas van de arriba abajo (48),
+  como en las copias que usan las pantallas (Toolbar 315:17598, Organismos
+  1452:65860), pero el propietario las prefirió finalmente a 32 de alto,
+  centradas (8 arriba y 8 abajo); así quedan, y así están ya en Figma el maestro
+  223:5400 y sus copias.
+- **Buscador nuevo** (Figma «Search Box» 762:69440, cinco estados; frases de
+  «Frases para el buscador» 1729:92155). Lupa de 24 delante en todos los estados;
+  el subrayado es del campo, no de la lupa.
+  - *Reposo*: «Busca» + una frase que se escribe sola, aguanta 2 s, se borra y
+    deja paso a la siguiente, en bucle y siempre en el mismo orden: Djs,
+    diseñadoras, discotecas, colectivos, festivales, locales, promotores, pueblos.
+    Sin puntos suspensivos: detrás va la pica de 4 px parpadeando, como un
+    cursor. H3 en Text/Soft Brown. Todos los dispositivos.
+  - *Hover*: la frase se completa y se queda quieta hasta que se pulsa o se va el
+    puntero; texto y pica en Text/Tinted y subrayado del ancho de frase + pica.
+  - *Abierto vacío*: pica roja al principio y «Busca en la memoria» en Soft
+    Brown, 8 px a su derecha (pintado aparte: el texto de ejemplo del navegador
+    no deja moverlo ni ponerlo en negrita). Sustituye a «Busca dj's, discotecas…»
+    y a su versión corta de móvil (D-338), que desaparecen.
+  - *Escribiendo*: texto en Text/Default, pica roja detrás, X a la derecha.
+  - *Fijado*: texto en Text/Red, sin pica, y la X en rojo (Ghost Red, Figma
+    1738:92334) para que no se olvide que hay un filtro puesto. `IconButton`
+    gana `color="red"` (`PHANTOM_ROJO_ESTADOS` en `ds.ts`: hover y pulsado con la
+    placa Background/Red/Ghost y el icono en Red/Hover y Red/Pressed).
+  - **La pica gruesa con el campo abierto**: el navegador no deja cambiar el
+    grosor de su cursor, solo el color. Se esconde el suyo y la pica se coloca
+    donde está él, leyendo su posición cada vez que cambia (teclas, clics,
+    borrados, texto que ya no cabe y corre). Por eso, a diferencia de la pica
+    falsa de antes, sigue a las flechas y se puede poner entre dos letras. Con
+    letras seleccionadas se esconde y se ve la selección.
+  - Abierto mide 392 (lo del componente) o lo que quepa; antes salía de medir el
+    texto de ejemplo largo.
+  - Con «reducir movimiento», «Busca en la memoria» quieto.
+  - La frase quieta («en la memoria», la más larga) solo cuenta para el ancho
+    del botón cuando se ve (con «reducir movimiento»); antes le robaba 15 px.
+- **Cabecera en móvil** como Figma («Page Header», Mobile, 637:49204): 8 px
+  entre el buscador o el título y el menú (eran 16; el mínimo de 40 que se citaba
+  ya no vale) y 16 a la derecha en vez de 24. En la portada y en HeaderSimple
+  (regla 10). Medido a 320 px: la pica de «Busca diseñadoras» llega 1,7 px dentro
+  de la caja del botón de menú, a 10 px del dibujo de las tres rayas. En esa
+  variante de Figma el botón es el de 48 encogido a 40; en la web se queda de 48.
+- **Panel del local en ordenador**: vuelve la X (Figma «Venue Info / Desktop
+  Panel» 341:25521): Ghost Tinted 48 arriba a la izquierda, 16 alrededor, y el
+  nombre del local 80 px por debajo del borde, como en Figma. Usa el manejador de
+  cierre que ya existía (`close-map-side-panel`, regla 15). Pulsar el nombre
+  sigue cerrando. En móvil nada cambia (cierra la cabecera del bottom sheet).
+  En Figma esa cabecera lleva además un botón de compartir; no se ha puesto
+  (apuntado en ideas, con la foto del local). La X va a 40 y no a 48: a 48 se
+  veía exagerada (el propietario). Su título, H2 en el bottom sheet y H3 en
+  lateral (Figma ya en H3), con `typo-h2 lg:typo-h3` y no con valores a mano.
+- **Menú lateral en escritorio** (`lg`): X a 40 (icono 24) y título «Menú» en
+  H3; en móvil sigue la X de 48 y el H2. `IconButton` gana `sizeLg={40}`.
+- **Estilos de texto como utilidades de Tailwind** (`@utility typo-…` en
+  global.css): se pueden cambiar por ancho (`lg:typo-h3`). Comprobado antes y
+  después, en portada (lista), Info y ficha, que cada texto mide lo mismo salvo
+  lo cambiado a propósito. Ligados también los que iban a mano: las cabeceras de
+  la tabla de Lista y la etiqueta «Artistas» de la ficha eran Overline copiado a
+  13 px (el Overline real baja a 12 en escritorio, como las demás etiquetas de la
+  ficha); ahora son Overline. Quedan a mano los nombres de los marcadores del
+  mapa: en Figma son Caption, pero Caption baja a 14 en escritorio y los
+  marcadores están a 16 siempre; pendiente de decidir.
+- **Pulsado que se quedaba 4 s en el móvil**: el botón de ordenar (y abrir el
+  menú, cerrarlo, modo oscuro, compartir) se quedaba pulsado y sin sombra hasta
+  el reloj de seguridad, porque no cambian de página. Layout.astro mira ahora a
+  los 400 ms si ha empezado una navegación; si no, lo suelta. Comprobado con un
+  toque simulado en el botón de ordenar. Ojo: Astro lanza sus avisos
+  (`astro:before-preparation`, `astro:before-swap`, `astro:page-load`) en
+  `document` y no suben a `window`; los oyentes del pulsado estaban en `window`
+  y no se enteraban nunca (ya pasaba antes con los de limpiar). Ahora van en
+  `document`. Comprobado: con navegación se queda pulsado pasados los 400 ms y
+  se suelta al llegar la página; sin ella, a los 400 ms.
+- **Menú del móvil tapado por el buscador**: la zona de toque ampliada del
+  buscador en reposo (`::before`, 64 px a la derecha) quedaba encima del botón
+  del menú, que ya no lleva posición propia; a 360 px los 28 px de la izquierda
+  del icono abrían el buscador. El envoltorio del menú en `index.astro` lleva
+  `relative` y queda encima. Medido a 360 y 320: todo el botón es del menú y el
+  hueco entre los dos sigue abriendo el buscador.
+- Por vigilar en el iPhone: el buscador completa la frase al pasar el puntero
+  (`mouseenter`); con el dedo, la frase puede quedarse quieta hasta tocar otra
+  cosa.
+- **Estados vacíos** como Figma (825:72956): título encima de la foto, luego
+  texto y botón, a 24; caja de 392 con 40/24 de relleno; foto sin borde, de
+  344×224 y no 344×184 (con 184 se cortaba la cabeza de la foto; 224 conserva
+  casi la proporción de antes, 320×208 ≈ 1,54, en base 8; Figma se ajusta).
+  Los nombres de los marcadores del mapa se quedan a 16 (el propietario).
+- **Botón de un módulo de Info en sus propias columnas** de la hoja «Página de
+  Información»: H «Botón: texto», I «Botón: correo o enlace» (correo a secas,
+  https://… o /página) y J «Botón: asunto del correo». Contacto ya las tiene
+  rellenas (Escríbenos, el correo y «Repasando la Memoria Electrónica
+  Leonesa...»). El botón sale tras el texto del módulo. La línea
+  «[Escríbenos](mailto:…)» del texto se deja mientras producción no lea las
+  columnas (con botón en columnas, esa línea no se pinta); se puede borrar al
+  subir esta versión. Sigue funcionando un párrafo que sea solo un enlace.
+- Icono `mail` añadido: recorte nuevo de 21 iconos en
+  `public/vendor/material-symbols-sharp-v388-21/` (la carpeta de 20 se puede
+  borrar cuando esto esté en producción).
+- **Paginación** con los colores revisados de Figma («Pagination Number»,
+  481:234470): reposo Text/Subtle; hover Text/Red/Hover con subrayado; activa
+  Text/Red con subrayado. El subrayado pasa a ser una línea de 1px del ancho del
+  número, Border/Red (era un trazo de 2px redondeado).
+
+**Verificación**: build; en el servidor de pruebas (4500), sombra medida en el menú
+(Chrome, galería) y en el panel de The Jungle (mapa, 1024px), borde 0; manejadores
+sin sombra.

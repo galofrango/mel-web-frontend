@@ -18,11 +18,12 @@
  * shuffle y clock_arrow_up (descendente), a 32 como el Icon Button de 48 de
  * Figma. Viajan los tres en el marcado y el CSS enseña solo uno.
  */
-import { PRIMARIO_ESTADOS } from '../lib/ds';
+import IconButton from './IconButton.astro';
 import Icon from './Icon.astro';
 ---
 
-<!-- Estados y sin sombra: «Button» Filled Tinted 48 de Figma (D-358). -->
+<!-- Es el IconButton común (primario, 48, con sombra), no un botón montado
+     por piezas (D-361): estados y sombra salen de ahí. -->
 <!-- `fixed` y no `sticky`: la galería y la lista son contenedores con scroll
      propio, así que un pegajoso se quedaría dentro de su caja. A 16px del borde
      derecho y 32px del inferior (Figma).
@@ -38,11 +39,13 @@ import Icon from './Icon.astro';
      antes de la etiqueta, nunca entre sus atributos. Ahí dentro rompen la
      compilación con `[CompilerError] Unexpected token`, igual que dentro de una
      expresión `{…}`. Ha pasado tres veces en una sola sesión. -->
-<button
+<IconButton
   id="boton-orden"
-  type="button"
   data-visible="false"
-  class={`fixed right-[16px] bottom-[32px] z-[120] size-[48px] items-center justify-center backdrop-blur-[2px] transition-colors duration-200 cursor-pointer select-none ${PRIMARIO_ESTADOS}`}
+  size={48}
+  type="primary"
+  shadow
+  class="fixed right-[16px] bottom-[32px] z-[120] select-none"
   data-node-id="1085:47259"
 >
   <!-- Los tres iconos viajan en el marcado y JS solo enseña uno. Así no hay que
@@ -57,7 +60,7 @@ import Icon from './Icon.astro';
   <span data-icono="asc"><Icon icon="clock_arrow_down" size={32} /></span>
   <span data-icono="shuffle"><Icon icon="shuffle" size={32} /></span>
   <span data-icono="desc"><Icon icon="clock_arrow_up" size={32} /></span>
-</button>
+</IconButton>
 
 <style is:global>
   /* Dos condiciones mandan sobre este botón y se reparten así para que no

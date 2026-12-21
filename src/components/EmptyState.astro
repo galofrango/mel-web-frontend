@@ -60,18 +60,32 @@ const displayDescription = description ?? cfg.description;
 const displayButtonText = buttonText ?? cfg.button;
 const imageSrc = cfg.image;
 const imgFitClass = cfg.fit;
-import { PRIMARIO_ESTADOS } from '../lib/ds';
+import Boton from './Boton.astro';
 ---
 
 <div 
-  class:list={["flex flex-col gap-[32px] items-center p-[24px] relative text-center max-w-[400px] w-full mx-auto", className]}
+  class:list={["flex flex-col gap-[24px] items-center px-[24px] py-[40px] relative text-center max-w-[392px] w-full mx-auto", className]}
   data-node-id="810:71904"
   data-name="Empty State"
 >
+  <!-- Orden de Figma (825:72956, D-361): título ENCIMA de la foto, luego el
+       texto y el botón, todo a 24. Caja de 392 con 40 arriba y abajo y 24 a los
+       lados; la foto ocupa el ancho y no lleva borde (en Figma no tiene). Alto
+       224 y no los 184 de Figma: a 344×184 a Carl Cox se le cortaba la cabeza;
+       344×224 es casi la proporción de antes (320×208, 1,54) en base 8, y el
+       propietario la ajusta en Figma. Antes: foto, título y texto, a 32, y foto
+       de 320×208 con borde. -->
+  <h2
+    class="typo-h2 text-mel-text-default w-full m-0"
+    data-node-id="810:71902"
+  >
+    {displayTitle}
+  </h2>
+
   <!-- Tinted Photographic Empty State Image -->
   {showImage && (
     <div 
-      class="h-[208px] w-[320px] overflow-hidden relative shrink-0 border border-mel-border-default flex items-center justify-center select-none"
+      class="h-[224px] w-full overflow-hidden relative shrink-0 flex items-center justify-center select-none"
       data-node-id="821:72317"
       data-name="Empty State Image"
     >
@@ -94,40 +108,23 @@ import { PRIMARIO_ESTADOS } from '../lib/ds';
     </div>
   )}
 
-  <!-- Title & Description -->
-  <div 
-    class="flex flex-col gap-[16px] items-center w-full"
-    data-node-id="810:71907"
-    data-name="Text"
+  <p
+    class="typo-lead text-mel-text-subtle w-full m-0"
+    data-node-id="810:71905"
   >
-    <h2 
- class="typo-h2 text-mel-text-default w-full m-0"
-      data-node-id="810:71902"
-    >
-      {displayTitle}
-    </h2>
-    <p 
- class="typo-lead text-mel-text-subtle w-full m-0"
-      data-node-id="810:71905"
-    >
-      {displayDescription}
-    </p>
-  </div>
+    {displayDescription}
+  </p>
 
-  <!-- Action Button — «Button» de Figma, Filled Tinted 48 (D-358): texto Lead,
-       48px de alto, sin sombra; estados en `lib/ds.ts`. -->
+  <!-- El Button del sistema (Figma 810:71904 → «Button» Filled Tinted 48,
+       sin icono ni sombra), no uno hecho a mano (D-361). -->
   {showButton && (
-    <a
+    <Boton
       href={buttonLink}
       id={variant === "construction" ? "empty-state-back-btn" : undefined}
-      class={`typo-lead ${variant ==="no-results" ?"empty-state-clear-btn " :""}inline-flex gap-[8px] items-center justify-center h-[48px] px-mel-24 no-underline transition-colors duration-200 cursor-pointer ${PRIMARIO_ESTADOS}`}
-      data-node-id="821:72737"
-      data-name="Button"
-    >
-      <span data-node-id="821:72738">
-        {displayButtonText}
-      </span>
-    </a>
+      label={displayButtonText}
+      class={variant === "no-results" ? "empty-state-clear-btn" : ""}
+      data-node-id="1666:54659"
+    />
   )}
 </div>
 

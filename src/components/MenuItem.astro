@@ -1,6 +1,16 @@
 ---
-import Icon from './Icon.astro';
-import { PHANTOM_ESTADOS_GRUPO } from '../lib/ds';
+/**
+ * Botón de menú de la cabecera (D-361). Son DOS botones y se ve uno:
+ * - Por debajo de `md`: el botón del sistema, IconButton Ghost Tinted de 48
+ *   (Figma «Page Header», 656:59833). Sin piezas propias.
+ * - Desde `md`: la palabra «Menú», H3 en Text Tinted, roja al pasar por encima.
+ *   Antes iban palabra e icono juntos en un mismo botón, y por eso el icono no
+ *   podía ser un IconButton (un `<button>` dentro de otro es HTML inválido).
+ *
+ * Los dos llevan `data-abre-menu`, que es lo que busca SideMenu para abrir.
+ * El `id` va al de icono.
+ */
+import IconButton from './IconButton.astro';
 
 interface Props {
   id?: string;
@@ -8,29 +18,21 @@ interface Props {
 
 const { id } = Astro.props;
 ---
-<!-- `aria-label`: por debajo de `md` la palabra «Menú» se oculta y el botón se
-     queda con el icono solo, sin nombre para un lector de pantalla (D-295). -->
-<button
+<IconButton
   id={id}
+  icon="menu"
+  size={48}
+  type="phantom"
   aria-label="Menú"
-  class="flex gap-4 h-10 items-center relative bg-transparent border-none cursor-pointer group outline-none select-none text-left"
-  data-node-id="Menú Item"
+  class="md:hidden"
+  data-abre-menu
+/>
+{/* `typo-h3`, 22/28 en todos los anchos: vive en la misma fila que el título
+    del sitio y tiene que medir lo mismo que él (regla 10, D-159). 48 de alto,
+    como el botón de icono, para que la fila no cambie de altura. */}
+<button
+  class="typo-h3 hidden md:flex h-12 items-center bg-transparent border-none cursor-pointer select-none text-mel-text-tinted hover:text-mel-text-red active:text-mel-text-red transition-colors duration-200 mel-foco"
+  data-abre-menu
 >
-  {/* `typo-h3`, 22/28 en todos los anchos. "Menú" vive en la misma fila que el
-      título del sitio y tiene que medir lo mismo que él (regla 10); por eso H3
-      no escala en escritorio (D-159). */}
-  <span class="typo-h3 hidden md:inline text-mel-text-default group-hover:text-mel-text-red transition-colors duration-200 select-none">
-    Menú
-  </span>
-  <!-- Hueco de icono de 40px: es un botón phantom del DS a todos los efectos y
-       tiene que verse EXACTAMENTE igual que uno. Lo que no puede es SER uno:
-       este elemento ya es un `<button>` (lleva también el texto "Menú", que
-       debe seguir siendo pulsable), y meter otro `<button>` dentro es HTML
-       inválido. La salida no es copiar los tokens a mano —así fue como este
-       botón se quedó con el pulsado viejo cuando cambió el del componente—
-       sino tirar de la MISMA cadena de clases, en su variante de grupo:
-       el estado lo tiene el botón de fuera y lo pinta este hueco de dentro. -->
-  <div class:list={["w-10 h-10 flex items-center justify-center transition-colors duration-200 shrink-0", PHANTOM_ESTADOS_GRUPO]}>
-    <Icon icon="menu" size={24} />
-  </div>
+  Menú
 </button>

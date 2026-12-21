@@ -194,11 +194,17 @@ const tags = [
          franja se despedazaba en tres tiempos (cabecera, toolbar, slider) en
          cada transición. El propietario pidió UN conjunto: la única pieza con
          nombre es #bloque-cabecera, y este div viaja dentro de su foto. -->
-    <div id="home-header" class="flex items-center gap-4 lg:gap-6 shrink-0">
+    <!-- Fila de la cabecera en móvil como Figma («Page Header», Mobile, 637:49204):
+         8 entre el buscador (o el título) y el menú, y 16 a la derecha en vez de
+         24 (`-mr-2`). Misma geometría en HeaderSimple y en la portada (regla 10). -->
+    <div id="home-header" class="flex items-center gap-2 lg:gap-6 -mr-2 sm:mr-0 shrink-0">
       <div class="flex-1 min-w-0 w-full">
         <HeaderTitle hideDivider={true} />
       </div>
-      <div class="shrink-0 flex justify-end">
+      <!-- `relative`: por encima de la zona de toque ampliada del buscador
+           (`#search-state-default::before`, 64 px a la derecha), que en móvil
+           llegaba al botón del menú y se quedaba con su toque (D-361). -->
+      <div class="relative shrink-0 flex justify-end">
         <MenuItem id="menu-btn" />
       </div>
     </div>
@@ -715,13 +721,20 @@ const tags = [
                mismo en desktop viendo que sobraba hueco arriba del todo. -->
           <!-- Ya no hay X en el bottom sheet: cierra la cabecera entera
                (BottomSheetHeader, arriba), que es una zona de acierto mucho
-               mayor para un pulgar que un icono de 40px. Como panel lateral se
-               cierra pulsando de nuevo el nombre/dirección del local (ver
-               #side-panel-header-toggle). -->
+               mayor para un pulgar que un icono de 40px.
+               Como panel lateral (lg+) vuelve la X (D-361; Figma «Venue Info /
+               Desktop Panel» 341:25521, cabecera «Page Header» Overlay): Ghost
+               Tinted arriba a la izquierda, con 16 alrededor. De 40 y no de 48
+               como en Figma: a 48 se veía exagerada (el propietario). La engancha el
+               manejador de siempre (`close-map-side-panel`, regla 15). Pulsar el
+               nombre/dirección sigue cerrando también. -->
+          <div class="hidden lg:flex p-4 shrink-0">
+            <IconButton id="close-map-side-panel" icon="x" size={40} variant="ghost" aria-label="Cerrar el panel" instantaneo />
+          </div>
 
           <!-- Title & Address. pt-16 (no el pt-24 original de Figma) en todas
                las anchuras: 8px más cerca de la X, mismo criterio que arriba. -->
-          <div class="flex flex-col gap-[8px] items-start pb-[32px] pt-[16px] px-6 sm:px-12 lg:px-6 shrink-0 w-full relative">
+          <div class="flex flex-col gap-[8px] items-start pb-[32px] pt-[16px] lg:pt-0 px-6 sm:px-12 lg:px-6 shrink-0 w-full relative">
             <!-- Como panel lateral (lg+) este bloque ES el cierre: sin X, se
                  pulsa sobre el nombre/dirección para plegarlo. Sin cambio de
                  color al pasar por encima: se leía como "esto es un enlace a
@@ -734,7 +747,10 @@ const tags = [
               <!-- Hasta dos líneas y no una (D-278): un punto puede llamarse con
                    varios locales, «Tempo Club / Sala Gravity», y truncado a una
                    se perdía justo el segundo. -->
-              <h2 id="side-panel-title" class="typo-h2 text-mel-text-default line-clamp-2 w-full"></h2>
+              <!-- H2 en el bottom sheet y H3 como panel lateral (D-221; Figma «Venue
+                   Info / Desktop Panel» lo pone en H3 desde D-361). Con
+                   `lg:typo-h3` y no con los valores copiados a mano. -->
+              <h2 id="side-panel-title" class="typo-h2 lg:typo-h3 text-mel-text-default line-clamp-2 w-full"></h2>
               <p id="side-panel-address" class="typo-body-roman text-mel-text-subtle truncate w-full"></p>
             </div>
           </div>
@@ -845,7 +861,7 @@ const tags = [
             </colgroup>
             <thead class="sticky top-[-1px] z-[2] bg-mel-surface-mid isolate">
               <tr class="h-[40px]">
-                <th class="sort-header bg-mel-surface-mid border-t border-b border-l border-r border-mel-border-default pl-4 pr-2 py-2 text-[13px] font-sans font-bold leading-4 text-mel-text-default tracking-[1.56px] uppercase cursor-pointer select-none min-w-[136px]" data-col="evento">
+                <th class="sort-header bg-mel-surface-mid border-t border-b border-l border-r border-mel-border-default pl-4 pr-2 py-2 typo-overline text-mel-text-default cursor-pointer select-none min-w-[136px]" data-col="evento">
                   <div class="flex items-center justify-between gap-1">
                     <span>evento</span>
                     <span class="sort-icon text-mel-text-tinted shrink-0">
@@ -853,7 +869,7 @@ const tags = [
                     </span>
                   </div>
                 </th>
-                <th class="sort-header bg-mel-surface-mid border-t border-b border-l border-r border-mel-border-default pl-4 pr-2 py-2 text-[13px] font-sans font-bold leading-4 text-mel-text-default tracking-[1.56px] uppercase cursor-pointer select-none min-w-[136px]" data-col="fecha">
+                <th class="sort-header bg-mel-surface-mid border-t border-b border-l border-r border-mel-border-default pl-4 pr-2 py-2 typo-overline text-mel-text-default cursor-pointer select-none min-w-[136px]" data-col="fecha">
                   <div class="flex items-center justify-between gap-1">
                     <span>fecha</span>
                     <span class="sort-icon text-mel-text-tinted shrink-0">
@@ -861,7 +877,7 @@ const tags = [
                     </span>
                   </div>
                 </th>
-                <th class="sort-header bg-mel-surface-mid border-t border-b border-l border-r border-mel-border-default pl-4 pr-2 py-2 text-[13px] font-sans font-bold leading-4 text-mel-text-default tracking-[1.56px] uppercase cursor-pointer select-none min-w-[136px]" data-col="lugar">
+                <th class="sort-header bg-mel-surface-mid border-t border-b border-l border-r border-mel-border-default pl-4 pr-2 py-2 typo-overline text-mel-text-default cursor-pointer select-none min-w-[136px]" data-col="lugar">
                   <div class="flex items-center justify-between gap-1">
                     <span>lugar</span>
                     <span class="sort-icon text-mel-text-tinted shrink-0">
@@ -869,7 +885,7 @@ const tags = [
                     </span>
                   </div>
                 </th>
-                <th class="sort-header bg-mel-surface-mid border-t border-b border-l border-r border-mel-border-default pl-4 pr-2 py-2 text-[13px] font-sans font-bold leading-4 text-mel-text-default tracking-[1.56px] uppercase cursor-pointer select-none min-w-[136px]" data-col="localidad">
+                <th class="sort-header bg-mel-surface-mid border-t border-b border-l border-r border-mel-border-default pl-4 pr-2 py-2 typo-overline text-mel-text-default cursor-pointer select-none min-w-[136px]" data-col="localidad">
                   <div class="flex items-center justify-between gap-1">
                     <span>localidad</span>
                     <span class="sort-icon text-mel-text-tinted shrink-0">
@@ -877,7 +893,7 @@ const tags = [
                     </span>
                   </div>
                 </th>
-                <th class="sort-header bg-mel-surface-mid border-t border-b border-l border-r border-mel-border-default pl-4 pr-2 py-2 text-[13px] font-sans font-bold leading-4 text-mel-text-default tracking-[1.56px] uppercase cursor-pointer select-none min-w-[136px]" data-col="organiza">
+                <th class="sort-header bg-mel-surface-mid border-t border-b border-l border-r border-mel-border-default pl-4 pr-2 py-2 typo-overline text-mel-text-default cursor-pointer select-none min-w-[136px]" data-col="organiza">
                   <div class="flex items-center justify-between gap-1">
                     <span>organiza</span>
                     <span class="sort-icon text-mel-text-tinted shrink-0">
@@ -885,7 +901,7 @@ const tags = [
                     </span>
                   </div>
                 </th>
-                <th class="sort-header bg-mel-surface-mid border-t border-b border-l border-r border-mel-border-default pl-4 pr-2 py-2 text-[13px] font-sans font-bold leading-4 text-mel-text-default tracking-[1.56px] uppercase cursor-pointer select-none min-w-[136px]" data-col="disenador">
+                <th class="sort-header bg-mel-surface-mid border-t border-b border-l border-r border-mel-border-default pl-4 pr-2 py-2 typo-overline text-mel-text-default cursor-pointer select-none min-w-[136px]" data-col="disenador">
                   <div class="flex items-center justify-between gap-1">
                     <span>diseño</span>
                     <span class="sort-icon text-mel-text-tinted shrink-0">
@@ -1643,33 +1659,21 @@ const tags = [
   @media (min-width: 1024px) {
     #map-side-panel.side-panel-open {
       width: max(320px, calc((100% - 264px) / 3 + 72px));
-      border-left-width: 1px;
-      box-shadow: -8px 0 24px -4px rgba(0, 0, 0, 0.12), -2px 0 6px -1px rgba(0, 0, 0, 0.06);
+      /* Sin borde y con la sombra de superficie de Figma (D-361). */
+      box-shadow: -8px 8px 0 var(--mel-shadow-surface);
     }
     /* Ocultar el primer divisor vertical solo en el panel lateral de escritorio */
     #side-panel-tags-container .highlight-unit:first-child > .bg-mel-border-default {
       display: none !important;
-    }
-    /* Título del panel un escalón más pequeño, SOLO en escritorio (D-221):
-       en móvil (bottom sheet) se queda en typo-h2 tal cual. Valores de
-       typo-h3 a mano en vez de la clase —cambiar la clase entera también
-       habría afectado a móvil, que typo-h2 sí escala en `md` pero typo-h3
-       no escala en absoluto (decisión aparte, ver el comentario de
-       typo-h3 en global.css): no son la misma cosa por debajo de `lg`. */
-    #side-panel-title {
-      font-size: 22px;
-      line-height: 28px;
-      letter-spacing: -0.02em;
     }
   }
 
   /* Bajo lg: bottom sheet. Su borde superior llega justo por debajo del slider
      de tiempo (--mel-sheet-top, medido en JS), dejando el slider a la vista
      bajo el DIM. Nada redondeado: el único recurso del borde superior es el
-     corte de la esquina derecha (clip-path), sin más. Emular el pliegue de
-     papel del diseño se intentó de tres formas distintas y ninguna convenció;
-     queda pendiente hacerlo con una imagen de cabecera para claro y oscuro
-     (ver roadmap.md). Animación 0.5s de entrada/salida. */
+     pliegue de papel: la esquina derecha va cortada aquí (clip-path) y la
+     solapa doblada la pinta BottomSheetHeader (D-361). Animación 0.5s de
+     entrada/salida. */
   @media (max-width: 1023px) {
     #map-side-panel {
       position: fixed;
@@ -2264,7 +2268,7 @@ const tags = [
       <div class="brillo-3d" aria-hidden="true"></div>
 
       <!-- Overlay info on hover (Figma "Event Info" 481:238727 — mirrors FlyerCard.astro, ver AGENTS.md regla 7) -->
-      <div class="flyer-label absolute bottom-0 left-0 right-0 h-[32px] bg-mel-bg-tinted backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-1000 group-hover:duration-300 flex items-center justify-between gap-2 px-4 z-20 shadow-[var(--mel-shadow-flyer-label)]">
+      <div class="flyer-label absolute bottom-0 left-0 right-0 h-[32px] bg-mel-bg-tinted backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-1000 group-hover:duration-300 flex items-center justify-between gap-2 px-4 z-20">
         <p class="typo-caption text-mel-text-on-tinted truncate min-w-0">${escHtml(item.evento)}</p>
         ${item.fecha ? `<p class="typo-caption text-mel-text-on-tinted shrink-0">${escHtml(formatFechaDMY(item.fecha))}</p>` : ''}
       </div>
@@ -3821,19 +3825,17 @@ const tags = [
           pagNumbers.innerHTML = '';
           for (let p = 1; p <= totalPages; p++) {
             const btn = document.createElement('button');
+            // «Pagination Number» de Figma (481:234470), colores revisados en
+            // D-361: reposo Text/Subtle; hover Text/Red/Hover con subrayado;
+            // activa Text/Red con subrayado. El subrayado es una línea de 1px
+            // del ancho del número, Border/Red, al pie de su línea de texto.
+            const raya = (siempre) => `<span class="absolute left-0 right-0 bottom-0 h-px bg-mel-border-red ${siempre ? '' : 'hidden group-hover:block'}"></span>`;
             if (p === currentPage) {
               btn.className = "relative shrink-0 w-8 h-8 flex items-center justify-center bg-transparent border-none cursor-pointer typo-body-roman text-mel-text-red";
-              btn.innerHTML = `
-                <span>${p}</span>
-                <div class="absolute bottom-1 left-0 right-0 h-[2px] flex justify-center">
-                  <svg width="12" height="2" viewBox="0 0 12 2" fill="none" class="text-mel-text-red">
-                    <path d="M1 1C4.33333 1 7.66667 1 11 1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                  </svg>
-                </div>
-              `;
+              btn.innerHTML = `<span class="relative">${p}${raya(true)}</span>`;
             } else {
-              btn.className = "relative shrink-0 w-8 h-8 flex items-center justify-center bg-transparent border-none cursor-pointer typo-body-roman text-mel-text-subtle hover:text-mel-text-red transition-colors duration-200";
-              btn.innerHTML = `<span>${p}</span>`;
+              btn.className = "group relative shrink-0 w-8 h-8 flex items-center justify-center bg-transparent border-none cursor-pointer typo-body-roman text-mel-text-subtle hover:text-mel-text-red-hover transition-colors duration-200";
+              btn.innerHTML = `<span class="relative">${p}${raya(false)}</span>`;
               btn.addEventListener('click', () => {
                 handlePaginationNav(p);
               });

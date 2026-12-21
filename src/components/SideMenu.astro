@@ -9,7 +9,6 @@ import Icon from './Icon.astro';
 // cada subida a producción (ver "Versionado" en docs/development.md). Antes
 // era un «v1.0» escrito aquí a mano que nadie tocaba.
 import { version } from '../../package.json';
-import { PRIMARIO_ESTADOS } from '../lib/ds';
 ---
 
 <!-- Side Menu Backdrop Overlay (Dimming) -->
@@ -28,40 +27,52 @@ import { PRIMARIO_ESTADOS } from '../lib/ds';
      Figma-original value — the propietario found it too wide). -->
 <div
   id="side-menu-container"
-  class="fixed inset-y-0 right-0 w-[calc(100%-40px)] min-w-[320px] max-w-[400px] h-dvh bg-mel-surface-close border-l border-mel-border-default shadow-[var(--mel-shadow-menu)] z-[200] flex flex-col justify-between transition-all duration-300 transform translate-x-full hidden"
+  class="fixed inset-y-0 right-0 w-[calc(100%-40px)] min-w-[320px] max-w-[400px] h-dvh bg-mel-surface-close shadow-[-8px_8px_0_var(--mel-shadow-surface)] z-[200] flex flex-col justify-between transition-all duration-300 transform translate-x-full hidden"
   data-node-id="562:70168"
   data-name="Side Menu"
 >
   <!-- Top Content Section -->
   <div class="flex flex-col w-full">
-    <!-- Header / Close button (No border). pt-[var(--mel-header-pt-mobile)] md:pt-[10vh] matches every page header's
-         own top offset, and min-h keeps `min-h − pt` constant at 64px (the page
-         header's own row height) at every breakpoint, so this close button always
-         lands at exactly the same height as the button that opened it — whatever
-         that shared pt happens to be tuned to. -->
-    <div class="flex items-center pb-[16px] px-[16px] pt-[var(--mel-header-pt-mobile)] lg:pt-[var(--mel-header-pt-desktop)] min-h-[calc(10vh+24px)] lg:min-h-[calc(var(--mel-header-pt-desktop)+64px)] shrink-0 w-full">
+    <!-- Header / Close button (No border). Mismo `pt` que la cabecera de cada
+         página, así que la X cae justo donde estaba el botón que abrió el menú:
+         en móvil la fila es pt + 48 + 16; desde `lg`, `min-h − pt` = 64 deja el
+         botón de 48 arriba de su hueco. (El `min-h` de móvil, calc(10vh+24px),
+         venía de cuando el pt de móvil era 10vh; con el pt de 16 la bajaba ~12px
+         y se quitó en D-361.) -->
+    <div class="flex items-center pb-[16px] px-[16px] pt-[var(--mel-header-pt-mobile)] lg:pt-[var(--mel-header-pt-desktop)] lg:min-h-[calc(var(--mel-header-pt-desktop)+64px)] shrink-0 w-full">
       <IconButton 
         id="close-side-menu" 
         icon="x"
         variant="ghost"
+        size={48}
+        sizeLg={40}
         aria-label="Cerrar menú"
       />
     </div>
     
-    <!-- Sin título: la palabra "Menú" no añadía nada que el icono no dijera ya.
-         Los items arrancan a 16px del botón de cerrar, que es exactamente lo
-         que ya aporta el `pb` de su fila: aquí no hace falta nada más. -->
-    
-    <!-- Menu List (Without divide-y, using absolute offset dividers inside anchors) -->
+    <!-- Título «Menú» (Figma «Overlay Title», 644:51415): H2, Text/Default, a
+         24px del borde (16 del bloque + 8 de su caja), 8 por arriba y 32 por
+         debajo hasta la lista. Vuelve por petición de Galo (D-361); antes se
+         había quitado porque repetía el icono. En escritorio, H3 (lo pidió el
+         propietario: el H2 se veía grande ahí). -->
+    <div class="pt-[8px] pb-[32px] px-[24px]" data-node-id="644:51415" data-name="Overlay Title">
+      <h2 class="typo-h2 lg:typo-h3 text-mel-text-default m-0">Menú</h2>
+    </div>
+
+    <!-- Menu List (Without divide-y, using absolute offset dividers inside anchors).
+         Estados como «Menu Item» de Figma (502:245297): solo cambia el fondo
+         (Surface Close → Mid en hover → Far al pulsar); el texto se queda en
+         Text/Default y el chevron en Text/Soft Brown en todos (D-361; antes el
+         texto pasaba a tinted y el chevron a rojo). -->
     <div class="flex flex-col items-start w-full relative" data-node-id="562:70115" data-name="Menu List">
       <!-- Item: Proyecto -->
       <a href="/info#proyecto" class="group flex gap-[8px] h-[64px] items-center pl-[16px] pr-[16px] w-full hover:bg-mel-surface-mid active:bg-mel-surface-far transition-colors duration-200 no-underline relative">
         <div class="flex flex-1 gap-[4px] items-center min-w-px pl-[8px]">
-          <p class="typo-lead text-mel-text-default group-hover:text-mel-text-tinted truncate">
+          <p class="typo-lead text-mel-text-default truncate">
             Proyecto
           </p>
         </div>
-        <div class="w-6 h-6 flex items-center justify-center shrink-0 text-mel-text-tinted group-hover:text-mel-text-red group-active:text-mel-text-red transition-colors duration-200">
+        <div class="w-6 h-6 flex items-center justify-center shrink-0 text-mel-text-soft-brown">
           <Icon icon="chevron_right" size={24} />
         </div>
         <div class="absolute bottom-0 left-[24px] right-[24px] h-[1px] bg-mel-border-default"></div>
@@ -70,11 +81,11 @@ import { PRIMARIO_ESTADOS } from '../lib/ds';
       <!-- Item: Contacto -->
       <a href="/info#contacto" class="group flex gap-[8px] h-[64px] items-center pl-[16px] pr-[16px] w-full hover:bg-mel-surface-mid active:bg-mel-surface-far transition-colors duration-200 no-underline relative">
         <div class="flex flex-1 gap-[4px] items-center min-w-px pl-[8px]">
-          <p class="typo-lead text-mel-text-default group-hover:text-mel-text-tinted truncate">
+          <p class="typo-lead text-mel-text-default truncate">
             Contacto
           </p>
         </div>
-        <div class="w-6 h-6 flex items-center justify-center shrink-0 text-mel-text-tinted group-hover:text-mel-text-red group-active:text-mel-text-red transition-colors duration-200">
+        <div class="w-6 h-6 flex items-center justify-center shrink-0 text-mel-text-soft-brown">
           <Icon icon="chevron_right" size={24} />
         </div>
         <div class="absolute bottom-0 left-[24px] right-[24px] h-[1px] bg-mel-border-default"></div>
@@ -85,16 +96,19 @@ import { PRIMARIO_ESTADOS } from '../lib/ds';
   <!-- Bottom Footer Section -->
   <div class="px-6 pb-[24px] pt-4 flex gap-[16px] items-end w-full relative" data-node-id="562:70119" data-name="Menu Panel Footer">
     <!-- Color Mode Toggle Button (Moon/Sun) -->
-    <button 
+    <!-- «Button / Color Mode» de Figma: Filled Tinted 40, sin sombra. Es el
+         IconButton del sistema con dos iconos, luna en claro y sol en oscuro
+         (Material dark_mode / light_mode, D-359); el CSS enseña uno. -->
+    <IconButton
       id="color-mode-toggle"
-      class={`w-10 h-10 flex items-center justify-center cursor-pointer transition-colors shrink-0 ${PRIMARIO_ESTADOS}`}
+      type="primary"
+      size={40}
       aria-label="Cambiar modo color"
       data-node-id="550:69887"
     >
-      <!-- Luna en claro y sol en oscuro (Material dark_mode / light_mode, D-359). -->
       <span class="moon-icon"><Icon icon="dark_mode" size={24} /></span>
       <span class="sun-icon"><Icon icon="light_mode" size={24} /></span>
-    </button>
+    </IconButton>
     
     <!-- Copy Text -->
     <div class="typo-caption flex flex-col text-mel-text-subtle select-none" data-node-id="562:70121" data-name="Text">
@@ -106,7 +120,9 @@ import { PRIMARIO_ESTADOS } from '../lib/ds';
 
 <script>
   function initSideMenuGlobal() {
-    const menuBtn = document.getElementById('menu-btn');
+    // Los botones que abren el menú: el de icono (móvil) y la palabra «Menú»
+    // (desde md), ver MenuItem.astro.
+    const menuBtns = document.querySelectorAll('[data-abre-menu]');
     const sideMenu = document.getElementById('side-menu-container');
     const closeMenuBtn = document.getElementById('close-side-menu');
     const backdrop = document.getElementById('side-menu-backdrop');
@@ -140,12 +156,12 @@ import { PRIMARIO_ESTADOS } from '../lib/ds';
       }
     }
 
-    if (menuBtn) {
+    menuBtns.forEach((menuBtn) => {
       // Remove any existing listeners to prevent multiple fires
       const newMenuBtn = menuBtn.cloneNode(true);
       menuBtn.parentNode?.replaceChild(newMenuBtn, menuBtn);
       newMenuBtn.addEventListener('click', openMenu);
-    }
+    });
 
     if (closeMenuBtn) {
       closeMenuBtn.addEventListener('click', closeMenu);
@@ -217,18 +233,20 @@ import { PRIMARIO_ESTADOS } from '../lib/ds';
 </script>
 
 <style>
-  /* Moon and Sun SVGs visibility based on the dark mode class of <html> */
-  #color-mode-toggle .sun-icon {
+  /* Moon and Sun SVGs visibility based on the dark mode class of <html>.
+     `:global(#color-mode-toggle)`: el botón lo pinta IconButton, que no lleva
+     la marca de estilos de este componente (los iconos sí). */
+  :global(#color-mode-toggle) .sun-icon {
     display: none;
   }
-  #color-mode-toggle .moon-icon {
+  :global(#color-mode-toggle) .moon-icon {
     display: flex;
   }
 
-  :global(.dark) #color-mode-toggle .sun-icon {
+  :global(.dark #color-mode-toggle) .sun-icon {
     display: flex !important;
   }
-  :global(.dark) #color-mode-toggle .moon-icon {
+  :global(.dark #color-mode-toggle) .moon-icon {
     display: none !important;
   }
 </style>

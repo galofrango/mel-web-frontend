@@ -4,106 +4,72 @@ interface Props {
 }
 const { hideDivider = false } = Astro.props;
 import Pica from './Pica.astro';
+import Icon from './Icon.astro';
 import IconButton from './IconButton.astro';
+// Lo que va después de «Busca», en este orden y en bucle (Figma 1729:92155).
+// Sin puntos suspensivos: el «sigue escribiendo» lo dice la pica que parpadea.
+const FRASES_BUSCADOR = ['Djs', 'diseñadoras', 'discotecas', 'colectivos', 'festivales', 'locales', 'promotores', 'pueblos'];
+const FRASE_QUIETA = 'en la memoria';
 ---
-<div id="search-box-container" class="relative h-[48px] transition-all duration-300" data-state="default">
-  
-  <!-- 1. Default / Header State (Title "|Memoria Electrónica Leonesa") -->
-  <!-- V1.2 — la pica va DELANTE del título, no detrás.
-       El primer problema del buscador es que no se identifica como tal. El
-       segundo, entre quienes sí lo entienden, es que pulsan A LA DERECHA de la
-       pica para empezar a escribir —donde iría el texto si el caret estuviera
-       esperando— y ahí no hay nada: el botón acaba en la pica y el toque cae al
-       vacío. Poniéndola delante, ese mismo gesto instintivo aterriza sobre el
-       título, que sí es pulsable.
-       No se amplía la zona de click ni se toca el estado activo: solo cambia de
-       lado el caret. Es el único cambio de la V1.2. -->
+<!-- Search Box (Figma 762:69440, D-361): la lupa y luego el campo, que es lo
+     que lleva el subrayado (en Figma, el borde inferior de «Field»; la lupa queda
+     fuera). Cinco estados: reposo, hover, abierto vacío, escribiendo y búsqueda
+     fijada; aquí `data-state` = default / placeholder / filling / filled. -->
+<div id="search-box-container" class="relative h-[48px] flex items-center gap-2 transition-[width] duration-300" data-state="default">
+  <Icon icon="search" class="text-mel-text-soft-brown shrink-0 pointer-events-none" />
+
+  <div id="search-campo" class="relative h-full flex-1 min-w-0">
+
+  <!-- 1. Reposo: «Busca» + una frase que se escribe sola (Djs, diseñadoras…) y
+       la pica de 4 px parpadeando detrás, como un cursor de verdad. Figma
+       «Frases para el buscador» 1729:92155. «Busca» se queda; el resto se borra y
+       se escribe en bucle, siempre en el mismo orden. Con el puntero encima la
+       frase se completa y se queda quieta. Quien tiene pedido que nada se mueva
+       ve «Busca en la memoria», sin animación.
+       Las frases invisibles apiladas en la misma celda dan al botón el ancho de
+       la más larga: no cambia de ancho al escribir y `compactWidth` sigue
+       sirviendo. El texto visible va encima, pegado a la izquierda, para que la
+       pica vaya detrás de la última letra y no al final de la frase más larga. -->
   <button
     id="search-state-default"
-    class="flex items-center relative w-fit h-full text-left bg-transparent border-none cursor-pointer select-none outline-none group"
-    data-node-id="762:69441"
+    aria-label="Buscar en el archivo"
+    class="grid items-center relative w-fit h-full text-left bg-transparent border-none cursor-pointer select-none outline-none group typo-h3 whitespace-nowrap"
+    data-node-id="1738:92361"
   >
-    <div class="flex items-center relative shrink-0">
-      <Pica class="mr-1 group-hover:bg-mel-bg-red transition-colors duration-200" />
-      <!-- El título va en `text-tertiary` y no en `primary` para que la pica
-           destaque sobre él y el conjunto se lea como un PLACEHOLDER y no como un
-           logotipo — que es exactamente el problema de fondo: la gente no
-           identifica esto como un buscador (ver insights.md). La pica es lo único
-           que insinúa que aquí se escribe, y su parpadeo se nota menos ahora que
-           está a la izquierda (antes cerraba la frase, donde la vista acaba de
-           leer); restarle peso al texto es lo que la deja llamar la atención.
-           Se probó primero `secondary` y el propietario pidió bajar otra talla.
-
-           El colapso a siglas está en 480px (era 440; subió con el logo de las
-           otras cabeceras, D-349: el punto tiene que ser el mismo, regla 10) y NO en
-           `lg` (1024), donde estaba. La cuenta de abajo se hizo para 440: con 480 el
-           hueco es 40px mayor que el que dice.
-           Medido: el título largo ocupa 300px con Space Grotesk cargada (270 con
-           la de reserva, así que la medida es con la fuente buena) y la pica suma
-           9px con su margen. La separación real hasta el menú es
-           `ventana − 2×padding − ancho del menú − 309`, y con la regla del
-           propietario de no bajar nunca de 40px sale:
-             <640    padding 24 · menú 40 (icono)        → mínimo 437px
-             640–767 padding 48 · menú 40                → mínimo 485px
-             768–1023 padding 48 · menú 113 (Menú+icono) → mínimo 558px
-             ≥1024   padding 108 · menú 113              → mínimo 678px
-           Cada tramo necesita menos de lo que mide su propio suelo, así que el
-           título entero cabe en cualquier ancho ≥437px. A 1024 sobraban 215px de
-           margen ya en una pantalla de 700. 440 deja 43px de separación (3 de
-           colchón) y reutiliza el breakpoint que el proyecto ya usa para el botón
-           de ordenación y para la lista en tarjetas.
-           Si cambia el texto del título, el del menú o el padding de la página,
-           hay que rehacer esta cuenta. -->
-      <!-- `font-semibold` (600) y no `font-bold` (700): en `tertiary` las letras
-           de "Memoria" se pegaban entre sí. La causa es el `tracking-[-0.44px]`
-           —espaciado NEGATIVO— combinado con trazos gruesos: el hueco entre
-           letras casi desaparece, y al aclarar el color se pierde el contraste
-           que antes ayudaba a separarlas.
-           Bajar el peso lo arregla sin tocar el espaciado, y encaja fino porque
-           Space Grotesk mantiene los mismos avances entre pesos: medido, el
-           título largo mide 299,5px tanto en 700 como en 600 (y 299,3 en 400).
-           Trazos más finos en el mismo sitio = hueco visible más ancho.
-           Efecto secundario de eso: el cálculo del breakpoint de 440px NO se ve
-           afectado por este cambio, el mínimo sigue en 437px.
-           Si hiciera falta abrirlo más, la otra palanca es relajar el tracking
-           negativo, que es la causa de fondo. -->
-      <span class="font-sans font-semibold text-[22px] leading-[28px] tracking-[-0.44px] text-mel-text-disabled whitespace-nowrap select-none transition-colors duration-200">
-        <span class="min-[480px]:hidden">M.E.L.</span><span class="hidden min-[480px]:inline">Memoria Electrónica Leonesa</span>
-      </span>
-    </div>
+    {FRASES_BUSCADOR.map(f => <span class="invisible col-start-1 row-start-1 pr-2" aria-hidden="true">Busca {f}</span>)}
+    <!-- La frase quieta (más larga que todas) solo cuenta para el ancho cuando se
+         ve: si no, robaba 15 px al móvil sin pintarse nunca. -->
+    <span class="invisible col-start-1 row-start-1 pr-2 hidden motion-reduce:block" aria-hidden="true">Busca {FRASE_QUIETA}</span>
+    <span id="search-reposo" class="col-start-1 row-start-1 justify-self-start flex items-center gap-1 text-mel-text-soft-brown group-hover:text-mel-text-tinted transition-colors duration-200">
+      <span>Busca <span id="search-frase" class="motion-reduce:hidden" data-frases={JSON.stringify(FRASES_BUSCADOR)}>{FRASES_BUSCADOR[0]}</span><span class="hidden motion-reduce:inline">{FRASE_QUIETA}</span></span>
+      <Pica class="bg-mel-bg-soft-brown group-hover:bg-mel-bg-tinted transition-colors duration-200" />
+    </span>
   </button>
 
-  <!-- 2. Active Search Input (Placeholder & Filling States) -->
-  <div 
-    id="search-state-active" 
-    class="hidden h-full flex items-center justify-between relative w-full transition-all duration-200"
+  <!-- 2. Abierto (vacío y escribiendo). El texto de ejemplo, «Busca en la
+       memoria», va pintado aparte (`search-ejemplo`) y no con el del navegador:
+       en Figma va en negrita, en marrón suave y 8 px a la derecha de la pica, y
+       el del navegador no deja moverlo. El atributo `placeholder` se queda,
+       transparente, para los lectores de pantalla.
+       La pica es la del cursor de verdad, engordada: el navegador no deja
+       cambiar el grosor de su cursor (solo el color), así que se esconde el suyo
+       (`caret-transparent`) y `search-pica` se coloca donde está él, leyendo su
+       posición (`selectionStart`) cada vez que cambia. Por eso sigue a las
+       flechas, a los clics entre letras y a los borrados, que es lo que fallaba
+       con la pica falsa que hubo antes: aquella medía el texto entero y solo
+       sabía estar al final. Con letras seleccionadas se esconde y se ve la
+       selección del navegador. -->
+  <div
+    id="search-state-active"
+    class="hidden h-full flex items-center justify-between relative w-full"
   >
-    <div class="flex flex-1 items-center relative h-full">
-      <!-- Caret falso SOLO mientras el campo está vacío (estado placeholder),
-           para que se parezca al del título en reposo: mismo 5x24 y mismo
-           parpadeo. En cuanto se escribe una letra desaparece y toma el relevo
-           el caret NATIVO del navegador — el de verdad, el único que se puede
-           poner entre dos letras para corregir y que sigue a las flechas y a la
-           selección. Mientras se ve el falso, el nativo se oculta
-           (caret-transparent, lo pone el JS) para no ver dos. -->
-      <div
-        id="search-fake-caret"
-        class="hidden absolute left-0 top-1/2 -translate-y-1/2 w-[5px] h-[24px] bg-mel-bg-red animate-mel-cursor pointer-events-none z-10"
-        aria-hidden="true"
-      ></div>
+    <div class="flex flex-1 items-center relative h-full min-w-0">
+      <span id="search-ejemplo" class="typo-h3 text-mel-text-soft-brown absolute left-2 top-1/2 -translate-y-1/2 whitespace-nowrap pointer-events-none" aria-hidden="true">Busca en la memoria</span>
+      <Pica id="search-pica" class="bg-mel-bg-red absolute left-0 top-1/2 -translate-y-1/2 pointer-events-none z-10" />
+      <!-- Espejo invisible con la misma letra que el campo: mide el texto hasta
+           el cursor para saber dónde poner la pica. -->
+      <span id="search-medida" class="typo-h3 absolute invisible whitespace-pre pointer-events-none" aria-hidden="true"></span>
 
-      <!-- Caret NATIVO del navegador (caret-mel-text-red), no uno pintado
-           a mano. El anterior era un <div> absoluto colocado midiendo el ancho
-           del texto con un span espejo: se veía bien escribiendo al final, pero
-           era mentira — no se podía poner entre dos letras para corregir, ni
-           seguía a las flechas, ni a la selección. El precio de que sea real es
-           que su grosor y su parpadeo los decide el navegador; el color sí se
-           puede fijar. -->
-      <!-- El placeholder va por token (`placeholder:text-mel-text-disabled`) y no
-           con el `#ad858d` a pelo que tenía: es el MISMO color, pero escrito a
-           mano se habría quedado atrás el día que se ajuste `text-tertiary` —está
-           pendiente por contraste, ver insights.md— y habrían aparecido dos grises
-           distintos en la misma cabecera. -->
       <!-- `enterkeyhint="done"` (D-335): la tecla de la esquina del teclado del
            móvil dice «OK» en vez de la flecha de salto de línea. El buscador
            filtra solo mientras se escribe; esa tecla no busca nada, solo fija lo
@@ -118,18 +84,17 @@ import IconButton from './IconButton.astro';
         type="text"
         id="search-active-input"
         enterkeyhint="done"
-        placeholder="Busca dj's, discotecas, diseñadores, colectivos..."
-        data-placeholder-corto="Busca dj's, discotecas..."
- class="typo-h3 bg-transparent border-none text-mel-text-tinted caret-mel-text-red placeholder:text-[20px] placeholder:font-normal placeholder:text-mel-text-disabled placeholder:truncate focus:outline-none w-full py-1 pl-[6px]"
+        placeholder="Busca en la memoria"
+        class="typo-h3 bg-transparent border-none text-mel-text-default caret-transparent placeholder:text-transparent focus:outline-none w-full p-0"
         autocomplete="off"
         autocorrect="off"
         spellcheck="false"
       />
     </div>
-    
+
     <!-- Clear/Close button -->
-    <IconButton 
-      id="search-clear-btn" 
+    <IconButton
+      id="search-clear-btn"
       icon="x"
       size={40}
       variant="ghost"
@@ -138,7 +103,8 @@ import IconButton from './IconButton.astro';
     />
   </div>
 
-  <!-- 3. Filled State (Tag style, matching V2 text without background) -->
+  <!-- 3. Búsqueda fijada: el texto en rojo, sin pica, y la X también en rojo
+       (Ghost Red, Figma 1738:92334): que no se olvide que hay un filtro puesto. -->
   <div
     id="search-state-filled"
     class="hidden h-full flex items-center justify-between w-full transition-colors cursor-pointer"
@@ -146,7 +112,7 @@ import IconButton from './IconButton.astro';
     <div class="flex items-center relative min-w-0 truncate mr-2">
       <span
         id="search-filled-text"
-        class="typo-h3 text-mel-text-red truncate pl-[6px]"
+        class="typo-h3 text-mel-text-red truncate"
       >
         Query
       </span>
@@ -158,22 +124,13 @@ import IconButton from './IconButton.astro';
       icon="x"
       size={40}
       variant="ghost"
+      color="red"
       aria-label="Reiniciar búsqueda"
       instantaneo
     />
   </div>
 
-  <!-- Off-screen span matching the placeholder's own font (normal weight,
-       not the bold used for typed text) so its rendered width can be used
-       as the search box's max-width — see applyContainerWidth(). Lives
-       directly under the container (not inside search-state-active) so it's
-       measurable even while that state is display:none, e.g. on first load. -->
-  <span
-    id="search-placeholder-shadow"
-    class="absolute left-0 top-0 opacity-0 pointer-events-none whitespace-pre font-sans font-normal text-[22px] tracking-[-0.44px]"
-    aria-hidden="true"
-  ></span>
-
+  </div>
 </div>
 <div class={`h-px bg-mel-border-default w-full mt-4 ${hideDivider ? 'hidden' : ''}`}></div>
 
@@ -201,8 +158,11 @@ import IconButton from './IconButton.astro';
     const stateFilled = document.getElementById('search-state-filled');
     
     const activeInput = document.getElementById('search-active-input') as HTMLInputElement;
-    const placeholderShadow = document.getElementById('search-placeholder-shadow');
-    const fakeCaret = document.getElementById('search-fake-caret');
+    const ejemplo = document.getElementById('search-ejemplo');
+    const pica = document.getElementById('search-pica');
+    const medida = document.getElementById('search-medida');
+    const campo = document.getElementById('search-campo');
+    const reposo = document.getElementById('search-reposo');
 
     const filledText = document.getElementById('search-filled-text');
 
@@ -211,39 +171,21 @@ import IconButton from './IconButton.astro';
 
     if (!container) return;
 
-    // Ceiling for the expanded (active/filled) width: the box should never
-    // grow past what the placeholder text itself needs, however much room
-    // the row has — it only shrinks below that when space is actually tight.
-    // pl-[6px] (input's own left padding) + 40 (clear button, IconButton
-    // size=40) are the two other pieces of the box besides the text itself.
-    function measurePlaceholderMaxWidth() {
-      if (!placeholderShadow || !activeInput) return Infinity;
-      placeholderShadow.textContent = activeInput.placeholder;
-      return placeholderShadow.getBoundingClientRect().width + 6 + 40;
-    }
-    // Texto de ejemplo corto por debajo de `md` (D-338): el largo no cabía y se
-    // cortaba en seco, sin puntos suspensivos, porque con el cursor dentro los
-    // navegadores no los pintan. Va antes de medir: el ancho máximo de la caja
-    // sale del texto de ejemplo. Sin destello: solo se ve con el buscador abierto.
-    const placeholderLargo = activeInput?.placeholder ?? '';
-    const anchoMd = window.matchMedia('(min-width: 768px)');
-    function elegirPlaceholder() {
-      if (!activeInput) return;
-      activeInput.placeholder = anchoMd.matches
-        ? placeholderLargo
-        : (activeInput.dataset.placeholderCorto ?? placeholderLargo);
-    }
-    elegirPlaceholder();
-    let placeholderMaxWidth = measurePlaceholderMaxWidth();
-
+    // Ancho de la caja abierta: el del componente en Figma (392 = lupa 24 +
+    // hueco 8 + campo 360), o el que haya si la fila es más estrecha. Antes salía
+    // de medir el texto de ejemplo largo; con «Busca en la memoria» la caja se
+    // quedaba en 290 y no cabían búsquedas normales.
+    const ANCHO_ABIERTO = 392;
     // Measure the compact (title-only) and expanded (available-but-capped-at-
     // the-placeholder's-own-width) widths in px up front. CSS can't smoothly
     // animate to/from `fit-content`, so we drive the container's width
     // transition between two real numbers instead — that's what lets the
     // underline (100% of container) visibly grow to the right and shrink
     // back to the left instead of snapping.
-    let compactWidth = stateDefault?.getBoundingClientRect().width ?? 0;
-    let expandedWidth = Math.min(container.parentElement?.clientWidth ?? 0, placeholderMaxWidth);
+    // El reposo se mide desde el borde de la caja: así entra la lupa.
+    const medirReposo = () => (stateDefault?.getBoundingClientRect().right ?? 0) - container.getBoundingClientRect().left;
+    let compactWidth = medirReposo();
+    let expandedWidth = Math.min(container.parentElement?.clientWidth ?? 0, ANCHO_ABIERTO);
 
     function applyContainerWidth() {
       if (!container) return;
@@ -254,39 +196,54 @@ import IconButton from './IconButton.astro';
     applyContainerWidth();
 
     function remeasure() {
-      elegirPlaceholder();
-      placeholderMaxWidth = measurePlaceholderMaxWidth();
       if (stateDefault && !stateDefault.classList.contains('hidden')) {
-        compactWidth = stateDefault.getBoundingClientRect().width;
+        compactWidth = medirReposo();
       }
       if (container?.parentElement) {
-        expandedWidth = Math.min(container.parentElement.clientWidth, placeholderMaxWidth);
+        expandedWidth = Math.min(container.parentElement.clientWidth, ANCHO_ABIERTO);
       }
       applyContainerWidth();
     }
 
     window.addEventListener('resize', remeasure, { signal });
 
-    // Con el campo vacío se enseña el caret FALSO (grueso y parpadeante, igual
-    // que la Pica del título) y se esconde el nativo; en cuanto hay una letra
-    // se invierte, porque a partir de ahí hace falta el de verdad para poder
-    // colocarse entre caracteres. El hueco de 6 px a la izquierda (el sitio del
-    // caret falso) se queda SIEMPRE, también con texto y en el estado fijado
-    // (D-343): quitarlo con la primera letra hacía saltar el texto 6 px a la
-    // izquierda, y con el `transition-all` que llevaba el campo, deslizándose.
-    // La X, solo con algo escrito (D-338): sirve para borrar, y con el campo
-    // vacío no hay nada que borrar. Fuera del todo, no solo invisible: así el
-    // texto de ejemplo aprovecha también su hueco (con `invisible` quedaban 40 px
-    // vacíos a la derecha y parecía que algo tapaba el texto). El cambio de ancho
-    // no se ve: el texto de ejemplo se va con la primera letra, que es cuando
-    // vuelve la X. Por estilo en línea y no con `hidden`: el botón ya lleva `flex`
-    // y dos clases de `display` no tienen un ganador fiable.
+    // La pica gruesa se pone donde está el cursor de verdad del navegador
+    // (escondido): se mide el texto hasta él con el espejo y se resta lo que el
+    // campo haya corrido si el texto ya no cabe. Con letras seleccionadas o sin
+    // foco, fuera. Al moverse vuelve a empezar el parpadeo, como un cursor
+    // normal, que no parpadea mientras escribes.
+    function colocarPica() {
+      if (!activeInput || !pica || !medida) return;
+      const ini = activeInput.selectionStart ?? 0;
+      const fin = activeInput.selectionEnd ?? ini;
+      const ver = document.activeElement === activeInput && ini === fin;
+      pica.style.visibility = ver ? '' : 'hidden';
+      if (!ver) return;
+      medida.textContent = activeInput.value.slice(0, ini);
+      const x = medida.getBoundingClientRect().width - activeInput.scrollLeft;
+      pica.style.left = `${Math.max(0, Math.min(x, activeInput.clientWidth - 4))}px`;
+      pica.style.animation = 'none';
+      void pica.offsetWidth;
+      pica.style.animation = '';
+    }
+    const colocarPicaLuego = () => requestAnimationFrame(colocarPica);
+    for (const ev of ['input', 'keydown', 'keyup', 'pointerup', 'focus', 'blur', 'scroll']) {
+      activeInput?.addEventListener(ev, colocarPicaLuego);
+    }
+    document.addEventListener('selectionchange', colocarPicaLuego, { signal });
+
+    // Texto de ejemplo y X, solo con el campo vacío y con algo escrito
+    // respectivamente. La X (D-338) sirve para borrar, y con el campo vacío no
+    // hay nada que borrar. Fuera del todo, no solo invisible: así el texto de
+    // ejemplo aprovecha también su hueco. Por estilo en línea y no con
+    // `hidden`: el botón ya lleva `flex` y dos clases de `display` no tienen un
+    // ganador fiable.
     function ajustarCaret() {
       if (!activeInput) return;
       const vacio = activeInput.value.length === 0;
-      activeInput.classList.toggle('caret-transparent', vacio);
-      if (fakeCaret) fakeCaret.classList.toggle('hidden', !vacio);
+      if (ejemplo) ejemplo.style.display = vacio ? '' : 'none';
       if (clearBtn) clearBtn.style.display = vacio ? 'none' : '';
+      colocarPicaLuego();
     }
 
     function setState(state: 'default' | 'placeholder' | 'filling' | 'filled', val = "", anunciar = true) {
@@ -355,6 +312,58 @@ import IconButton from './IconButton.astro';
     stateDefault?.addEventListener('click', () => {
       setState('placeholder');
     });
+
+    // Frases que se escriben solas en reposo (D-361). Un solo reloj por página:
+    // se cancela el de la portada anterior al volver a entrar. Solo avanza en
+    // reposo y sin el puntero encima; si el puntero llega a mitad de palabra,
+    // la frase se completa y se queda quieta hasta que se pulsa o se va.
+    // Con «reducir movimiento» ni arranca (el CSS enseña la frase quieta).
+    // El subrayado del hover abraza la frase y la pica (Figma, estado Hover),
+    // no el ancho de la frase más larga: se mide al entrar el puntero, cuando la
+    // frase ya se ha quedado quieta. Abierto, vuelve al 100 %.
+    const anchoLinea = () => campo?.style.setProperty('--ancho-linea', `${reposo?.getBoundingClientRect().width ?? 0}px`);
+    // En el fotograma siguiente: el oyente de las frases (abajo) completa la
+    // frase en este mismo evento, y hay que medirla ya completa.
+    stateDefault?.addEventListener('mouseenter', () => requestAnimationFrame(anchoLinea));
+
+    clearTimeout(w._melFraseReloj);
+    const frase = document.getElementById('search-frase');
+    const frases: string[] = JSON.parse(frase?.dataset.frases ?? '[]');
+    if (frase && frases.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const ESCRIBE_MS = 70, BORRA_MS = 35, QUIETA_MS = 2000, HUECO_MS = 300;
+      let i = 0, letras = frases[0].length, borrando = false, encima = false;
+      const paso = () => {
+        if (!frase.isConnected) return;
+        let espera = ESCRIBE_MS;
+        if (encima || container.getAttribute('data-state') !== 'default') {
+          espera = 200;
+        } else if (borrando) {
+          letras--;
+          espera = BORRA_MS;
+          if (letras === 0) { borrando = false; i = (i + 1) % frases.length; espera = HUECO_MS; }
+        } else if (letras < frases[i].length) {
+          letras++;
+          if (letras === frases[i].length) espera = QUIETA_MS;
+        } else {
+          borrando = true;
+          espera = BORRA_MS;
+        }
+        frase.textContent = frases[i].slice(0, letras);
+        w._melFraseReloj = setTimeout(paso, espera);
+      };
+      stateDefault?.addEventListener('mouseenter', () => {
+        encima = true;
+        borrando = false;
+        letras = frases[i].length;
+        frase.textContent = frases[i];
+      });
+      stateDefault?.addEventListener('mouseleave', () => {
+        encima = false;
+        clearTimeout(w._melFraseReloj);
+        w._melFraseReloj = setTimeout(paso, QUIETA_MS);
+      });
+      w._melFraseReloj = setTimeout(paso, QUIETA_MS);
+    }
 
     activeInput?.addEventListener('input', (e) => {
       const val = (e.target as HTMLInputElement).value;
@@ -508,11 +517,17 @@ import IconButton from './IconButton.astro';
     position: absolute;
     top: -12px;
     bottom: -12px;
-    left: -8px;
+    /* Hasta la lupa (24 + hueco 8) y 8 más: la lupa no es botón, pero tocarla
+       también abre el buscador. */
+    left: -40px;
     right: -64px;
   }
 
-  #search-box-container::after {
+  /* El subrayado es del campo y no de la caja entera: en Figma es el borde
+     inferior de «Field» y la lupa queda fuera. En reposo mide lo que diga
+     `--ancho-linea` (la frase quieta más la pica, lo pone el script al entrar el
+     puntero); abierto, todo el campo. */
+  #search-campo::after {
     content: '';
     position: absolute;
     /* Separado 4px del fondo de la caja y no pegado a él. La caja mide 48px
@@ -523,10 +538,10 @@ import IconButton from './IconButton.astro';
     left: 0;
     width: 100%;
     height: 2px;
-    background-color: var(--mel-bg-red);
+    background-color: var(--mel-border-focus);
     transform: scaleX(0);
     transform-origin: left center;
-    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
   /* Resting state with hover: line grows right and contracts left.
      Acotado a punteros que de verdad tienen hover: en táctil el navegador deja
@@ -534,16 +549,19 @@ import IconButton from './IconButton.astro';
      así que al cerrar el buscador con la X el subrayado se quedaba puesto aun
      habiendo vuelto al estado de reposo. En escritorio pasaba lo mismo mientras
      el puntero siguiera sobre la caja. */
+  #search-box-container[data-state="default"] #search-campo::after {
+    width: var(--ancho-linea, 100%);
+  }
   @media (hover: hover) and (pointer: fine) {
-    #search-box-container[data-state="default"]:hover::after {
+    #search-box-container[data-state="default"]:hover #search-campo::after {
       transform: scaleX(1);
       transform-origin: left center;
     }
   }
   /* Active states: line expands to full width */
-  #search-box-container[data-state="placeholder"]::after,
-  #search-box-container[data-state="filling"]::after,
-  #search-box-container[data-state="filled"]::after {
+  #search-box-container[data-state="placeholder"] #search-campo::after,
+  #search-box-container[data-state="filling"] #search-campo::after,
+  #search-box-container[data-state="filled"] #search-campo::after {
     transform: scaleX(1);
     transform-origin: left center;
   }
@@ -552,7 +570,7 @@ import IconButton from './IconButton.astro';
      first (overriding the rule above), then falls back to it — which grows
      from the left — once the class is removed, giving a retract-then-regrow
      swipe instead of an instant snap. */
-  #search-box-container.search-retracting::after {
+  #search-box-container.search-retracting #search-campo::after {
     transform: scaleX(0) !important;
     transform-origin: right center !important;
     transition: transform 0.18s cubic-bezier(0.4, 0, 0.2, 1);

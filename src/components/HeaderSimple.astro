@@ -29,7 +29,8 @@ import MenuItem from './MenuItem.astro';
        al borde de la pantalla, y la fila queda donde estaba cuando era pegajosa. -->
   <div class="w-full max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-[108px]">
     <div class="border-b border-mel-border-default pb-4 pt-[var(--mel-header-pt-mobile)] lg:pt-[var(--mel-header-pt-desktop)]">
-      <div class="flex items-center gap-4 lg:gap-6 w-full">
+      <!-- Móvil como Figma (637:49204): 8 hasta el menú y 16 a la derecha (`-mr-2`). -->
+      <div class="flex items-center gap-2 lg:gap-6 -mr-2 sm:mr-0">
         <div class="flex-1 min-w-0 w-full">
           <!-- Enlace de vuelta al inicio: logo + título, todo en `action-tinted`
                (como el icono del menú) para que se perciba pulsable; en hover pasa
@@ -51,12 +52,14 @@ import MenuItem from './MenuItem.astro';
                12 (medido). El propietario acepta 24px, como en Figma. Cuenta:
                `ventana − 2×padding − ancho del menú − 340` (300 del título + 40 del
                logo), que con 24px de hueco da:
-                 <640    padding 24 · menú 40 (icono)        → mínimo 452px
-                 640–767 padding 48 · menú 40                → mínimo 500px
-                 768–1023 padding 48 · menú 113 (Menú+icono) → mínimo 573px
-                 ≥1024   padding 108 · menú 113              → mínimo 693px
+                 <640    padding 24 · menú 48 (icono)        → mínimo 460px
+                 640–767 padding 48 · menú 48                → mínimo 508px
+                 768–1023 padding 48 · menú 58 (palabra)     → mínimo 518px
+                 ≥1024   padding 108 · menú 58               → mínimo 638px
+               (D-361: icono de 48 en móvil y palabra sola desde `md`; antes
+               40 y 113 con palabra e icono.)
                Solo manda el primer tramo (los demás empiezan en 640 o más). 480
-               deja 52px en ese tramo y es el MISMO punto que la home (regla 10),
+               deja 44px en ese tramo y es el MISMO punto que la home (regla 10),
                donde además cabría el logo con la pica (si se añade: mínimo 461).
                Si cambia el texto del título, el del menú o el padding de la
                página, hay que rehacer esta cuenta. -->

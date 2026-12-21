@@ -3,6 +3,40 @@ import Layout from '../layouts/Layout.astro';
 import SideMenu from '../components/SideMenu.astro';
 import HeaderSimple from '../components/HeaderSimple.astro';
 import { fetchSheetRows, extractDriveImage, enlazar } from '../lib/mel';
+import Boton from '../components/Boton.astro';
+
+// Un párrafo de la hoja que es SOLO un enlace, `[Texto](dirección)` (con o sin
+// punto final, que el botón no lleva), se pinta
+// como el Button del sistema (Filled Tinted 40), no como enlace de texto (D-361;
+// el «Escríbenos» de Contacto). Si es un correo lleva el icono `mail`. Mismas
+// direcciones válidas que `enlazar()`. Va a 32 del texto de encima (base 8),
+// no a los 16 de entre párrafos: el texto lleva aire en su altura de línea y el
+// botón no, así que a 16 se veía pegado.
+const SOLO_ENLACE = /^\[([^\]]+)\]\(((?:https?:\/\/|mailto:|\/(?![\/\\]))[^)\s]+)\)\.?$/i;
+const comoBoton = (p: string) => {
+  const m = p.match(SOLO_ENLACE);
+  if (!m) return null;
+  const fuera = /^https?:/i.test(m[2]);
+  return { label: m[1], href: m[2], icon: /^mailto:/i.test(m[2]) ? 'mail' : undefined, fuera };
+};
+
+// El botón de un módulo en sus propias columnas (D-361), para verlo y cambiarlo
+// sin abrir el texto entero: H «Botón: texto», I «Botón: correo o enlace»,
+// J «Botón: asunto del correo». En I vale un correo a secas
+// (alguien@ejemplo.com) o una dirección (https://…, /pagina); cualquier otra
+// cosa se ignora, por seguridad, igual que en `enlazar()`. El asunto solo se
+// usa con un correo.
+const botonDeColumnas = (texto: string, destino: string, asunto: string) => {
+  texto = texto.trim(); destino = destino.trim().replace(/^mailto:/i, ''); asunto = asunto.trim();
+  if (!texto || !destino) return null;
+  if (/^[^\s@/:]+@[^\s@/]+\.[^\s@/]+$/.test(destino)) {
+    const href = `mailto:${destino}` + (asunto ? `?subject=${encodeURIComponent(asunto)}` : '');
+    return { label: texto, href, icon: 'mail', fuera: false };
+  }
+  if (/^https?:\/\//i.test(destino)) return { label: texto, href: destino, icon: undefined, fuera: true };
+  if (/^\/(?![\/\\])/.test(destino)) return { label: texto, href: destino, icon: undefined, fuera: false };
+  return null;
+};
 
 // Dynamic fetching from Google Sheets tab: "Página de Información"
 const HOJA_INFO = 'Página de Información';
@@ -105,6 +139,8 @@ const fallbackSections = [
 //  E "Orden de módulo"    -> item order within its section
 //  F "Imagen"             -> optional image URL shown inside the accordion
 //  G "Contenido"          -> text (line breaks split paragraphs)
+//  H "Botón: texto", I "Botón: correo o enlace", J "Botón: asunto del correo"
+//                         -> botón opcional tras el texto (botonDeColumnas, D-361)
 // `fetchSheetRows()` ya absorbe el fallo de red y el JSON ilegible (devuelve
 // `[]`), así que aquí solo hace falta protegerse de que la hoja traiga filas con
 // una forma inesperada. Con cero secciones entran los textos de reserva de abajo.
@@ -136,6 +172,8 @@ try {
         ? (extractDriveImage(rawImage, 500) || rawImage)
         : rawImage;
       const textVal = c[6] ? String(c[6].v) : '';
+      const celda = (i: number) => (c[i] && c[i].v != null ? String(c[i].v) : '');
+      const boton = botonDeColumnas(celda(7), celda(8), celda(9));
 
       if (!sectionsMap[sectionName]) {
         sectionsMap[sectionName] = {
@@ -149,7 +187,11 @@ try {
       const section = sectionsMap[sectionName];
       if (sectionOrder != null) section.order = sectionOrder;
 
-      const paragraphs = textVal.split('\n').map(p => p.trim()).filter(p => p.length > 0);
+      // Con botón en columnas, un párrafo que sea solo un enlace no se convierte
+      // en un segundo botón: es el «[Escríbenos](mailto:…)» de antes, que se deja
+      // en el texto mientras la versión en producción no lea las columnas.
+      const paragraphs = textVal.split('\n').map(p => p.trim()).filter(p => p.length > 0)
+        .filter(p => !(boton && comoBoton(p)));
 
       // `Párrafo` SIN título de módulo = subtítulo de la sección (lo de siempre).
       // `Párrafo` CON título = módulo abierto: título y texto a la vista, sin
@@ -157,9 +199,9 @@ try {
       if ((type === 'Párrafo' || type === 'Parrafo') && !moduleTitle) {
         if (!section.subtitle) section.subtitle = textVal.trim();
       } else if (type === 'Párrafo' || type === 'Parrafo') {
-        section.items.push({ title: moduleTitle, order: moduleOrder, photo: null, paragraphs, abierto: true });
+        section.items.push({ title: moduleTitle, order: moduleOrder, photo: null, paragraphs, abierto: true, boton });
       } else if (type === 'Acordeon' || type === 'Acordeón') {
-        section.items.push({ title: moduleTitle, order: moduleOrder, photo: imageUrl || null, paragraphs });
+        section.items.push({ title: moduleTitle, order: moduleOrder, photo: imageUrl || null, paragraphs, boton });
       }
     });
 
@@ -219,9 +261,13 @@ if (sectionsData.length === 0) {
                   <div class="w-full flex flex-col gap-[16px] mb-[32px] last:mb-0">
                     <h3 class="typo-h4 text-mel-text-default">{item.title}</h3>
                     <div class="typo-body-sans text-mel-text-default">
-                      {item.paragraphs.map((p) => (
-                        <p class="mb-[16px] last:mb-0" set:html={enlazar(p)} />
-                      ))}
+                      {item.paragraphs.map((p) => {
+                        const b = comoBoton(p);
+                        return b
+                          ? <p class="mt-[32px] mb-[16px] last:mb-0"><Boton size={40} label={b.label} href={b.href} icon={b.icon} target={b.fuera ? '_blank' : undefined} rel={b.fuera ? 'noopener' : undefined} /></p>
+                          : <p class="mb-[16px] last:mb-0" set:html={enlazar(p)} />;
+                      })}
+                      {item.boton && <p class="mt-[32px] mb-[16px] last:mb-0"><Boton size={40} label={item.boton.label} href={item.boton.href} icon={item.boton.icon} target={item.boton.fuera ? '_blank' : undefined} rel={item.boton.fuera ? 'noopener' : undefined} /></p>}
                     </div>
                   </div>
                 ) : (
@@ -255,9 +301,13 @@ if (sectionsData.length === 0) {
                           </div>
                         )}
                         <div class="typo-body-sans flex-1 min-w-[280px] text-mel-text-default">
-                          {item.paragraphs.map((p) => (
-                            <p class="mb-[16px] last:mb-0" set:html={enlazar(p)} />
-                          ))}
+                          {item.paragraphs.map((p) => {
+                            const b = comoBoton(p);
+                            return b
+                              ? <p class="mt-[32px] mb-[16px] last:mb-0"><Boton size={40} label={b.label} href={b.href} icon={b.icon} target={b.fuera ? '_blank' : undefined} rel={b.fuera ? 'noopener' : undefined} /></p>
+                              : <p class="mb-[16px] last:mb-0" set:html={enlazar(p)} />;
+                          })}
+                          {item.boton && <p class="mt-[32px] mb-[16px] last:mb-0"><Boton size={40} label={item.boton.label} href={item.boton.href} icon={item.boton.icon} target={item.boton.fuera ? '_blank' : undefined} rel={item.boton.fuera ? 'noopener' : undefined} /></p>}
                         </div>
                       </div>
                     </div>
