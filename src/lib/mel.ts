@@ -222,7 +222,7 @@ export function enlazar(s?: unknown): string {
   const raw = String(s ?? '');
   const a = (href: string, texto: string) => {
     const fuera = /^https?:/i.test(href);
-    return `<a href="${escHtml(href)}"${fuera ? ' target="_blank" rel="noopener"' : ''} class="group typo-body-roman-medium text-mel-text-subtle hover:text-mel-text-red transition-colors relative no-underline"><span class="relative inline-block text-inherit">${escHtml(texto)}<span class="absolute bottom-0 left-0 right-0 h-[1px] bg-current scale-x-0 group-hover:scale-x-100 transition-transform duration-200 origin-left"></span></span></a>`;
+    return `<a href="${escHtml(href)}"${fuera ? ' target="_blank" rel="noopener"' : ''} class="group typo-body-medium text-mel-text-subtle hover:text-mel-text-red-hover active:text-mel-text-subtle transition-colors relative no-underline"><span class="relative inline-block text-inherit">${escHtml(texto)}<span class="absolute mel-raya left-0 right-0 h-[1px] bg-current scale-x-0 group-hover:scale-x-100 transition-transform duration-200 origin-left"></span></span></a>`;
   };
   let out = '';
   let fin = 0;

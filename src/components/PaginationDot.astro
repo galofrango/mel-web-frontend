@@ -8,17 +8,26 @@ interface Props {
 const { state = "Resting", class: className = "", index } = Astro.props;
 const isActive = state === "Active";
 ---
-<div 
-  class={`w-8 h-8 flex items-center justify-center relative cursor-pointer group select-none ${className}`}
+<!-- Botón de verdad (D-376): se llega con el teclado y el lector de pantalla
+     lo anuncia como «Foto N», y el activo como «actual» (`aria-current`, que
+     el JS mueve junto con `data-active`). El activo no lleva la mano: pulsarlo
+     no hace nada que se vea, así que no lo promete. -->
+<button
+  type="button"
+  class={`w-8 h-8 flex items-center justify-center relative group select-none mel-foco ${className}`}
   data-index={index}
   data-active={isActive ? "true" : "false"}
+  aria-label={index !== undefined ? `Foto ${index + 1}` : undefined}
+  aria-current={isActive ? "true" : undefined}
   data-node-id="Pagination Dot"
 >
-  <!-- Active state outer border box -->
-  <div class="absolute inset-[4px] border border-mel-border-soft-brown transition-all duration-300 opacity-0 scale-75 group-data-[active=true]:opacity-100 group-data-[active=true]:scale-100 pointer-events-none flex items-center justify-center">
-    <div class="w-2 h-2 bg-mel-bg-soft-brown"></div>
-  </div>
+  <!-- Figma «Pagination Dot» (11:561, D-374, D-375). Activo: cuadro de 24 con
+       borde de 1 px (`border-subtle`) y punto de 8 (`text-disabled`), los dos
+       TINTED 400: la foto que ya ves se apaga. En reposo, punto de 8 en
+       `text-subtle`; al pasar el ratón, mismo tamaño en `bg-red-hover`. -->
+  <span class="absolute inset-[4px] border border-mel-border-subtle transition-all duration-300 opacity-0 scale-75 group-data-[active=true]:opacity-100 group-data-[active=true]:scale-100 pointer-events-none flex items-center justify-center">
+    <span class="block w-2 h-2 bg-[var(--mel-text-disabled)]"></span>
+  </span>
 
-  <!-- Resting state inner dot -->
-  <div class="dot-resting w-2 h-2 bg-mel-bg-tinted transition-all duration-300 group-hover:w-[6px] group-hover:h-[6px] group-hover:bg-mel-bg-red group-data-[active=true]:opacity-0"></div>
-</div>
+  <span class="dot-resting block w-2 h-2 bg-[var(--mel-text-subtle)] transition-all duration-300 group-hover:bg-mel-bg-red-hover group-data-[active=true]:opacity-0"></span>
+</button>

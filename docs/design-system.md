@@ -108,7 +108,7 @@ Uso: `shadow-[var(--mel-shadow-button)]` (Tailwind) o `box-shadow: var(--mel-sha
 
 Fuentes del proyecto:
 - **Space Grotesk**: Tipografía Sans para la interfaz de usuario (UI, títulos, botones, badges).
-- **Lora**: Tipografía Serif para valores de datos, enlaces principales y contenido narrativo.
+- **Lora**: ya no se usa en la web pública desde D-377 (enlaces y datos pasaron a Body Medium). Se mantiene `typo-body-roman-medium` para usos internos.
 
 Clases utilitarias `typo-*` en `global.css` (diseño móvil primero, con overrides a partir de `md`, 768px).
 **Son la fuente de verdad de la escala**: Figma las replica en la colección de
@@ -120,13 +120,13 @@ todos los estilos; si se cambia uno en un lado, se cambia en el otro.
 | --- | --- | --- | --- | --- | --- | --- |
 | `typo-h0-bold` | H0 Bold | Sans · 700 | 40 / 49 | 40 / 48 | −4% | Título de sección de página |
 | `typo-h1-bold` | H1 Bold | Sans · 700 | 32 / 39 | 40 / 40 | −3% | — (definido, aún sin uso) |
-| `typo-h2-bold` | H2 Bold | Sans · 700 | 28 / 31 | 32 / 32 | −2% | Títulos grandes: estados vacíos, ficha, panel del mapa |
+| `typo-h2-bold` | H2 Bold | Sans · 700 | 28 / 31 | 32 / 36 | −2% | Títulos grandes: estados vacíos, ficha, panel del mapa |
 | `typo-h3-bold` | H3 Bold | Sans · 700 | 22 / 22 | 28 / 28 | −2% | Títulos del menú lateral y del panel del local en escritorio. **No escala** (D-159). Hasta D-366, la fila del header |
 | `typo-h4-bold` | H4 Bold | Sans · 700 | 20 / 20 | 24 / 24 | −2% | Fila del header (D-366): "Menú", buscador, título de páginas sin buscador; **no escala**. Títulos de acordeón |
 | `typo-body-regular` | Body Regular (antes Body) | Sans · 400 · nº fijos | 17 / 16 | 28 / 28 | −1% | Cuerpo de texto Sans estándar, dirección del local |
 | `typo-body-medium` | Body Medium (antes Lead) | Sans · 500 · nº fijos | 17 / 16 | 28 / 28 | −1% | Pestañas apagadas, títulos de tarjeta y de la Lista |
 | `typo-body-bold` | Body Bold (antes Button) | Sans · 700 · nº fijos | 17 / 16 | 28 / 28 | −1% | Botones, pestaña activa, cifras en vertical |
-| `typo-body-roman-medium` | Body Roman Medium (antes Body Roman) | Lora · 500 | 16 / 15 | 24 / 24 | +1% | Enlaces y celdas de datos |
+| `typo-body-roman-medium` | Body Roman Medium (antes Body Roman) | Lora · 500 | 16 / 15 | 24 / 24 | +1% | Sin uso en la web pública desde D-377 (antes enlaces, etiquetas y artistas de la ficha) |
 | `typo-caption-medium` | Caption Medium (antes Caption) | Sans · 500 · nº fijos | 16 / 14 | 20 / 18 | 0% | Captions, notas, fechas, marcadores, whisper y botón «Compartir» |
 | `typo-overline-bold` | Overline Bold (antes OVERLINE) | Sans · 700 · mayúsculas · nº fijos | 13 / 12 | 16 / 16 | +12% | Etiquetas superiores de datos |
 | `typo-overline-regular` | Overline Regular | Sans · 400 · mayúsculas · nº fijos | 13 / 12 | 16 / 16 | +12% | Nombre de las cifras en una línea |
@@ -257,7 +257,7 @@ ficha, donde hay una sola.
 | `<ToggleSelector />` | Galería / Mapa / Lista | Conmutador de 3 posiciones con píldora deslizante mediante `transform`. |
 | `<Cifras />` | En línea / `apilada` (desde 768px) | Fila de cifras de la portada y del panel del local: «142 EVENTOS». Número en `text-default` (Overline Bold, Body Bold en la vertical), de ancho fijo; nombre en Overline Regular `text-subtle` en una línea y Overline Bold en la vertical, en singular con el 1; a cero se esconde solo en el panel del local. Sin enlaces (D-368, D-369, D-370). |
 | `<TagWithLink />` | Default / Disabled | Etiqueta de metadata (*Overline Bold + Valor*) con truncado mediante `ellipsis` obligatorio. |
-| `<Link />` | Default / Hover / Disabled | Enlace Lora con subrayado animado `scaleX` (0→1) en hover e icono de chevron deslizante opcional. |
+| `<Link />` | Default / Hover / Disabled | Enlace en Body Medium (D-377) con subrayado animado `scaleX` (0→1) en hover e icono de chevron deslizante opcional. |
 | `<Boton />` (D-361) | `variant`: filled / outline · `size`: 48 / 40 · `icon` (20, detrás del texto) · `shadow` · `href` | Figma «Button» (`111:3929`) con texto (`Icon only=No`); el de solo icono es `<IconButton />`. Filled = Filled Tinted (`PRIMARIO_ESTADOS`); Outline = Outline Tinted con la mancha de tinta roja en hover (D-333, la capa «Tinta» de Figma) y fondo rojo al pulsar. Relleno 23/15 (el borde de 1px suma). Usos: Compartir de la ficha (outline 40, ancho fijo 136 y pegado a la derecha, «Copiado» con `mel-copiado`), estado vacío (filled 48) y, en `/info`, todo párrafo de la hoja que sea solo `[Texto](dirección)` (filled 40; con `mail` si es un correo). |
 | Icono `share` (`Icon.astro`, D-359) | Compartir ⇄ ✓ | Dos iconos Material apilados (`ios_share` y `check`); con `.mel-copiado` en el botón uno se funde en el otro (300 ms de ida, 500 de vuelta). Sustituye a la animación SMIL de D-306. |
 | `<SideMenu />` | Abierto / Cerrado | Panel lateral deslizable (496px) con selector de tema, disparo de intro y badge *"Nuevo"*. |
@@ -272,7 +272,7 @@ ficha, donde hay una sola.
 
 ## Reglas UX e Interacción
 
-1. **Subrayado de Enlaces**: Animado mediante `transform: scaleX()` desde la izquierda (nunca `text-decoration` nativo).
+1. **Subrayado de Enlaces**: Animado mediante `transform: scaleX()` desde la izquierda (nunca `text-decoration` nativo). **Siempre 8 px bajo la base de las letras y 1 px de grosor** (`.mel-raya`, D-376); en Figma, subrayado nativo con desplazamiento 8 px y grosor 1 px. Color: el del texto, que en hover es Text/Red/Hover. Al pulsar, el enlace vuelve a su color de reposo (D-377).
 2. **Tinte Fotográfico Duotono**: Toda fotografía decorativa en blanco y negro (EmptyState, acordeones `/info`) debe incorporar la capa de mezcla `bg-[var(--mel-primitive-le-900)] mix-blend-screen`.
 3. **Truncado de Celdas y Valores**: Ningún valor de tag o celda de lista debe realizar salto de línea; se fuerza el truncado con `ellipsis` y, en la tabla de la lista, efecto *marquee* al pasar el ratón.
 4. **Protección de Imágenes**: Atributo `select-none`, `-webkit-user-drag: none` y deshabilitación del menú contextual en toda la galería y visores.

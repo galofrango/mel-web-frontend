@@ -517,8 +517,8 @@ const cifras = {
                Desktop Panel» 341:25521, cabecera «Page Header» Overlay): Ghost
                Tinted arriba a la izquierda, con 16 alrededor. De 40 y no de 48
                como en Figma: a 48 se veía exagerada (el propietario). La engancha el
-               manejador de siempre (`close-map-side-panel`, regla 15). Pulsar el
-               nombre/dirección sigue cerrando también. -->
+               manejador de siempre (`close-map-side-panel`, regla 15). El
+               nombre/dirección ya no cierra (D-377). -->
           <div class="hidden lg:flex p-4 shrink-0">
             <IconButton id="close-map-side-panel" icon="x" size={40} variant="ghost" aria-label="Cerrar el panel" instantaneo />
           </div>
@@ -526,14 +526,11 @@ const cifras = {
           <!-- Title & Address. pt-16 (no el pt-24 original de Figma) en todas
                las anchuras: 8px más cerca de la X, mismo criterio que arriba. -->
           <div class="flex flex-col gap-[8px] items-start pb-mel-16 pt-[16px] lg:pt-0 px-6 sm:px-12 lg:px-6 shrink-0 w-full relative">
-            <!-- Como panel lateral (lg+) este bloque ES el cierre: sin X, se
-                 pulsa sobre el nombre/dirección para plegarlo. Sin cambio de
-                 color al pasar por encima: se leía como "esto es un enlace a
-                 otra cosa". Como bottom sheet sigue siendo texto inerte, porque
-                 ahí hay X, dim y tirador propios. -->
+            <!-- Texto inerte en todas las anchuras (D-377): antes, como panel
+                 lateral, pulsarlo cerraba el panel. -->
             <div
               id="side-panel-header-toggle"
-              class="flex flex-col gap-[8px] items-start justify-center w-full lg:cursor-pointer lg:select-none"
+              class="flex flex-col gap-[8px] items-start justify-center w-full"
             >
               <!-- Hasta dos líneas y no una (D-278): un punto puede llamarse con
                    varios locales, «Tempo Club / Sala Gravity», y truncado a una
@@ -542,11 +539,9 @@ const cifras = {
                    Info / Desktop Panel» lo pone en H3 desde D-361). Con
                    `lg:typo-h3-bold` y no con los valores copiados a mano. -->
               <h2 id="side-panel-title" class="typo-h2-bold lg:typo-h3-bold text-mel-text-default line-clamp-2 w-full"></h2>
-              <!-- La dirección, en Body y Subtle como el subtítulo de Figma «Overlay
-                   Title» (642:51271), y entera: no se corta nunca. Iba en la romana,
-                   que en la web es casi solo de los enlaces y la hacía parecer uno, y
-                   cortada a una línea. -->
-              <p id="side-panel-address" class="typo-body-regular text-mel-text-subtle w-full"></p>
+              <!-- La dirección, en Body Medium y Soft Brown como el subtítulo de Figma
+                   «Overlay Title» (642:51271, D-374), y entera: no se corta nunca. -->
+              <p id="side-panel-address" class="typo-body-medium text-mel-text-soft-brown w-full"></p>
             </div>
           </div>
           
@@ -1338,7 +1333,7 @@ const cifras = {
     position: absolute;
     left: 0;
     right: 0;
-    bottom: 0;
+    /* `top`: en global.css, con `.mel-raya` (D-376). */
     height: 1px;
     background-color: currentColor;
     transform: scaleX(0);
@@ -1356,15 +1351,21 @@ const cifras = {
     max-width: 100%;
   }
 
-  /* Search link cells */
+  /* Search link cells. En Subtle, como el resto de la celda (D-374, Figma
+     481:210466): en la tabla casi todo es enlace, y en tinted cada fila parecía
+     una lista de botones. El hover a rojo y el subrayado dicen que se pulsa. */
   .search-cell-link {
     cursor: pointer;
-    color: var(--mel-text-tinted);
+    color: var(--mel-text-subtle);
     transition: color 0.2s ease;
   }
-  .search-cell-link:hover {
-    color: var(--mel-text-red);
+  .search-cell-link:hover,
+  .search-cell-link.cell-ayuda:hover {
+    color: var(--mel-text-red-hover); /* D-375 */
   }
+  /* Pulsado (D-377): vuelve al color de reposo. */
+  .search-cell-link:active { color: var(--mel-text-subtle); }
+  .search-cell-link.cell-ayuda:active { color: var(--mel-text-red); }
   /* "¿Nos ayudas?" (D-217): ya en action-red en reposo, para que destaque
      como invitación en vez de leerse como un dato más entre las demás celdas. */
   .search-cell-link.cell-ayuda {
@@ -1799,9 +1800,9 @@ const cifras = {
       </div>
       <div class="flex flex-col flex-1 min-w-0 gap-[4px] items-start">
         <p class="typo-body-medium text-mel-text-default truncate w-full">${escHtml(evt.evento)}</p>
-        <p class="typo-caption-medium text-mel-text-subtle">${escHtml(formatFechaDMY(evt.fecha))}</p>
+        <p class="typo-caption-medium text-mel-text-soft-brown">${escHtml(formatFechaDMY(evt.fecha))}</p>
       </div>
-      <div class="shrink-0 size-[24px] flex items-center justify-center text-mel-text-tinted group-hover:text-mel-text-red group-active:text-mel-text-red transition-colors duration-200">
+      <div class="shrink-0 size-[24px] flex items-center justify-center text-mel-text-subtle">
         <span class="mel-icono" style="font-size:24px" aria-hidden="true">chevron_right</span>
       </div>
       ${showDivider ? '<div class="absolute bottom-[0.5px] h-0 left-6 right-6 sm:left-12 sm:right-12 lg:left-6 lg:right-6 border-b border-mel-border-default"></div>' : ''}
@@ -3529,16 +3530,16 @@ const cifras = {
           pagNumbers.innerHTML = '';
           for (let p = 1; p <= totalPages; p++) {
             const btn = document.createElement('button');
-            // «Pagination Number» de Figma (481:234470), colores revisados en
-            // D-361: reposo Text/Subtle; hover Text/Red/Hover con subrayado;
-            // activa Text/Red con subrayado. El subrayado es una línea de 1px
+            // «Pagination Number V2» de Figma (1780:138199, D-374): Body Medium,
+            // ya sin la romana. Colores de D-361: reposo Text/Subtle; hover
+            // Text/Red/Hover con subrayado; activa Text/Red con subrayado. El subrayado es una línea de 1px
             // del ancho del número, Border/Red, al pie de su línea de texto.
             const raya = (siempre) => `<span class="absolute left-0 right-0 bottom-0 h-px bg-mel-border-red ${siempre ? '' : 'hidden group-hover:block'}"></span>`;
             if (p === currentPage) {
-              btn.className = "relative shrink-0 w-8 h-8 flex items-center justify-center bg-transparent border-none cursor-pointer typo-body-roman-medium text-mel-text-red";
+              btn.className = "relative shrink-0 w-8 h-8 flex items-center justify-center bg-transparent border-none cursor-pointer typo-body-medium text-mel-text-red";
               btn.innerHTML = `<span class="relative">${p}${raya(true)}</span>`;
             } else {
-              btn.className = "group relative shrink-0 w-8 h-8 flex items-center justify-center bg-transparent border-none cursor-pointer typo-body-roman-medium text-mel-text-subtle hover:text-mel-text-red-hover transition-colors duration-200";
+              btn.className = "group relative shrink-0 w-8 h-8 flex items-center justify-center bg-transparent border-none cursor-pointer typo-body-medium text-mel-text-subtle hover:text-mel-text-red-hover transition-colors duration-200";
               btn.innerHTML = `<span class="relative">${p}${raya(false)}</span>`;
               btn.addEventListener('click', () => {
                 handlePaginationNav(p);
@@ -4025,7 +4026,7 @@ const cifras = {
                        texto (D-371). Llevaba también una flecha, que la medición contaba
                        como sitio para el texto: los títulos que se pasaban por menos de
                        20 px se cortaban sin deslizarse. La flecha se quitó (D-371). -->
-                  <span class="typo-body-medium text-mel-text-tinted hover:text-mel-text-red transition-colors duration-200 cursor-pointer event-title-link flex-1 min-w-0" data-id="${item.idMel}">
+                  <span class="typo-body-bold text-mel-text-subtle hover:text-mel-text-red-hover active:text-mel-text-subtle transition-colors duration-200 cursor-pointer event-title-link flex-1 min-w-0" data-id="${item.idMel}">
                     <span class="marquee-cell min-w-0"><span class="marquee-inner">${escHtml(item.evento)}<span class="table-link-underline"></span></span></span>
                   </span>
                 </div>
@@ -4036,7 +4037,7 @@ const cifras = {
               <td class="border-l border-r border-mel-border-default bg-mel-surface-close px-4 py-2 typo-caption-medium text-mel-text-soft-brown whitespace-nowrap">
                 ${escHtml(formattedDate)}
               </td>
-              <td class="border-l border-r border-mel-border-default bg-mel-surface-close px-4 py-2 typo-body-roman-medium text-mel-text-subtle marquee-cell min-w-[136px]">
+              <td class="border-l border-r border-mel-border-default bg-mel-surface-close px-4 py-2 typo-body-medium text-mel-text-subtle marquee-cell min-w-[136px]">
                 ${(() => { const sd = celdaSinDato(item.lugar); return sd
                   ? `<a href="${AYUDA_HREF}" class="marquee-inner search-cell-link cell-ayuda">${AYUDA_TEXTO}<span class="table-link-underline"></span></a>`
                   : !parseCoords(item.coordenadas)
@@ -4045,15 +4046,15 @@ const cifras = {
                   ? `<span class="marquee-inner">${escHtml(item.lugar)}</span>`
                   : `<span class="marquee-inner search-cell-link location-cell-link" data-location="${escHtml(item.lugar)}">${escHtml(item.lugar)}<span class="table-link-underline"></span></span>`; })()}
               </td>
-              <td class="border-l border-r border-mel-border-default bg-mel-surface-close px-4 py-2 typo-body-roman-medium text-mel-text-subtle marquee-cell min-w-[136px]">
+              <td class="border-l border-r border-mel-border-default bg-mel-surface-close px-4 py-2 typo-body-medium text-mel-text-subtle marquee-cell min-w-[136px]">
                 ${(() => { const sd = celdaSinDato(item.localidad); return sd
                   ? `<a href="${AYUDA_HREF}" class="marquee-inner search-cell-link cell-ayuda">${AYUDA_TEXTO}<span class="table-link-underline"></span></a>`
                   : `<span class="marquee-inner search-cell-link" data-search="${escHtml(item.localidad)}">${escHtml(item.localidad)}<span class="table-link-underline"></span></span>`; })()}
               </td>
-              <td class="border-l border-r border-mel-border-default bg-mel-surface-close px-4 py-2 typo-body-roman-medium text-mel-text-subtle marquee-cell min-w-[136px]">
+              <td class="border-l border-r border-mel-border-default bg-mel-surface-close px-4 py-2 typo-body-medium text-mel-text-subtle marquee-cell min-w-[136px]">
                 ${celdaPromotores(item.organiza)}
               </td>
-              <td class="border-l border-r border-mel-border-default bg-mel-surface-close px-4 py-2 typo-body-roman-medium text-mel-text-subtle marquee-cell min-w-[136px]">
+              <td class="border-l border-r border-mel-border-default bg-mel-surface-close px-4 py-2 typo-body-medium text-mel-text-subtle marquee-cell min-w-[136px]">
                 ${(() => { const sd = celdaSinDato(item.disenador); return sd
                   ? `<a href="${AYUDA_HREF}" class="marquee-inner search-cell-link cell-ayuda">${AYUDA_TEXTO}<span class="table-link-underline"></span></a>`
                   : `<span class="marquee-inner search-cell-link" data-search="${escHtml(item.disenador)}">${escHtml(item.disenador)}<span class="table-link-underline"></span></span>`; })()}
@@ -4340,6 +4341,8 @@ const cifras = {
     viewBtns.forEach(btn => {
       const isActive = btn.dataset.view === viewName;
       btn.setAttribute('data-active', isActive ? 'true' : 'false');
+      // Para el lector de pantalla: cuál es la vista actual (D-376).
+      btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
       
       if (isActive) {
         btn.classList.add('toggle-btn-active');
@@ -6547,26 +6550,10 @@ const cifras = {
       zonaCierrePanel.addEventListener('click', window._melCloseZoneHandler);
     }
 
-    // Como panel lateral (lg+) no hay X: se cierra pulsando el nombre/dirección,
-    // reutilizando el mismo manejador que la X (limpia ?location=, devuelve el
-    // marcador a reposo…). Por debajo de lg no hace nada: ahí manda la X y el
-    // dim. Se probó además arrastrar el panel hacia la derecha para cerrarlo,
-    // desde la cabecera y desde una franja en el borde izquierdo: daba
-    // problemas y se retiró — el cierre es solo el toque en la cabecera.
-    //
-    // Misma gestión manual de listeners que closePanelBtn: debe sobrevivir al
-    // reemplazo del AbortController en cada re-init.
-    const panelHeaderToggle = document.getElementById('side-panel-header-toggle');
-    if (panelHeaderToggle) {
-      if (window._melPanelHeaderHandler) {
-        panelHeaderToggle.removeEventListener('click', window._melPanelHeaderHandler);
-      }
-      window._melPanelHeaderHandler = () => {
-        if (window.innerWidth < 1024) return;
-        if (window._melClosePanelHandler) window._melClosePanelHandler();
-      };
-      panelHeaderToggle.addEventListener('click', window._melPanelHeaderHandler);
-    }
+    // El nombre/dirección ya NO cierra el panel lateral (D-377): con la X de
+    // vuelta (D-361) sobraba, y un texto que se pulsa parecía que iba a abrir
+    // algo. El panel se cierra con la X o, en móvil, con el dim y
+    // el tirador.
 
     // Tocar el dim (solo existe/es interactivo en móvil, ver su propia
     // media query) cierra el sheet igual que el botón de cerrar.

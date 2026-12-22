@@ -35,7 +35,10 @@ const { id, tags, class: className = '' } = Astro.props;
     than its container (width: calc(100% + Npx) in global.css, D-060) to
     bleed past the right padding — a max-width:100% cap would clip that
     straight back down regardless of the explicit width. */}
-<div id={id} class={`adaptive-tags-row highlights-flex-content min-w-0 flex gap-8 items-center overflow-x-auto no-scrollbar ${className}`}>
+{/* `pb-2 -mb-2` (D-376): la fila desliza en horizontal, así que recorta también en
+    vertical, y la raya de un enlace (8 px bajo la base) caía 3 px por debajo. Los
+    8 px de relleno le hacen sitio y el margen negativo los devuelve: no mueve nada. */}
+<div id={id} class={`adaptive-tags-row highlights-flex-content min-w-0 flex gap-8 items-center overflow-x-auto no-scrollbar pb-2 -mb-2 ${className}`}>
   {tags.map((tag) => (
     <div class="highlight-unit shrink-0 flex items-center gap-6 min-w-0">
       <div class="h-12 w-px bg-mel-border-default shrink-0"></div>

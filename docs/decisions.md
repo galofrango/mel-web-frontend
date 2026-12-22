@@ -8779,3 +8779,107 @@ que faltaban, y su tabla, los nombres y clases nuevos en el orden del código. L
 («Event Card List») pasan la fecha a barras; la de la ficha («Event Info») sigue con guiones hasta
 que se decida. Los números de ancho fijo de Body Regular, Medium y Bold y de Caption Medium hay que
 activarlos a mano en Figma: la API de Figma no deja cambiar las funciones OpenType de un estilo.
+
+## D-373 · Se desliza todo texto que se corta, sin umbral
+
+**Propietario**: en la Lista, «New Caribe» salía cortado con elipsis y no se deslizaba al pasar el
+ratón. A 800 de ancho medía 83 px en una celda con 81 de sitio: se pasaba por 2, y la medición
+compartida (`melMedirMarquee`, Layout.astro) solo marcaba para deslizar lo que se pasaba por MÁS de
+2 (`MARQUEE_MINIMO_PX`). El umbral se había bajado de 8 a 2 pensando que por debajo eran sobras de
+redondeo, pero los dos lados de la resta son píxeles enteros: en cuanto el texto mide uno más que
+la celda, el navegador ya pone la elipsis. El umbral pasa a 0. El tirón de un recorrido corto ya lo
+evita la duración mínima (`MARQUEE_MINIMO_S`). Medido en Safari a 768, 800, 1024 y 1440 y en la
+ficha: ninguna celda cortada sin deslizar, ninguna deslizando sin estar cortada.
+
+## D-374 · Fuera la romana de la Lista y la paginación; enlaces en Subtle
+
+**Propietario**, poniendo orden en Figma (la romana se usaba casi solo para parecer enlace, y la
+tabla mezclaba tres letras):
+
+- **Tabla de la Lista** (Figma «Table example / Desktop», 481:210466): el título del evento pasa
+  a *Body Bold* en Subtle; lugar, localidad, organiza y diseño, de la romana a *Body Medium* en
+  Subtle. Los enlaces de las celdas (`.search-cell-link`) pasan de tinted a **Subtle**: en la tabla
+  casi todo es enlace y en tinted cada fila parecía una lista de botones; el hover a rojo y el
+  subrayado siguen diciendo que se pulsa. La cabecera (*Overline Bold*, Default) y la fecha
+  (*Caption Medium*, soft brown) ya estaban.
+- **Números de página** («Pagination Number V2», 1780:138199): de la romana a *Body Medium*; los
+  colores de D-361 no cambian.
+- **Puntos de paginación** de la ficha y el visor («Pagination Dot», 11:561): en reposo, punto de 8
+  en Subtle; al pasar el ratón crece a 12 y pasa a rojo (antes encogía a 6); el activo, cuadro de
+  24 con borde de 1 y punto de 8, los dos en TINTED 400 (`text-disabled`): la foto que ya ves se
+  apaga. En Figma el borde va atado a la primitiva TINTED 400 y no a un color con nombre; en código
+  se usa `text-disabled`, que es la misma en claro y cambia con el modo oscuro.
+- **Soft brown** para los textos secundarios: la descripción del estado vacío, la fecha de la
+  tarjeta de evento (lista móvil y panel del local) y la dirección del local, que además pasa a
+  *Body Medium* (subtítulo del «Overlay Title», 642:51271).
+- **«Menú» de la cabecera** en Subtle (Figma «Menú», 1447:64724), antes tinted. El icono sigue
+  tinted.
+- **Selector Galería/Mapa/Lista** («Button / Toggle V1», 223:5381): el hover pasa de tinted a
+  Text/Red/Hover; al pulsar, el texto en tinted sobre la placa surface-far.
+
+Lo que NO cambia y difiere de Figma: en la tabla, una celda sin dato sigue diciendo «¿Nos ayudas?»
+en rojo (D-217); el ejemplo de Figma pone «Unknow» en Disabled.
+
+## D-375 · Enlaces con hover en Text/Red/Hover, Border/Subtle y H2 a 36 en escritorio
+
+**Propietario**, siguiendo con el orden de Figma:
+
+- **Hover de los enlaces de texto en Text/Red/Hover** (LE 400 en claro), no en el rojo de reposo:
+  `Link` (etiquetas de la ficha, anterior/siguiente), los enlaces de la tabla, artistas y textos
+  enlazados (`enlazar()` de `mel.ts`), el título de la cabecera y «Menú». Así un enlace que ya es
+  rojo («¿Nos ayudas?») también cambia al pasar el ratón; antes se quedaba igual. El pulsado de las
+  cajas tocables (D-299) imita al hover y va igual. Iconos (flechas) y botones no cambian.
+- **Border/Subtle**, color de borde nuevo, mismo tono que Text/Disabled (TINTED 400 en claro, 500
+  en oscuro). Creado en Figma (`var(--mel-border-subtle)`) y enlazado al cuadro del punto de
+  paginación activo, que estaba atado a la primitiva.
+- **Puntos de paginación** (11:561): el hover vuelve a 8 px (no crece) y va en Background/Red/Hover.
+- **Fecha de la ficha en soft brown**: no es un enlace. Vale para cualquier etiqueta de la ficha
+  sin enlace (también un lugar sin pin, D-355): estado `Static` de `TagWithLink`.
+- **Flechas** de la tarjeta de evento y de los elementos del menú lateral en Subtle; el título de la
+  cabecera («Memoria Electrónica Leonesa» + logo) también en Subtle, como «Menú».
+- **H2 en escritorio: interlineado 36** (antes 32 en los dos tamaños), como la variable de Figma
+  «Line Height/H2» en modo Desktop. Los títulos de ficha largos pasaban a dos líneas muy pegadas.
+
+## D-376 · Raya de los enlaces a 8 px de la base, el elegido sin mano, Información en H2
+
+**Propietario**, poniendo orden:
+
+- **La raya de los enlaces va SIEMPRE 8 px bajo la base de las letras, con 1 px de grosor.**
+  Antes dependía de la caja de cada sitio: 10,5 px en la tabla y 5,5 px en la ficha. En la web,
+  `.mel-raya` (global.css) la coloca con `top: calc(0.5lh + var(--mel-baseline) + 8px)`: el centro
+  de la línea más la distancia hasta la base, que depende de la fuente (`--mel-baseline`: 0.346em
+  Space Grotesk, 0.366em Lora; sale de (ascendente − descendente) / 2). Las cajas en línea (varios
+  promotores, D-231) usan `0.64em` en vez de `0.5lh`. Para que la raya no quede recortada, el texto
+  del enlace y la celda que desliza recortan solo en horizontal (`overflow-x: clip`). En Figma es la
+  misma regla con el subrayado nativo (desplazamiento 8 px, grosor 1 px), que Figma también mide
+  desde la base: en el estado Hover de `Link` (se quitó el vector «Underline» de sus variantes), en
+  las celdas de tabla en hover y en el correo de la cabecera de Información.
+- **Tarjeta de evento**: la flecha ya no cambia de color al pasar el ratón ni al pulsar; solo
+  cambia el fondo, como en los elementos del menú lateral.
+- **El elemento ya elegido no lleva la mano**: el punto de la foto que ves y la vista activa del
+  selector. Para el lector de pantalla siguen siendo botones: los puntos pasan de `div` a `button`
+  con «Foto N» y `aria-current`; el selector lleva `aria-pressed`. La mano se quita desde ese mismo
+  atributo (`button[aria-current='true'], button[aria-pressed='true']` en global.css), así no
+  pueden desincronizarse.
+- **Títulos de sección de Información** («Proyecto», «Contacto») de H1 a **H2** (Figma «Info Page
+  (menu) V2», 1775:125193).
+- **Colores de texto en Figma con descripción de uso**, incluido el hover y el pulsado de cada uno.
+
+## D-377 · Pulsado de enlaces en su color de reposo, el nombre del local ya no cierra, fuera la romana
+
+**Propietario**:
+
+- **Regla de todos los enlaces**: en hover, Text/Red/Hover, sea cual sea su color de reposo; al
+  pulsarlos, vuelven a su color de reposo (Subtle o Red/Resting). Text/Red/Pressed queda para los
+  botones de texto rojo. Aplicado en `Link`, la tabla, los textos enlazados (`mel.ts`), el título
+  de la cabecera y «Menú» (que al pulsar se ponía en rojo). El pulsado táctil de las cajas enteras
+  (D-299) sigue imitando al hover: en un móvil es la única señal de que se ha tocado. La regla está
+  escrita en la descripción de cada color de texto en Figma.
+- **El nombre y la dirección del local ya no cierran el panel lateral del mapa**: con la X de
+  vuelta (D-361) sobraba, y un texto que se pulsa parecía que iba a abrir algo.
+- **Fuera la romana (Lora) de la web pública**: enlaces (`Link`), valores de las etiquetas de la
+  ficha, artistas, sus comas y los textos enlazados pasan a *Body Medium* (Figma «Event Details /
+  Desktop [Construction] V2», 1780:135497). Con eso la ficha queda como Figma: valores en Subtle,
+  fecha en Soft Brown, artistas en Subtle, descripción en Body Regular.
+- Para que la raya de los enlaces (D-376) no quede recortada en la fila de etiquetas del móvil, que
+  desliza en horizontal, la fila lleva 8 px de relleno abajo compensados con margen negativo.

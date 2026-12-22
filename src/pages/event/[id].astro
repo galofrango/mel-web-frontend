@@ -217,7 +217,8 @@ const TAGS_EVENTO = [
   ariaLabel: t.display.href ? `${AYUDA_TEXTO} Falta el dato de ${t.label.toLowerCase()}` : undefined,
   // "¿Nos ayudas?" ya en action-red en reposo (D-217), para que destaque
   // como invitación en vez de leerse como un dato más.
-  state: t.display.href ? 'Primary' : undefined,
+  // Sin enlace (la fecha, un lugar sin pin): soft brown, que no parezca pulsable (D-375).
+  state: t.display.href ? 'Primary' : (t.buscar ? undefined : 'Static'),
 }));
 // Con UN solo promotor (lo normal) la tag es como las demás: un enlace con su
 // flecha al pasar el ratón (D-330). Con varios, cada nombre su enlace (`multi`,
@@ -631,7 +632,7 @@ import Icon from '../../components/Icon.astro';
                 {ARTISTAS.map((a, idx) => (
                   <span class="inline-flex items-center whitespace-nowrap">
                     <Link href={a.href} ariaLabel={a.ariaLabel} hideChevron={true}>{a.texto}</Link>
-                    {idx < ARTISTAS.length - 1 && <span class="typo-body-roman-medium text-mel-text-subtle mr-2">,</span>}
+                    {idx < ARTISTAS.length - 1 && <span class="typo-body-medium text-mel-text-subtle mr-2">,</span>}
                   </span>
                 ))}
               </div>
@@ -1519,6 +1520,7 @@ import Icon from '../../components/Icon.astro';
       dots.forEach((dot, idx) => {
         const isActive = idx === currentIndex;
         dot.setAttribute('data-active', isActive ? 'true' : 'false');
+        if (isActive) dot.setAttribute('aria-current', 'true'); else dot.removeAttribute('aria-current');
       });
     }
 
@@ -1581,6 +1583,7 @@ import Icon from '../../components/Icon.astro';
       if (overlayTrack) overlayTrack.style.transform = `translate3d(-${overlayIndex * 100}%, 0, 0)`;
       overlayDots.forEach((dot, dIdx) => {
         dot.setAttribute('data-active', dIdx === overlayIndex ? 'true' : 'false');
+        if (dIdx === overlayIndex) dot.setAttribute('aria-current', 'true'); else dot.removeAttribute('aria-current');
       });
     }
 

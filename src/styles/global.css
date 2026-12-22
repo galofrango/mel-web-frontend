@@ -188,6 +188,7 @@
   --mel-border-focus: var(--mel-bg-red);                  /* anillo de foco */
   --mel-border-disabled: var(--mel-surface-far);
   --mel-border-soft-brown: var(--mel-primitive-tinted-500);
+  --mel-border-subtle: var(--mel-primitive-tinted-400);   /* = text-disabled (D-375) */
 
   /* Banner — la familia de los avisos del panel. Los nombres son traducción
      literal de las variables de Figma (`Border/Banner Error`,
@@ -274,6 +275,7 @@
   --mel-border-tinted: var(--mel-primitive-le-100);
   --mel-border-red: var(--mel-primitive-le-300);
   --mel-border-soft-brown: var(--mel-primitive-tinted-400);
+  --mel-border-subtle: var(--mel-primitive-tinted-500);
 
   /* La familia `banner` NO se sobrescribe aquí a propósito — ver el
      razonamiento junto a su definición en :root. Es la única que hereda tal
@@ -344,6 +346,7 @@
   --color-mel-border-red: var(--mel-border-red);
   --color-mel-border-focus: var(--mel-border-focus);
   --color-mel-border-disabled: var(--mel-border-disabled);
+  --color-mel-border-subtle: var(--mel-border-subtle);
   --color-mel-border-soft-brown: var(--mel-border-soft-brown);
 
   --color-mel-border-banner-error: var(--mel-border-banner-error);
@@ -461,6 +464,11 @@ label[for] {
   cursor: pointer;
 }
 button:disabled { cursor: not-allowed; }
+/* El elegido ya no promete nada (D-376): el punto de la foto que ves y la vista
+   activa del selector. Se cuelga del mismo atributo que lee el lector de
+   pantalla, así no pueden desincronizarse. */
+button[aria-current='true'],
+button[aria-pressed='true'] { cursor: default; }
 
 /* Figma Typographic style sheets helper utilities (responsive Mobile vs Desktop)
    D-361: son `@utility` de Tailwind y no clases sueltas, para poder cambiar de
@@ -496,6 +504,7 @@ button:disabled { cursor: not-allowed; }
 
 @utility typo-body-roman-medium {
   font-family: var(--font-serif);
+  --mel-baseline: 0.366em; /* ver .mel-raya: Lora, (ascendente − descendente) / 2 */
   font-size: 16px;
   font-weight: 500;
   line-height: 24px;
@@ -542,7 +551,7 @@ button:disabled { cursor: not-allowed; }
   letter-spacing: -0.02em;
   @media (min-width: 768px) {
       font-size: 31px;
-      line-height: 32px;
+      line-height: 36px; /* Figma «Line Height/H2» Desktop (D-375) */
   }
 }
 
@@ -640,10 +649,32 @@ button:disabled { cursor: not-allowed; }
      `overflow-clip-margin: content-box` el recorte ocurre donde empieza el
      contenido, que es lo que se ve como margen. En las celdas sin padding
      (las tags de la ficha) las dos formas son idénticas. */
-  overflow: clip;
+  /* Solo en horizontal (D-376): en vertical la raya del enlace, 8 px bajo la
+     base de las letras, cae fuera de los 24 px de la celda y se recortaba. */
+  overflow-x: clip;
+  overflow-y: visible;
   overflow-clip-margin: content-box;
   white-space: nowrap;
   position: relative;
+}
+
+/* La raya de los enlaces (D-376): SIEMPRE 8 px bajo la base de las letras y
+   1 px de grosor, dé igual el interlineado o el relleno de la caja. La base se
+   calcula desde el centro de la línea (`0.5lh`) más `--mel-baseline`, que es
+   (ascendente − descendente) / 2 de la fuente: 0.346em Space Grotesk (aquí) y
+   0.366em Lora (en `typo-body-roman-medium`). La caja que la contiene no puede
+   tener relleno arriba ni más de una línea. */
+:root { --mel-baseline: 0.346em; }
+.mel-raya,
+.table-link-underline {
+  top: calc(0.5lh + var(--mel-baseline) + 8px);
+  bottom: auto;
+}
+/* Los promotores de una tag de varios (D-231) son cajas EN LÍNEA, y en una caja
+   en línea la raya se mide desde lo alto de las letras (el área de contenido,
+   1,28em en las dos fuentes), no desde la línea: base = 0.64em + --mel-baseline. */
+.tag-multi .mel-raya {
+  top: calc(0.64em + var(--mel-baseline) + 8px);
 }
 /* text-overflow:ellipsis lives on the inline-block itself, not just the
    parent .marquee-cell — a parent's ellipsis doesn't reliably truncate an
@@ -1333,7 +1364,7 @@ html::view-transition-new(mel-slider) {
    se pinta como al pasar el ratón, sin esperar a ninguna transición. Lo marca
    `.mel-pulsado` (Layout.astro) al soltar el dedo y se quita al navegar. */
 [data-mel-tocable].mel-pulsado .mel-link-active {
-  color: var(--mel-text-red);
+  color: var(--mel-text-red-hover);
   transition: none;
 }
 

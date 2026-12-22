@@ -202,18 +202,13 @@ const canonica = Astro.response.status === 404 ? null : new URL(Astro.url.pathna
       // un parpadeo. La curva de la vuelta también decelera durante más
       // tramo que la de ida — ver global.css.
       const MARQUEE_FACTOR_VUELTA = 0.7;
-      // Por debajo de esto no merece la pena deslizar nada: son sobras de
-      // redondeo o un par de píxeles que ya se leen. Sin el umbral, celdas
-      // que desbordan 3-4px hacían un tirón de una décima de segundo, que se
-      // ve como un temblor y no como una revelación.
-      // Antes eran 8px, para que un sobrante de tres o cuatro no diera un tirón
-      // de una décima que se lee como un temblor. El propietario pidió que se
-      // aplique siempre, así que el umbral baja a lo mínimo (por debajo de esto
-      // son sobras de redondeo, no texto) y de que no tiemble se encarga ahora
-      // MARQUEE_MINIMO_S: un recorrido corto se hace despacio en vez de no
-      // hacerse. Es mejor arreglo que el umbral, porque el problema nunca fue la
-      // distancia sino la duración.
-      const MARQUEE_MINIMO_PX = 2;
+      // Sin umbral (D-373): se desliza todo lo que se corta. Fue de 8 px y luego
+      // de 2, pensando que por debajo eran sobras de redondeo; no lo son: los
+      // dos lados de la resta son píxeles enteros, y en cuanto el texto mide
+      // uno más que la celda el navegador ya pone la elipsis. «New Caribe» a
+      // 800 de ancho se pasaba por 2 y se quedaba cortado sin deslizar. De que
+      // un recorrido corto no tiemble se encarga MARQUEE_MINIMO_S.
+      const MARQUEE_MINIMO_PX = 0;
       // Suelo de duración de la ida, en segundos.
       const MARQUEE_MINIMO_S = 0.25;
 
