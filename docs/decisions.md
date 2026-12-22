@@ -8655,3 +8655,14 @@ pero no dependen de ella, así que van a producción por su cuenta.
 En código el cambio es solo de nombres (las propiedades no cambian), salvo los números de ancho fijo.
 Las clases viejas no se conservan como alias: dos nombres para lo mismo es justo lo que se quería
 quitar.
+
+## D-373 · Se desliza todo texto que se corta, sin umbral
+
+**Propietario**: en la Lista, «New Caribe» salía cortado con elipsis y no se deslizaba al pasar el
+ratón. A 800 de ancho medía 83 px en una celda con 81 de sitio: se pasaba por 2, y la medición
+compartida (`melMedirMarquee`, Layout.astro) solo marcaba para deslizar lo que se pasaba por MÁS de
+2 (`MARQUEE_MINIMO_PX`). El umbral se había bajado de 8 a 2 pensando que por debajo eran sobras de
+redondeo, pero los dos lados de la resta son píxeles enteros: en cuanto el texto mide uno más que
+la celda, el navegador ya pone la elipsis. El umbral pasa a 0. El tirón de un recorrido corto ya lo
+evita la duración mínima (`MARQUEE_MINIMO_S`). Medido en Safari a 768, 800, 1024 y 1440 y en la
+ficha: ninguna celda cortada sin deslizar, ninguna deslizando sin estar cortada.
