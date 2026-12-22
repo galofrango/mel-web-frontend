@@ -128,7 +128,8 @@ los once estilos; si se cambia uno en un lado, se cambia en el otro.
 | `typo-body-roman` | Body Roman (Lora) | Lora · 500 | 16 / 15 | 24 / 24 | +1% | Valores de datos, celdas y enlaces de artistas |
 | `typo-button` | Button | Sans · 700 | 17 / 16 | 28 / 28 | −1% | Texto interno de botones de acción |
 | `typo-caption` | Caption | Sans · 500 | 16 / 14 | 20 / 18 | 0% | Captions, notas, badges, whisper y botón «Compartir» |
-| `typo-overline` | OVERLINE | Sans · 700 · mayúsculas | 13 / 12 | 16 / 16 | +12% | Etiquetas superiores de datos (*OVERLINE*) |
+| `typo-overline` | OVERLINE* (negrita) | Sans · 700 · mayúsculas · números de ancho fijo | 13 / 12 | 16 / 16 | +12% | Etiquetas superiores de datos (*OVERLINE*) |
+| `typo-overline-regular` | OVERLINE | Sans · 400 · mayúsculas · números de ancho fijo | 13 / 12 | 16 / 16 | +12% | Nombre de las cifras en una línea (D-370) |
 
 Valores en px; en Figma, los estilos se llaman «MEL Typo/…». Lead, Body y Button
 comparten −1% y 28 por decisión del propietario (30/07/2026, D-158 «Auditoría de
