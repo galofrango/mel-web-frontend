@@ -114,24 +114,31 @@ Clases utilitarias `typo-*` en `global.css` (diseño móvil primero, con overrid
 **Son la fuente de verdad de la escala**: Figma las replica en la colección de
 variables «Device (Sizes)», con valores numéricos propios y sin escala por ratio
 detrás (D-354, 04/12/2026). Tamaño, interlineado, interletrado y peso coinciden en
-los once estilos; si se cambia uno en un lado, se cambia en el otro.
+todos los estilos; si se cambia uno en un lado, se cambia en el otro.
 
 | Clase | Estilo de Figma | Fuente · peso | Tamaño móvil / escritorio | Interlineado móvil / escritorio | Interletrado | Uso principal |
 | --- | --- | --- | --- | --- | --- | --- |
-| `typo-h0` | H0 | Sans · 700 | 40 / 49 | 40 / 48 | −4% | Título de sección de página |
-| `typo-h1` | H1 | Sans · 700 | 32 / 39 | 40 / 40 | −3% | — (definido, aún sin uso) |
-| `typo-h2` | H2 | Sans · 700 | 28 / 31 | 32 / 32 | −2% | Títulos grandes: estados vacíos, ficha, panel del mapa |
-| `typo-h3` | H3 | Sans · 700 | 22 / 22 | 28 / 28 | −2% | Títulos del menú lateral y del panel del local en escritorio. **No escala** (D-159). Hasta D-366, la fila del header |
-| `typo-h4` | H4 | Sans · 700 | 20 / 20 | 24 / 24 | −2% | Fila del header (D-366): "Menú", buscador, título de páginas sin buscador; **no escala**. Títulos de acordeón |
-| `typo-lead` | Lead | Sans · 500 | 17 / 16 | 28 / 28 | −1% | Texto de introducción y resúmenes |
-| `typo-body-sans` | Body | Sans · 400 | 17 / 16 | 28 / 28 | −1% | Cuerpo de texto Sans estándar |
-| `typo-body-roman` | Body Roman (Lora) | Lora · 500 | 16 / 15 | 24 / 24 | +1% | Valores de datos, celdas y enlaces de artistas |
-| `typo-button` | Button | Sans · 700 | 17 / 16 | 28 / 28 | −1% | Texto interno de botones de acción |
-| `typo-caption` | Caption | Sans · 500 | 16 / 14 | 20 / 18 | 0% | Captions, notas, badges, whisper y botón «Compartir» |
-| `typo-overline` | OVERLINE* (negrita) | Sans · 700 · mayúsculas · números de ancho fijo | 13 / 12 | 16 / 16 | +12% | Etiquetas superiores de datos (*OVERLINE*) |
-| `typo-overline-regular` | OVERLINE | Sans · 400 · mayúsculas · números de ancho fijo | 13 / 12 | 16 / 16 | +12% | Nombre de las cifras en una línea (D-370) |
+| `typo-h0-bold` | H0 Bold | Sans · 700 | 40 / 49 | 40 / 48 | −4% | Título de sección de página |
+| `typo-h1-bold` | H1 Bold | Sans · 700 | 32 / 39 | 40 / 40 | −3% | — (definido, aún sin uso) |
+| `typo-h2-bold` | H2 Bold | Sans · 700 | 28 / 31 | 32 / 32 | −2% | Títulos grandes: estados vacíos, ficha, panel del mapa |
+| `typo-h3-bold` | H3 Bold | Sans · 700 | 22 / 22 | 28 / 28 | −2% | Títulos del menú lateral y del panel del local en escritorio. **No escala** (D-159). Hasta D-366, la fila del header |
+| `typo-h4-bold` | H4 Bold | Sans · 700 | 20 / 20 | 24 / 24 | −2% | Fila del header (D-366): "Menú", buscador, título de páginas sin buscador; **no escala**. Títulos de acordeón |
+| `typo-body-regular` | Body Regular (antes Body) | Sans · 400 · nº fijos | 17 / 16 | 28 / 28 | −1% | Cuerpo de texto Sans estándar, dirección del local |
+| `typo-body-medium` | Body Medium (antes Lead) | Sans · 500 · nº fijos | 17 / 16 | 28 / 28 | −1% | Pestañas apagadas, títulos de tarjeta y de la Lista |
+| `typo-body-bold` | Body Bold (antes Button) | Sans · 700 · nº fijos | 17 / 16 | 28 / 28 | −1% | Botones, pestaña activa, cifras en vertical |
+| `typo-body-roman-medium` | Body Roman Medium (antes Body Roman) | Lora · 500 | 16 / 15 | 24 / 24 | +1% | Enlaces y celdas de datos |
+| `typo-caption-medium` | Caption Medium (antes Caption) | Sans · 500 · nº fijos | 16 / 14 | 20 / 18 | 0% | Captions, notas, fechas, marcadores, whisper y botón «Compartir» |
+| `typo-overline-bold` | Overline Bold (antes OVERLINE) | Sans · 700 · mayúsculas · nº fijos | 13 / 12 | 16 / 16 | +12% | Etiquetas superiores de datos |
+| `typo-overline-regular` | Overline Regular | Sans · 400 · mayúsculas · nº fijos | 13 / 12 | 16 / 16 | +12% | Nombre de las cifras en una línea |
 
-Valores en px; en Figma, los estilos se llaman «MEL Typo/…». Lead, Body y Button
+**Cómo se nombran (D-372):** nombre del estilo + peso, en Figma («Body Medium») y en código
+(`typo-body-medium`). Body Regular, Medium y Bold son el mismo estilo en tres pesos. **«nº fijos»**:
+números de ancho fijo (`tabular-nums`), para que una cifra que cambia no mueva lo que tiene al lado y
+las columnas de números queden alineadas; solo en la grotesca (Space Grotesk) y no en los titulares,
+donde el «1» de ancho fijo deja huecos visibles en tamaño grande. La romana (Lora) tampoco: con
+números de ancho fijo la fecha de la ficha quedaba desigual.
+
+Valores en px; en Figma, los estilos se llaman «MEL Typo/…». Body Regular, Medium y Bold
 comparten −1% y 28 por decisión del propietario (30/07/2026, D-158 «Auditoría de
 color y texto»).
 
@@ -152,7 +159,7 @@ Estos sitios se salen del DS **a propósito**. No son descuidos y no hay que
 
 | Dónde | Qué usa | Por qué |
 |---|---|---|
-| Título del header **en reposo** (`HeaderTitle.astro`) | Sans 22/28 · **600** · `text-disabled`, a pelo | El **peso 600 no existe en el DS**, y `typo-h3` (700) le gana a un `font-semibold` puesto al lado, así que este elemento no puede usar la clase. El resto de la fila —"Menú", campo del buscador, texto buscado y el título de las páginas sin buscador— **sí usa `typo-h3`**. El 600 viene de decisiones abiertas en [insights.md](insights.md): contraste aplazado y el interletrado del "efecto arroz glutinoso". Se normaliza cuando eso se cierre |
+| Título del header **en reposo** (`HeaderTitle.astro`) | Sans 22/28 · **600** · `text-disabled`, a pelo | El **peso 600 no existe en el DS**, y `typo-h3-bold` (700) le gana a un `font-semibold` puesto al lado, así que este elemento no puede usar la clase. El resto de la fila —"Menú", campo del buscador, texto buscado y el título de las páginas sin buscador— **sí usa `typo-h3-bold`**. El 600 viene de decisiones abiertas en [insights.md](insights.md): contraste aplazado y el interletrado del "efecto arroz glutinoso". Se normaliza cuando eso se cierre |
 | Placeholder de ese mismo campo | **20px · peso 400** (`placeholder:text-[20px] placeholder:font-normal`) | Más pequeño y más fino que el texto escrito (22/700), para que se distinga lo tecleado de la invitación a teclear |
 
 ---
@@ -248,7 +255,7 @@ ficha, donde hay una sola.
 | `<HeaderTitle />` | default / placeholder / filling / filled | Buscador de 4 estados con expansión animada de ancho en píxeles medidos y línea inferior de acento. |
 | `<TimeSlider />` | — | Selector de rango de años (2004–2019) con dos handles arrastrables y clamping estricto. |
 | `<ToggleSelector />` | Galería / Mapa / Lista | Conmutador de 3 posiciones con píldora deslizante mediante `transform`. |
-| `<Cifras />` | En línea / `apilada` (desde 768px) | Fila de cifras de la portada y del panel del local: «142 EVENTOS». Número en `text-default`, número de ancho fijo (lo trae *OVERLINE*); nombre en *OVERLINE* Regular `text-subtle` en una línea y *OVERLINE\** en la vertical, en singular con el 1; a cero se esconde solo en el panel del local. Sin enlaces (D-368, D-369). |
+| `<Cifras />` | En línea / `apilada` (desde 768px) | Fila de cifras de la portada y del panel del local: «142 EVENTOS». Número en `text-default` (Overline Bold, Body Bold en la vertical), de ancho fijo; nombre en Overline Regular `text-subtle` en una línea y Overline Bold en la vertical, en singular con el 1; a cero se esconde solo en el panel del local. Sin enlaces (D-368, D-369, D-370). |
 | `<TagWithLink />` | Default / Disabled | Etiqueta de metadata (*OVERLINE + Valor*) con truncado mediante `ellipsis` obligatorio. |
 | `<Link />` | Default / Hover / Disabled | Enlace Lora con subrayado animado `scaleX` (0→1) en hover e icono de chevron deslizante opcional. |
 | `<Boton />` (D-361) | `variant`: filled / outline · `size`: 48 / 40 · `icon` (20, detrás del texto) · `shadow` · `href` | Figma «Button» (`111:3929`) con texto (`Icon only=No`); el de solo icono es `<IconButton />`. Filled = Filled Tinted (`PRIMARIO_ESTADOS`); Outline = Outline Tinted con la mancha de tinta roja en hover (D-333, la capa «Tinta» de Figma) y fondo rojo al pulsar. Relleno 23/15 (el borde de 1px suma). Usos: Compartir de la ficha (outline 40, ancho fijo 136 y pegado a la derecha, «Copiado» con `mel-copiado`), estado vacío (filled 48) y, en `/info`, todo párrafo de la hoja que sea solo `[Texto](dirección)` (filled 40; con `mail` si es un correo). |

@@ -464,15 +464,16 @@ button:disabled { cursor: not-allowed; }
 
 /* Figma Typographic style sheets helper utilities (responsive Mobile vs Desktop)
    D-361: son `@utility` de Tailwind y no clases sueltas, para poder cambiar de
-   estilo según el ancho escribiendo `lg:typo-h3` (el título del panel del mapa,
+   estilo según el ancho escribiendo `lg:typo-h3-bold` (el título del panel del mapa,
    «Menú»): antes había que copiar los valores a mano en una regla aparte. Al
    ser utilidades entran en la capa de Tailwind: comprobado que no hay ninguna
    otra clase de tamaño o peso peleando con ellas en el mismo elemento. */
-@utility typo-lead {
+@utility typo-body-medium {
   font-family: var(--font-sans);
   font-size: 17px;
   font-weight: 500;
   line-height: 28px;
+  font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
   @media (min-width: 768px) {
       font-size: 16px;
@@ -480,11 +481,12 @@ button:disabled { cursor: not-allowed; }
   }
 }
 
-@utility typo-body-sans {
+@utility typo-body-regular {
   font-family: var(--font-sans);
   font-size: 17px;
   font-weight: 400;
   line-height: 28px;
+  font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
   @media (min-width: 768px) {
       font-size: 16px;
@@ -492,7 +494,7 @@ button:disabled { cursor: not-allowed; }
   }
 }
 
-@utility typo-body-roman {
+@utility typo-body-roman-medium {
   font-family: var(--font-serif);
   font-size: 16px;
   font-weight: 500;
@@ -508,7 +510,7 @@ button:disabled { cursor: not-allowed; }
    marcado (escritos a pelo). Desde D-354 (04/12/2026) estas clases son la fuente
    de verdad de la escala y Figma las replica: «Device (Sizes)» para tamaño e
    interlineado, los estilos «MEL Typo» (en %) para el interletrado. */
-@utility typo-h0 {
+@utility typo-h0-bold {
   font-family: var(--font-sans);
   font-size: 40px;
   font-weight: 700;
@@ -520,7 +522,7 @@ button:disabled { cursor: not-allowed; }
   }
 }
 
-@utility typo-h1 {
+@utility typo-h1-bold {
   font-family: var(--font-sans);
   font-size: 32px;
   font-weight: 700;
@@ -532,7 +534,7 @@ button:disabled { cursor: not-allowed; }
   }
 }
 
-@utility typo-h2 {
+@utility typo-h2-bold {
   font-family: var(--font-sans);
   font-size: 28px;
   font-weight: 700;
@@ -547,7 +549,7 @@ button:disabled { cursor: not-allowed; }
 /* La fila de la cabecera —título del sitio, "Menú", campo del buscador— desde
    D-366 (antes H3). NO escala en escritorio: si lo hace, el título salta de tamaño
    al navegar entre páginas o al pulsar el buscador (regla 10). */
-@utility typo-h4 {
+@utility typo-h4-bold {
   font-family: var(--font-sans);
   font-size: 20px;
   font-weight: 700;
@@ -557,7 +559,7 @@ button:disabled { cursor: not-allowed; }
 
 /* Tampoco escala (Figma, 22/28 en los dos anchos desde D-354). Era la letra de la
    cabecera hasta D-366. */
-@utility typo-h3 {
+@utility typo-h3-bold {
   font-family: var(--font-sans);
   font-size: 22px;
   font-weight: 700;
@@ -565,11 +567,12 @@ button:disabled { cursor: not-allowed; }
   letter-spacing: -0.02em;
 }
 
-@utility typo-caption {
+@utility typo-caption-medium {
   font-family: var(--font-sans);
   font-size: 16px;
   font-weight: 500;
   line-height: 20px;
+  font-variant-numeric: tabular-nums;
   letter-spacing: 0em;
   @media (min-width: 768px) {
       font-size: 14px;
@@ -577,7 +580,7 @@ button:disabled { cursor: not-allowed; }
   }
 }
 
-@utility typo-overline {
+@utility typo-overline-bold {
   font-family: var(--font-sans);
   font-size: 13px;
   font-weight: 700;
@@ -606,11 +609,12 @@ button:disabled { cursor: not-allowed; }
   }
 }
 
-@utility typo-button {
+@utility typo-body-bold {
   font-family: var(--font-sans);
   font-size: 17px;
   font-weight: 700;
   line-height: 28px;
+  font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
   @media (min-width: 768px) {
       font-size: 16px;
@@ -1070,7 +1074,7 @@ button:disabled { cursor: not-allowed; }
    ella; con `gap` en el padre, la que quedaba a alto cero seguía dejando su
    separación y el desglose se partía por la mitad.
 
-   Alto fijo en vez de medido: el contenido es una línea de `typo-caption` con
+   Alto fijo en vez de medido: el contenido es una línea de `typo-caption-medium` con
    el título truncado, así que 20px (18 a partir de 768px) es exacto y ahorra
    el baile de medir, guardar y limpiar alturas que sí hace falta en las
    secciones plegables — aquellas tienen dentro una tabla de alto imprevisible.

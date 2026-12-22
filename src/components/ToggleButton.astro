@@ -18,12 +18,12 @@ const { label, active = false, dataView = "", class: className = "" } = Astro.pr
   data-view={dataView}
   data-active={active ? "true" : "false"}
 >
-  {/* El peso cambia con el estado, así que la clase del DS también: `typo-button`
-      (700) activo y `typo-lead` (500) en reposo. Las dos son 17/24 con el mismo
+  {/* El peso cambia con el estado, así que la clase del DS también: `typo-body-bold`
+      (700) activo y `typo-body-medium` (500) en reposo. Las dos son 17/24 con el mismo
       interletrado, así que solo cambia el grosor y no salta nada de sitio. */}
   <span class:list={[
     "overflow-hidden text-ellipsis whitespace-nowrap relative z-10 transition-colors duration-200",
-    active ? "typo-button text-mel-text-on-tinted" : "typo-lead text-mel-text-subtle"
+    active ? "typo-body-bold text-mel-text-on-tinted" : "typo-body-medium text-mel-text-subtle"
   ]}>
     {label}
   </span>

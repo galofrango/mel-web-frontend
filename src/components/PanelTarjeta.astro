@@ -126,11 +126,11 @@ const Etiqueta = filtra ? 'button' : 'div';
   data-activa={filtra ? (activa ? 'true' : 'false') : undefined}
   aria-pressed={filtra ? (activa ? 'true' : 'false') : undefined}
 >
-  <span class="typo-overline text-mel-text-default">{overline}</span>
+  <span class="typo-overline-bold text-mel-text-default">{overline}</span>
 
   <span class="flex items-baseline gap-3">
-    <span class="cifra typo-h1 text-mel-text-default">{cifra}</span>
-    {porcentaje !== null && <span class="pct typo-h3 text-mel-text-subtle">({porcentaje}%)</span>}
+    <span class="cifra typo-h1-bold text-mel-text-default">{cifra}</span>
+    {porcentaje !== null && <span class="pct typo-h3-bold text-mel-text-subtle">({porcentaje}%)</span>}
   </span>
 
   {/* Sin `gap`: el hueco entre líneas va DENTRO de cada una (`.lin` en
@@ -143,21 +143,21 @@ const Etiqueta = filtra ? 'button' : 'div';
             data-clave={linea.clave}
             data-oculta={linea.visible ? undefined : 'true'}
             aria-hidden={linea.visible ? undefined : 'true'}>
-        <span class="typo-caption text-mel-text-default truncate">{linea.titulo}</span>
-        <span class="typo-caption text-mel-text-default shrink-0">{linea.cifra}</span>
+        <span class="typo-caption-medium text-mel-text-default truncate">{linea.titulo}</span>
+        <span class="typo-caption-medium text-mel-text-default shrink-0">{linea.cifra}</span>
       </span>
     ))}
     {desbordamiento !== null && (
       <span class="lin lin-desb flex items-baseline justify-between gap-4 w-full"
             data-oculta={desbordamiento > 0 ? undefined : 'true'}
             aria-hidden={desbordamiento > 0 ? undefined : 'true'}>
-        <span class="typo-caption text-mel-text-subtle truncate">Otras incidencias</span>
-        <span class="typo-caption text-mel-text-subtle shrink-0">+{desbordamiento}</span>
+        <span class="typo-caption-medium text-mel-text-subtle truncate">Otras incidencias</span>
+        <span class="typo-caption-medium text-mel-text-subtle shrink-0">+{desbordamiento}</span>
       </span>
     )}
   </span>
 
-  {pie && <span class="typo-caption text-mel-text-disabled">{pie}</span>}
+  {pie && <span class="typo-caption-medium text-mel-text-disabled">{pie}</span>}
 
   <span class={`absolute top-[-1px] bottom-[-1px] left-[-1px] w-2 ${claseFranja}`} aria-hidden="true"></span>
 </Etiqueta>

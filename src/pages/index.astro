@@ -540,13 +540,13 @@ const cifras = {
                    se perdía justo el segundo. -->
               <!-- H2 en el bottom sheet y H3 como panel lateral (D-221; Figma «Venue
                    Info / Desktop Panel» lo pone en H3 desde D-361). Con
-                   `lg:typo-h3` y no con los valores copiados a mano. -->
-              <h2 id="side-panel-title" class="typo-h2 lg:typo-h3 text-mel-text-default line-clamp-2 w-full"></h2>
+                   `lg:typo-h3-bold` y no con los valores copiados a mano. -->
+              <h2 id="side-panel-title" class="typo-h2-bold lg:typo-h3-bold text-mel-text-default line-clamp-2 w-full"></h2>
               <!-- La dirección, en Body y Subtle como el subtítulo de Figma «Overlay
                    Title» (642:51271), y entera: no se corta nunca. Iba en la romana,
                    que en la web es casi solo de los enlaces y la hacía parecer uno, y
                    cortada a una línea. -->
-              <p id="side-panel-address" class="typo-body-sans text-mel-text-subtle w-full"></p>
+              <p id="side-panel-address" class="typo-body-regular text-mel-text-subtle w-full"></p>
             </div>
           </div>
           
@@ -637,7 +637,7 @@ const cifras = {
             </colgroup>
             <thead class="sticky top-[-1px] z-[2] bg-mel-surface-mid isolate">
               <tr class="h-[40px]">
-                <th class="sort-header bg-mel-surface-mid border-t border-b border-l border-r border-mel-border-default pl-4 pr-2 py-2 typo-overline text-mel-text-default cursor-pointer select-none min-w-[136px]" data-col="evento">
+                <th class="sort-header bg-mel-surface-mid border-t border-b border-l border-r border-mel-border-default pl-4 pr-2 py-2 typo-overline-bold text-mel-text-default cursor-pointer select-none min-w-[136px]" data-col="evento">
                   <div class="flex items-center justify-between gap-1">
                     <span>evento</span>
                     <span class="sort-icon text-mel-text-tinted shrink-0">
@@ -645,7 +645,7 @@ const cifras = {
                     </span>
                   </div>
                 </th>
-                <th class="sort-header bg-mel-surface-mid border-t border-b border-l border-r border-mel-border-default pl-4 pr-2 py-2 typo-overline text-mel-text-default cursor-pointer select-none min-w-[136px]" data-col="fecha">
+                <th class="sort-header bg-mel-surface-mid border-t border-b border-l border-r border-mel-border-default pl-4 pr-2 py-2 typo-overline-bold text-mel-text-default cursor-pointer select-none min-w-[136px]" data-col="fecha">
                   <div class="flex items-center justify-between gap-1">
                     <span>fecha</span>
                     <span class="sort-icon text-mel-text-tinted shrink-0">
@@ -653,7 +653,7 @@ const cifras = {
                     </span>
                   </div>
                 </th>
-                <th class="sort-header bg-mel-surface-mid border-t border-b border-l border-r border-mel-border-default pl-4 pr-2 py-2 typo-overline text-mel-text-default cursor-pointer select-none min-w-[136px]" data-col="lugar">
+                <th class="sort-header bg-mel-surface-mid border-t border-b border-l border-r border-mel-border-default pl-4 pr-2 py-2 typo-overline-bold text-mel-text-default cursor-pointer select-none min-w-[136px]" data-col="lugar">
                   <div class="flex items-center justify-between gap-1">
                     <span>lugar</span>
                     <span class="sort-icon text-mel-text-tinted shrink-0">
@@ -661,7 +661,7 @@ const cifras = {
                     </span>
                   </div>
                 </th>
-                <th class="sort-header bg-mel-surface-mid border-t border-b border-l border-r border-mel-border-default pl-4 pr-2 py-2 typo-overline text-mel-text-default cursor-pointer select-none min-w-[136px]" data-col="localidad">
+                <th class="sort-header bg-mel-surface-mid border-t border-b border-l border-r border-mel-border-default pl-4 pr-2 py-2 typo-overline-bold text-mel-text-default cursor-pointer select-none min-w-[136px]" data-col="localidad">
                   <div class="flex items-center justify-between gap-1">
                     <span>localidad</span>
                     <span class="sort-icon text-mel-text-tinted shrink-0">
@@ -669,7 +669,7 @@ const cifras = {
                     </span>
                   </div>
                 </th>
-                <th class="sort-header bg-mel-surface-mid border-t border-b border-l border-r border-mel-border-default pl-4 pr-2 py-2 typo-overline text-mel-text-default cursor-pointer select-none min-w-[136px]" data-col="organiza">
+                <th class="sort-header bg-mel-surface-mid border-t border-b border-l border-r border-mel-border-default pl-4 pr-2 py-2 typo-overline-bold text-mel-text-default cursor-pointer select-none min-w-[136px]" data-col="organiza">
                   <div class="flex items-center justify-between gap-1">
                     <span>organiza</span>
                     <span class="sort-icon text-mel-text-tinted shrink-0">
@@ -677,7 +677,7 @@ const cifras = {
                     </span>
                   </div>
                 </th>
-                <th class="sort-header bg-mel-surface-mid border-t border-b border-l border-r border-mel-border-default pl-4 pr-2 py-2 typo-overline text-mel-text-default cursor-pointer select-none min-w-[136px]" data-col="disenador">
+                <th class="sort-header bg-mel-surface-mid border-t border-b border-l border-r border-mel-border-default pl-4 pr-2 py-2 typo-overline-bold text-mel-text-default cursor-pointer select-none min-w-[136px]" data-col="disenador">
                   <div class="flex items-center justify-between gap-1">
                     <span>diseño</span>
                     <span class="sort-icon text-mel-text-tinted shrink-0">
@@ -1225,7 +1225,7 @@ const cifras = {
     height: auto;
   }
 
-  /* La letra es Caption Medium (`typo-caption`, en el marcado): 16 en móvil y 14
+  /* La letra es Caption Medium (`typo-caption-medium`, en el marcado): 16 en móvil y 14
      desde 768, como el resto de textos con ese estilo (D-370). Antes iba a mano,
      fija a 16. */
   .mel-marker-label {
@@ -1798,8 +1798,8 @@ const cifras = {
         <img src="${imgSrc}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="absolute inset-0 max-w-none object-contain pointer-events-none size-full" />
       </div>
       <div class="flex flex-col flex-1 min-w-0 gap-[4px] items-start">
-        <p class="typo-lead text-mel-text-default truncate w-full">${escHtml(evt.evento)}</p>
-        <p class="typo-caption text-mel-text-subtle">${escHtml(formatFechaDMY(evt.fecha))}</p>
+        <p class="typo-body-medium text-mel-text-default truncate w-full">${escHtml(evt.evento)}</p>
+        <p class="typo-caption-medium text-mel-text-subtle">${escHtml(formatFechaDMY(evt.fecha))}</p>
       </div>
       <div class="shrink-0 size-[24px] flex items-center justify-center text-mel-text-tinted group-hover:text-mel-text-red group-active:text-mel-text-red transition-colors duration-200">
         <span class="mel-icono" style="font-size:24px" aria-hidden="true">chevron_right</span>
@@ -1993,8 +1993,8 @@ const cifras = {
 
       <!-- Overlay info on hover (Figma "Event Info" 481:238727 — mirrors FlyerCard.astro, ver AGENTS.md regla 7) -->
       <div class="flyer-label absolute bottom-0 left-0 right-0 h-[32px] bg-mel-bg-tinted backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-1000 group-hover:duration-300 flex items-center justify-between gap-2 px-4 z-20">
-        <p class="typo-caption text-mel-text-on-tinted truncate min-w-0">${escHtml(item.evento)}</p>
-        ${item.fecha ? `<p class="typo-caption text-mel-text-on-tinted shrink-0">${escHtml(formatFechaDMY(item.fecha))}</p>` : ''}
+        <p class="typo-caption-medium text-mel-text-on-tinted truncate min-w-0">${escHtml(item.evento)}</p>
+        ${item.fecha ? `<p class="typo-caption-medium text-mel-text-on-tinted shrink-0">${escHtml(formatFechaDMY(item.fecha))}</p>` : ''}
       </div>
       </div>
     `;
@@ -3535,10 +3535,10 @@ const cifras = {
             // del ancho del número, Border/Red, al pie de su línea de texto.
             const raya = (siempre) => `<span class="absolute left-0 right-0 bottom-0 h-px bg-mel-border-red ${siempre ? '' : 'hidden group-hover:block'}"></span>`;
             if (p === currentPage) {
-              btn.className = "relative shrink-0 w-8 h-8 flex items-center justify-center bg-transparent border-none cursor-pointer typo-body-roman text-mel-text-red";
+              btn.className = "relative shrink-0 w-8 h-8 flex items-center justify-center bg-transparent border-none cursor-pointer typo-body-roman-medium text-mel-text-red";
               btn.innerHTML = `<span class="relative">${p}${raya(true)}</span>`;
             } else {
-              btn.className = "group relative shrink-0 w-8 h-8 flex items-center justify-center bg-transparent border-none cursor-pointer typo-body-roman text-mel-text-subtle hover:text-mel-text-red-hover transition-colors duration-200";
+              btn.className = "group relative shrink-0 w-8 h-8 flex items-center justify-center bg-transparent border-none cursor-pointer typo-body-roman-medium text-mel-text-subtle hover:text-mel-text-red-hover transition-colors duration-200";
               btn.innerHTML = `<span class="relative">${p}${raya(false)}</span>`;
               btn.addEventListener('click', () => {
                 handlePaginationNav(p);
@@ -4025,7 +4025,7 @@ const cifras = {
                        texto (D-371). Llevaba también una flecha, que la medición contaba
                        como sitio para el texto: los títulos que se pasaban por menos de
                        20 px se cortaban sin deslizarse. La flecha se quitó (D-371). -->
-                  <span class="typo-lead text-mel-text-tinted hover:text-mel-text-red transition-colors duration-200 cursor-pointer event-title-link flex-1 min-w-0" data-id="${item.idMel}">
+                  <span class="typo-body-medium text-mel-text-tinted hover:text-mel-text-red transition-colors duration-200 cursor-pointer event-title-link flex-1 min-w-0" data-id="${item.idMel}">
                     <span class="marquee-cell min-w-0"><span class="marquee-inner">${escHtml(item.evento)}<span class="table-link-underline"></span></span></span>
                   </span>
                 </div>
@@ -4033,10 +4033,10 @@ const cifras = {
               <!-- Sin marquee ni elipsis: la fecha es el dato de referencia de
                    la fila y tiene que leerse SIEMPRE entera. Su columna está
                    dimensionada para que quepa (ver el colgroup). -->
-              <td class="border-l border-r border-mel-border-default bg-mel-surface-close px-4 py-2 typo-caption text-mel-text-soft-brown whitespace-nowrap">
+              <td class="border-l border-r border-mel-border-default bg-mel-surface-close px-4 py-2 typo-caption-medium text-mel-text-soft-brown whitespace-nowrap">
                 ${escHtml(formattedDate)}
               </td>
-              <td class="border-l border-r border-mel-border-default bg-mel-surface-close px-4 py-2 typo-body-roman text-mel-text-subtle marquee-cell min-w-[136px]">
+              <td class="border-l border-r border-mel-border-default bg-mel-surface-close px-4 py-2 typo-body-roman-medium text-mel-text-subtle marquee-cell min-w-[136px]">
                 ${(() => { const sd = celdaSinDato(item.lugar); return sd
                   ? `<a href="${AYUDA_HREF}" class="marquee-inner search-cell-link cell-ayuda">${AYUDA_TEXTO}<span class="table-link-underline"></span></a>`
                   : !parseCoords(item.coordenadas)
@@ -4045,15 +4045,15 @@ const cifras = {
                   ? `<span class="marquee-inner">${escHtml(item.lugar)}</span>`
                   : `<span class="marquee-inner search-cell-link location-cell-link" data-location="${escHtml(item.lugar)}">${escHtml(item.lugar)}<span class="table-link-underline"></span></span>`; })()}
               </td>
-              <td class="border-l border-r border-mel-border-default bg-mel-surface-close px-4 py-2 typo-body-roman text-mel-text-subtle marquee-cell min-w-[136px]">
+              <td class="border-l border-r border-mel-border-default bg-mel-surface-close px-4 py-2 typo-body-roman-medium text-mel-text-subtle marquee-cell min-w-[136px]">
                 ${(() => { const sd = celdaSinDato(item.localidad); return sd
                   ? `<a href="${AYUDA_HREF}" class="marquee-inner search-cell-link cell-ayuda">${AYUDA_TEXTO}<span class="table-link-underline"></span></a>`
                   : `<span class="marquee-inner search-cell-link" data-search="${escHtml(item.localidad)}">${escHtml(item.localidad)}<span class="table-link-underline"></span></span>`; })()}
               </td>
-              <td class="border-l border-r border-mel-border-default bg-mel-surface-close px-4 py-2 typo-body-roman text-mel-text-subtle marquee-cell min-w-[136px]">
+              <td class="border-l border-r border-mel-border-default bg-mel-surface-close px-4 py-2 typo-body-roman-medium text-mel-text-subtle marquee-cell min-w-[136px]">
                 ${celdaPromotores(item.organiza)}
               </td>
-              <td class="border-l border-r border-mel-border-default bg-mel-surface-close px-4 py-2 typo-body-roman text-mel-text-subtle marquee-cell min-w-[136px]">
+              <td class="border-l border-r border-mel-border-default bg-mel-surface-close px-4 py-2 typo-body-roman-medium text-mel-text-subtle marquee-cell min-w-[136px]">
                 ${(() => { const sd = celdaSinDato(item.disenador); return sd
                   ? `<a href="${AYUDA_HREF}" class="marquee-inner search-cell-link cell-ayuda">${AYUDA_TEXTO}<span class="table-link-underline"></span></a>`
                   : `<span class="marquee-inner search-cell-link" data-search="${escHtml(item.disenador)}">${escHtml(item.disenador)}<span class="table-link-underline"></span></span>`; })()}
@@ -4352,7 +4352,7 @@ const cifras = {
       const span = btn.querySelector('span');
       if (span) {
         // El peso lo pone la clase del DS, no `font-bold`/`font-medium`:
-        // `typo-button` es 700 y `typo-lead` 500, y las dos son 17/26 con el
+        // `typo-body-bold` es 700 y `typo-body-medium` 500, y las dos son 17/26 con el
         // mismo interletrado, así que solo cambia el grosor.
         //
         // Ojo con volver a las utilidades: mientras el marcado SSR llevaba la
@@ -4361,11 +4361,11 @@ const cifras = {
         // la que se encendía no engordaba — exactamente al revés. Las dos cosas
         // tienen que hablar el mismo idioma (ver ToggleButton.astro).
         if (isActive) {
-          span.classList.add('typo-button', 'text-mel-text-on-tinted');
-          span.classList.remove('typo-lead', 'text-mel-text-subtle');
+          span.classList.add('typo-body-bold', 'text-mel-text-on-tinted');
+          span.classList.remove('typo-body-medium', 'text-mel-text-subtle');
         } else {
-          span.classList.remove('typo-button', 'text-mel-text-on-tinted');
-          span.classList.add('typo-lead', 'text-mel-text-subtle');
+          span.classList.remove('typo-body-bold', 'text-mel-text-on-tinted');
+          span.classList.add('typo-body-medium', 'text-mel-text-subtle');
         }
       }
     });
@@ -4848,7 +4848,7 @@ const cifras = {
       // individuales siguen con su número tal cual (se pintan en otro sitio).
       clusterContent.innerHTML = `
         <div class="mel-marker-body">
-          <span class="mel-marker-label typo-caption">+${cifraPrevia !== null ? cifraPrevia : cifra}</span>
+          <span class="mel-marker-label typo-caption-medium">+${cifraPrevia !== null ? cifraPrevia : cifra}</span>
         </div>
       `;
       if (cifraPrevia !== null && cifraPrevia !== cifra) {
@@ -6039,7 +6039,7 @@ const cifras = {
         markerContent.className = 'mel-marker-wrapper';
         markerContent.innerHTML = `
           <div class="mel-marker-body text-marker">
-            <span class="mel-marker-label typo-caption"><span class="mel-marker-nombre"></span></span>
+            <span class="mel-marker-label typo-caption-medium"><span class="mel-marker-nombre"></span></span>
           </div>
           <div class="mel-marker-pointer"></div>
           <div class="mel-marker-shadow"></div>

@@ -46,8 +46,8 @@ const { id, valores = {}, apilada = false, class: className = '' } = Astro.props
         data-varios={varios}
         hidden={!apilada && n === 0}
       >
-        <span class={`cifra-valor typo-overline text-mel-text-default ${apilada ? 'md:typo-button' : ''}`}>{n}</span>
-        <span class={`cifra-nombre typo-overline-regular text-mel-text-subtle ${apilada ? 'md:typo-overline' : ''}`}>{n === 1 ? uno : varios}</span>
+        <span class={`cifra-valor typo-overline-bold text-mel-text-default ${apilada ? 'md:typo-body-bold' : ''}`}>{n}</span>
+        <span class={`cifra-nombre typo-overline-regular text-mel-text-subtle ${apilada ? 'md:typo-overline-bold' : ''}`}>{n === 1 ? uno : varios}</span>
       </p>
     );
   })}

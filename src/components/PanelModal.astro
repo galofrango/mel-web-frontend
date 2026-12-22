@@ -32,8 +32,8 @@ const { automaticas } = Astro.props;
 
 // Mismos estilos de botón que las secciones, para que el modal no estrene una
 // pareja propia. Alto 56 y ancho al 50% son del nodo de Figma.
-const BTN_SOLIDO = 'bg-mel-bg-tinted text-mel-text-on-tinted hover:bg-mel-bg-red disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-200 typo-button h-14 flex-1 inline-flex items-center justify-center gap-2 px-4 whitespace-nowrap';
-const BTN_CONTORNO = 'bg-transparent border border-mel-border-tinted text-mel-text-tinted hover:border-mel-border-red hover:text-mel-text-red disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-200 typo-button h-14 flex-1 inline-flex items-center justify-center px-4 whitespace-nowrap';
+const BTN_SOLIDO = 'bg-mel-bg-tinted text-mel-text-on-tinted hover:bg-mel-bg-red disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-200 typo-body-bold h-14 flex-1 inline-flex items-center justify-center gap-2 px-4 whitespace-nowrap';
+const BTN_CONTORNO = 'bg-transparent border border-mel-border-tinted text-mel-text-tinted hover:border-mel-border-red hover:text-mel-text-red disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-200 typo-body-bold h-14 flex-1 inline-flex items-center justify-center px-4 whitespace-nowrap';
 
 const FRANJA: Record<1 | 2, string> = {
   1: 'bg-mel-border-banner-error',
@@ -76,8 +76,8 @@ const FRANJA: Record<1 | 2, string> = {
 
       <div class="flex flex-col gap-10 flex-1 min-w-0">
         <div class="flex flex-col gap-4">
-          <h2 id="modal-titulo" class="modal-titulo typo-h1 text-mel-text-default"></h2>
-          <p class="modal-cuerpo typo-body-sans text-mel-text-default"></p>
+          <h2 id="modal-titulo" class="modal-titulo typo-h1-bold text-mel-text-default"></h2>
+          <p class="modal-cuerpo typo-body-regular text-mel-text-default"></p>
 
           {/* Cuando la acción va a recomprimir, el peso final no se puede
               anunciar: hace falta procesar el fichero para saberlo, y por eso
@@ -100,7 +100,7 @@ const FRANJA: Record<1 | 2, string> = {
               <path d="m21.73 18-8-14a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
               <path d="M12 9v4"></path><path d="M12 17h.01"></path>
             </svg>
-            <p class="typo-body-sans">
+            <p class="typo-body-regular">
               No es posible calcular de antemano el peso final del archivo: se sabrá al terminar la compresión.
             </p>
           </div>
@@ -127,13 +127,13 @@ const FRANJA: Record<1 | 2, string> = {
             <div class={`cambio cambio-${qué} flex items-center justify-center border-b border-mel-border-default`} hidden>
               <dt class="sr-only"></dt>
               <dd class="flex items-center">
-                <span class="de typo-button text-mel-text-subtle min-w-[100px] h-16 px-4 flex items-center justify-center text-center"></span>
+                <span class="de typo-body-bold text-mel-text-subtle min-w-[100px] h-16 px-4 flex items-center justify-center text-center"></span>
                 <span class="w-10 h-10 shrink-0 grid place-items-center text-mel-text-soft-brown" aria-hidden="true">
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M5 12h14M13 6l6 6-6 6"></path>
                   </svg>
                 </span>
-                <span class="a typo-button text-mel-text-banner-positive min-w-[100px] h-16 px-4 flex items-center justify-center text-center"></span>
+                <span class="a typo-body-bold text-mel-text-banner-positive min-w-[100px] h-16 px-4 flex items-center justify-center text-center"></span>
               </dd>
             </div>
           ))}
@@ -151,8 +151,8 @@ const FRANJA: Record<1 | 2, string> = {
         {/* Las otras mejoras. Nace oculta: si el cartel no tiene ninguna más,
             enseñar un rótulo con la lista vacía sería peor que no enseñarlo. */}
         <div class="modal-mejoras flex flex-col gap-4" hidden>
-          <h3 class="typo-h3 text-mel-text-red">Otras mejoras recomendadas</h3>
-          <p class="typo-body-sans text-mel-text-default">
+          <h3 class="typo-h3-bold text-mel-text-red">Otras mejoras recomendadas</h3>
+          <p class="typo-body-regular text-mel-text-default">
             Para que la imagen no pierda calidad es mejor hacer todos los arreglos en una sola pasada:
           </p>
 
@@ -165,7 +165,7 @@ const FRANJA: Record<1 | 2, string> = {
                     <input type="checkbox" class="mejora-chk chk-fila" checked aria-label={r.accion ?? r.titulo} />
                   </span>
                   <span class="flex-1 min-w-0 flex items-center gap-4 pr-4">
-                    <span class="typo-lead text-mel-text-default truncate">{r.accion}</span>
+                    <span class="typo-body-medium text-mel-text-default truncate">{r.accion}</span>
                     <button type="button" class="mejora-info shrink-0 w-6 h-6 inline-flex items-center justify-center text-mel-text-subtle hover:text-mel-text-red transition-colors duration-200 bg-transparent" aria-expanded="false" aria-label={`Por qué: ${r.titulo}`}>
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="12" cy="12" r="10"></circle>
@@ -178,7 +178,7 @@ const FRANJA: Record<1 | 2, string> = {
                     corta escrita aparte que acabaría diciendo otra cosa. */}
                 <div class="mejora-detalle pl-2 pb-4" hidden>
                   <div class="bg-mel-surface-mid border-b border-l border-r border-mel-border-default px-6 py-4">
-                    <p class="typo-caption text-mel-text-subtle" set:html={r.descripcion} />
+                    <p class="typo-caption-medium text-mel-text-subtle" set:html={r.descripcion} />
                   </div>
                 </div>
               </div>
@@ -201,7 +201,7 @@ const FRANJA: Record<1 | 2, string> = {
                   <input type="checkbox" class="mejora-chk chk-fila" checked aria-label="Bajar a calidad 95" />
                 </span>
                 <span class="flex-1 min-w-0 flex items-center gap-4 pr-4">
-                  <span class="typo-lead text-mel-text-default truncate">Bajar a calidad 95</span>
+                  <span class="typo-body-medium text-mel-text-default truncate">Bajar a calidad 95</span>
                   <button type="button" class="mejora-info shrink-0 w-6 h-6 inline-flex items-center justify-center text-mel-text-subtle hover:text-mel-text-red transition-colors duration-200 bg-transparent" aria-expanded="false" aria-label="Por qué: bajar a calidad 95">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <circle cx="12" cy="12" r="10"></circle>
@@ -212,7 +212,7 @@ const FRANJA: Record<1 | 2, string> = {
               </div>
               <div class="mejora-detalle pl-2 pb-4" hidden>
                 <div class="bg-mel-surface-mid border-b border-l border-r border-mel-border-default px-6 py-4">
-                  <p class="typo-caption text-mel-text-subtle">
+                  <p class="typo-caption-medium text-mel-text-subtle">
                     Reducir la calidad a 95% durante el procesamiento. *No es posible
                     calcular la compresión exacta de antemano.
                   </p>
@@ -228,11 +228,11 @@ const FRANJA: Record<1 | 2, string> = {
             respondía una vez para N ficheros; se hizo de una en una
             precisamente para poder contar sin mentir. */}
         <div class="modal-progreso flex flex-col gap-4">
-          <p class="modal-progreso-texto typo-h4 text-mel-text-default"></p>
+          <p class="modal-progreso-texto typo-h4-bold text-mel-text-default"></p>
           <div class="h-2 w-full bg-mel-surface-far overflow-hidden">
             <div class="modal-barra h-full bg-mel-bg-tinted transition-[width] duration-300" style="width:0%"></div>
           </div>
-          <p class="modal-progreso-actual typo-caption text-mel-text-subtle"></p>
+          <p class="modal-progreso-actual typo-caption-medium text-mel-text-subtle"></p>
         </div>
 
         {/* Resumen: una línea por cartel, con el peso antes → después. Se
