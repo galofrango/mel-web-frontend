@@ -194,9 +194,9 @@ const cifras = {
          cada transición. El propietario pidió UN conjunto: la única pieza con
          nombre es #bloque-cabecera, y este div viaja dentro de su foto. -->
     <!-- Fila de la cabecera en móvil como Figma («Page Header», Mobile, 637:49204):
-         8 entre el buscador (o el título) y el menú, y 16 a la derecha en vez de
+         16 entre el buscador (o el título) y el menú (D-369), y 16 a la derecha en vez de
          24 (`-mr-2`). Misma geometría en HeaderSimple y en la portada (regla 10). -->
-    <div id="home-header" class="flex items-center gap-2 lg:gap-6 -mr-2 sm:mr-0 shrink-0">
+    <div id="home-header" class="flex items-center h-12 gap-4 lg:gap-6 -mr-2 sm:mr-0 shrink-0">
       <div class="flex-1 min-w-0 w-full">
         <HeaderTitle hideDivider={true} />
       </div>
@@ -208,48 +208,35 @@ const cifras = {
       </div>
     </div>
 
-    <!-- Toolbar: Slider & Controls. El hueco hasta la cabecera lo da el gap-6
-         del contenedor padre (24px). En móvil (Figma 439:140952 / 315:17658 el
-         toolbar arranca más pegado a la cabecera) lo recortamos a 16px con
-         -mt-2, restaurando 24px en desktop (lg:mt-0). El pb-4 mantiene el hueco
-         hacia el contenido de abajo. Tailwind: gap-6=24px, -mt-2=-8px. -->
-    <!-- El hueco hasta la galería es a propósito UNA TALLA MAYOR que el resto:
-         el propietario quiere que la rejilla respire respecto a los controles.
-         Sale de `pb + gap − 8` (el −8 lo pone el `-mt-2` del contenedor de
-         vistas). Con `pb-mel-16` fijo, el escalón sale solo en las dos tallas:
-         móvil 16+24−8 = 32 sobre un ritmo de 24, y tablet 16+32−8 = 40 sobre un
-         ritmo de 32. Por eso el `pb` NO lleva variante: subirlo también en `md`
-         daba 48, que son dos tallas de salto y no una. -->
-    <!-- `mt` y `pb` van en la escala, no a pelo. Antes: `-mt-2 lg:mt-0`, un −8px
-         suelto que se comía parte del primer hueco y hacía que entre el título y
-         el slider hubiera 16 donde el resto tenía 24. Ahora el margen SUMA en
-         escritorio (`XS`) en vez de restar en móvil, que es lo que pidió el
-         propietario: una talla más entre título y slider en todas las pantallas.
-         Título→slider queda en 24 (móvil) / 32 (tablet) / 40 (escritorio).
-         (Desde D-365 el slider está al pie: es el hueco título→cifras.)
-         El `pb` baja a `XS` en escritorio: allí el hueco hasta la galería suma
-         además los 16px del `lg:mt` de la propia galería (D-064) y se iba a 56,
-         que el propietario ve excesivo. Con esto, 48. -->
+    <!-- Huecos de la toolbar (Figma 1759:117191 móvil y 1759:103828 escritorio).
+         El fondo de la cabecera baja 24 por debajo del selector (`pb-mel-24`) en
+         todas las pantallas. En móvil la galería arranca ahí mismo; desde `md` la
+         separan 16 más, que pone cada vista por dentro (`md:pt-mel-16` /
+         `md:top-mel-16`). Esos 16 quedan DENTRO de la caja con scroll de la galería
+         a propósito: es el sitio que tiene el cartel para crecer al inclinarse
+         (D-264) sin que el borde de la caja le corte la cabeza. Antes había 8 y lo
+         recortaba. En escritorio, 40 entre la fila del buscador (48 de alto, fija)
+         y las cifras: 32 del `gap` + 8 del `lg:mt-mel-8`, como en Figma. -->
     <!-- Tampoco lleva nombre (mel-toolbar) desde D-261 — misma razón que
          #home-header: el toggle y las cifras iban en una capa aparte y se
          fundían a destiempo del fondo del bloque. -->
-    <div id="home-toolbar" class="flex flex-col gap-mel-24 md:gap-mel-32 pb-mel-16 lg:pb-mel-8 shrink-0 lg:mt-mel-8">
+    <div id="home-toolbar" class="flex flex-col gap-mel-24 md:gap-mel-32 pb-mel-24 shrink-0 lg:mt-mel-8">
       <!-- Cifras y selector de vista (D-368; Figma 1759:105816 y 1759:119008).
-           Desde 1240px comparten fila, que es también cuando la galería pasa a
-           cuatro columnas; por debajo, las cifras van en una línea, a sangre para
-           poder deslizarse hasta el borde, y el selector debajo a todo el ancho.
-           1240 (77.5rem) es donde cabían cuando se medía en vivo (D-059, D-293): si
-           cambia, cambia también en Cifras.astro y en `#gallery-grid`. -->
+           Desde 1240px (77.5rem) comparten fila, que es también cuando la galería
+           pasa a cuatro columnas: si cambia, cambia en los dos sitios. Es donde
+           cabían cuando se medía en vivo (D-059, D-293). Por debajo, el selector va
+           debajo a todo el ancho. Por debajo de `md` las cifras van en una línea, a
+           sangre para poder deslizarse hasta el borde. -->
       <div id="home-highlights-toolbar" class="flex flex-wrap items-center gap-mel-24 md:gap-y-mel-32 min-[77.5rem]:flex-nowrap">
         <Cifras
           id="home-highlights-tags"
           valores={cifras}
           apilada
-          class="flex-none -mx-6 px-6 w-[calc(100%+48px)] sm:-mx-12 sm:px-12 sm:w-[calc(100%+96px)] lg:mx-0 lg:px-0 lg:w-full min-[77.5rem]:flex-1 min-[77.5rem]:min-w-0 min-[77.5rem]:pl-mel-24"
+          class="flex-none -mx-6 px-6 w-[calc(100%+48px)] sm:-mx-12 sm:px-12 sm:w-[calc(100%+96px)] md:mx-0 md:px-0 md:w-full min-[77.5rem]:flex-1 min-[77.5rem]:min-w-0"
         />
 
-        <!-- 4 de 12 columnas al compartir fila (D-026), nunca menos de 320. -->
-        <div id="home-toggle-wrapper" class="grow min-w-[320px] min-[77.5rem]:flex-none min-[77.5rem]:w-[calc((100%-264px)/3+72px)]">
+        <!-- 4 de 12 columnas al compartir fila (D-026). -->
+        <div id="home-toggle-wrapper" class="w-full min-[77.5rem]:shrink-0 min-[77.5rem]:w-[calc((100%-264px)/3+72px)]">
           <ToggleSelector />
         </div>
       </div>
@@ -326,25 +313,25 @@ const cifras = {
          justo hasta su borde.
          Va ANTES de las vistas en el marcado y al final con `order-last`: con el
          tabulador se llega al slider sin pasar por todos los carteles.
-         Alto de Figma: 72 en móvil (18 + 36 + 18), 32 de aire desde `lg`. En móvil
+         Alto de Figma: 80 en móvil (22 + 36 + 22), 32 de aire desde `lg`. En móvil
          corre de borde a borde. Este relleno sustituye al `pb-[3vh]` de la página.
          Nombre propio, como #bloque-cabecera: en los cambios de página las tarjetas
          se promocionan por encima de todo (regla 2) y le pasarían por delante. -->
     <div
       id="franja-slider"
       style="view-transition-name: mel-franja-slider;"
-      class="order-last shrink-0 bg-mel-surface-close -mx-6 sm:mx-0 -mt-mel-24 md:-mt-mel-32 py-[18px] lg:py-mel-32"
+      class="order-last shrink-0 bg-mel-surface-close -mx-6 sm:mx-0 -mt-mel-24 md:-mt-mel-32 py-[22px] lg:py-mel-32"
       data-node-id="1759:104813"
     >
       <TimeSlider min={rangoAnios.min} max={rangoAnios.max} />
     </div>
 
     <!-- Main Visual Space: Galería / Mapa / Lista dynamic views -->
-    <!-- `lg:-mt-6` sube las TRES vistas 16px más respecto del toggle en escritorio
-         (petición del propietario). Se toca AQUÍ y no en cada vista, para que
-         galería, mapa y lista sigan arrancando a la misma altura — desalinear una
-         sola ya se probó y se notó al instante (D-168). -->
-    <div id="content-views" class="relative flex-1 min-h-0 w-full overflow-visible flex flex-col justify-between transition-colors duration-300 -mt-[8px] lg:-mt-6">
+    <!-- El `-mt` anula el `gap` de la página: las vistas empiezan justo donde
+         acaba el fondo de la cabecera. Galería, mapa y lista tienen que arrancar a
+         la misma altura —desalinear una sola ya se probó y se notó al instante
+         (D-168)—, así que si cambias los 16 de una, cámbialos en las tres. -->
+    <div id="content-views" class="relative flex-1 min-h-0 w-full overflow-visible flex flex-col justify-between transition-colors duration-300 -mt-mel-24 md:-mt-mel-32">
       <!-- Botón de orden y su aviso, arriba a la derecha de las vistas (D-365).
            Cuelgan de este contenedor y no de una vista concreta, que al cambiar de
            pestaña los escondería; y no van `fixed`, para subir con las vistas
@@ -384,13 +371,10 @@ const cifras = {
            breathing room lives on the grid itself (pb) because a scroll
            container's own padding-bottom is dropped from the scrollable area,
            so it wouldn't reserve space at the end of the scroll.
-           pt-0 (D-067, was pt-[24px]): on mobile the gap up to the toolbar
-           already comes from the page's own flex layout — this extra 24px on
-           top of that was pushing the grid down further than intended.
-           lg:mt-[32px]/lg:pt-[8px] (D-064; 32 desde D-320) still stand on desktop, where the
-           opposite problem existed (cards sitting too close during scroll).
+           pt-0 en móvil, `md:pt-mel-16` desde tablet: el aire para la inclinación
+           de los carteles de la primera fila (ver los huecos de la toolbar).
            The box ends where the year slider strip begins (D-365). -->
-      <div id="view-galería" class="view-panel active flex-1 w-[calc(100%+88px)] -ml-[44px] overflow-y-auto transition-all duration-500 px-[44px] pt-0 lg:pt-[8px] lg:mt-[32px] relative">
+      <div id="view-galería" class="view-panel active flex-1 w-[calc(100%+88px)] -ml-[44px] overflow-y-auto transition-all duration-500 px-[44px] pt-0 md:pt-mel-16 relative">
         <!-- Nunca menos de DOS columnas, ni en el móvil más estrecho. A una sola,
              el flyer mediano mide 462px en una ventana de galería de 484: ocupa
              la pantalla entera, no cabe entero casi nunca y no se ve nada más.
@@ -471,10 +455,8 @@ const cifras = {
         <div id="gallery-sentinel" class="h-px w-full" aria-hidden="true"></div>
       </div>
 
-      <!-- 2. MAP VIEW (Real Google Map with sliding side panel). top-0 on mobile,
-           lg:top-[24px] on desktop (D-067) — mirrors the gallery's own pt-0/lg:pt-[8px]
-           split (D-064/D-067): the propietario asked to raise all three home views'
-           content by 24px on mobile specifically, desktop untouched here. -->
+      <!-- 2. MAP VIEW (Real Google Map with sliding side panel). top-0 en móvil y
+           `md:top-mel-16` desde tablet, igual que la galería y la lista. -->
       <!-- El mapa va A SANGRE por los lados: los insets negativos cancelan el
            padding de la página (24 en móvil, 48 desde `sm`), igual que hace la
            lista de móvil con sus `-mx`. Desde `lg` vuelve a quedar dentro del
@@ -488,7 +470,7 @@ const cifras = {
            los márgenes de la página en `sm` (`#franja-slider`, `-mx-6 sm:mx-0`)
            y el mapa seguía a sangre hasta `lg`, así que entre 640 y 1024px uno
            llegaba al borde y el otro no. Si cambias uno, cambia el otro. -->
-      <div id="view-mapa" class="view-panel hidden absolute top-0 lg:top-[24px] bottom-0 overflow-hidden flex -left-6 -right-6 sm:left-0 sm:right-0">
+      <div id="view-mapa" class="view-panel hidden absolute top-0 md:top-mel-16 bottom-0 overflow-hidden flex -left-6 -right-6 sm:left-0 sm:right-0">
         <!-- El mapa y su franja de estado comparten caja, con la franja SUPERPUESTA
              (`absolute` dentro de este `relative`). Así el InfoBanner mide justo lo
              que mide el mapa —y encoge con él al desplegarse el panel, sin calcular
@@ -579,11 +561,10 @@ const cifras = {
         </div>
       </div>
 
-      <!-- 3. LIST VIEW. pt-0 on mobile, lg:pt-[24px] on desktop (D-067) — same split as
-           the gallery/map views above: raise all three home views' content by 24px on
-           mobile specifically, desktop untouched.
+      <!-- 3. LIST VIEW. pt-0 en móvil y `md:pt-mel-16` desde tablet, igual que la
+           galería y el mapa.
            The box ends where the year slider strip begins (D-365). -->
-      <div id="view-lista" class="view-panel hidden flex-col justify-start w-full relative flex-1 min-h-0 pt-0 lg:pt-[24px]">
+      <div id="view-lista" class="view-panel hidden flex-col justify-start w-full relative flex-1 min-h-0 pt-0 md:pt-mel-16">
         <!-- The border lives on the <table> itself (top+bottom), not this wrapper — the wrapper
              is flex-1/stretches to fill whatever vertical space is available, so its own border
              would sit at the wrapper's edge (often below the actual last row, with an empty gap,
@@ -3403,6 +3384,9 @@ const cifras = {
   function ponerCifra(filaId, categoria, n, rodar = false) {
     const cifra = document.querySelector(`#${filaId} [data-category="${categoria}"]`);
     if (!cifra) return;
+    // Solo el panel del local esconde las cifras a cero; la portada las enseña
+    // siempre (D-369, ver Cifras.astro).
+    cifra.hidden = n === 0 && filaId === 'side-panel-tags-container';
     const valor = cifra.querySelector('.cifra-valor');
     animateValue(valor, rodar ? parseInt(valor.textContent) || 0 : n, n, 200);
     cifra.querySelector('.cifra-nombre').textContent = n === 1 ? cifra.dataset.uno : cifra.dataset.varios;
@@ -5268,6 +5252,7 @@ const cifras = {
       ponerCifra('side-panel-tags-container', 'Artistas', artistsSet.size);
       ponerCifra('side-panel-tags-container', 'Diseñadores', designersSet.size);
       ponerCifra('side-panel-tags-container', 'Promotores', promotersSet.size);
+      document.getElementById('side-panel-tags-container').scrollLeft = 0; // cada local, desde el principio
 
       // Reconstruir la lista con EXACTAMENTE los mismos eventos que ya están
       // pintados hace que sus fotos se descarguen otra vez: desaparecen un

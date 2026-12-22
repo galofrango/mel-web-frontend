@@ -8655,10 +8655,59 @@ local, «la versión horizontal, igual que en el móvil».
   columnas. Antes se medía en vivo (D-059, D-293) y salía en torno a ese mismo ancho; con cifras de
   tamaño previsible la medición ya no aporta nada, así que se retira de la portada entera. La ficha de
   evento conserva la suya.
-- **Por debajo de 1240 px**, en línea y con el selector debajo a todo el ancho. En Figma no hay
+- *(Superado por D-369: la versión vertical empieza en 768.)* **Por debajo de 1240 px**, en línea y con el selector debajo a todo el ancho. En Figma no hay
   diseño para ese tramo (768–1239).
 - **Plegado al buscar en el móvil (D-339)**: la fila ya no es bastante alta para tapar el selector
   cuando sube, así que el selector se recorta por arriba lo mismo que sube.
+
+
+## D-369 · Cifras: las vacías se esconden, y la versión vertical llega hasta el icono de menú
+
+**Propietario**, al ver D-368:
+
+- **Una cifra a cero se esconde solo en el panel del local** («Sala Hotachy», 0 diseñadores), la
+  fila de una línea. En la portada se ven siempre, también a cero: se probó a esconderlas allí y una
+  búsqueda sin resultados dejaba la cabecera sin ninguna cifra. El separador es parte de cada cifra y
+  solo se pinta si hay otra visible delante.
+- **Vertical con números grandes desde 768 px**, el ancho en el que el menú deja de ser un icono.
+  Compartir fila con el selector sigue empezando en 1240.
+- **Sin los 24 px de la izquierda** en escritorio: era un error del diseño (Figma 1759:121546).
+- **16 px entre el buscador o el título y el menú** por debajo de 1024 (antes 8; Figma 637:49204), en la
+  portada y en `HeaderSimple` (regla 10).
+- **El selector se queda en 48 en móvil.** Se descarta la versión de 40 (1759:119080): los demás
+  cambios ya han ahorrado bastante alto, y 40 es lo que mide el botón de ordenar.
+- **La ficha de evento conserva sus etiquetas**: allí hay enlaces y tiene sentido que se distinga.
+
+De paso, el selector pierde su ancho mínimo de 320: en móviles de menos de 368 se salía del margen.
+
+**Distancias de la cabecera** (Figma 1759:117191 móvil, 1759:103828 escritorio):
+
+- El fondo de la cabecera baja **24 por debajo del selector** en todas las pantallas (antes 16 en
+  móvil y 8 en escritorio).
+- En móvil la galería arranca justo ahí. **Desde 768, 16 más** hasta el primer cartel, el mapa o la
+  lista, y las tres vistas siguen arrancando a la misma altura (D-168). En escritorio la galería sube
+  16 (de 56 a 40 bajo el selector); el mapa y la lista se quedan donde estaban.
+- **Esos 16 van dentro de la caja con scroll de la galería**: son el sitio del cartel para crecer al
+  inclinarse (D-264). Con 8, el borde de la caja le cortaba la cabeza a los de la primera fila.
+  Medido: el cartel más alto de la primera fila, inclinado por arriba, queda a 11 px del borde.
+- La fila del buscador y el menú mide siempre 48 (en Figma ahora también, buscador incluido), y de
+  ella a las cifras hay 40 en escritorio.
+- En móvil, **el botón de ordenar y su aviso bajan 16** dentro de la galería, como en Figma, y la
+  franja del slider pasa de 72 a **80** (22 + 36 + 22).
+
+## D-370 · Cifras que no bailan, nombre en negrita en la vertical y cabecera fija a 48
+
+**Propietario**, tras revisar D-369 en móvil (Chrome y Safari, sin fallos):
+
+- **Las cifras bailaban al filtrar**: Space Grotesk tiene números de anchos distintos y la fila de una
+  línea se movía con cada cambio. El propietario proponía anchos fijos por tramos de 1, 2, 3 y 4
+  cifras; lo da sin medir nada a mano la opción de números de ancho fijo de la propia fuente, que
+  lleva el estilo OVERLINE (D-371). La cifra solo cambia de ancho al ganar o perder un dígito.
+- **El nombre de las cifras**: OVERLINE Regular (`typo-overline-regular`, D-371) en la fila de una
+  línea (portada en móvil y panel del local), y en negrita en la versión vertical (Figma 1759:121307).
+- **La fila de la cabecera mide siempre 48** (`h-12`), en la portada y en `HeaderSimple` (regla 10):
+  en Figma el frame «Elements» y el buscador ya miden 48. Antes también salía 48, pero por el botón del
+  menú; ahora no depende de lo que lleve dentro.
 
 ## D-371 · Lista, fechas, marcadores y dirección del local; OVERLINE Regular y números de ancho fijo
 
