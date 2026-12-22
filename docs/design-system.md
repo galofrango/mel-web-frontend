@@ -126,7 +126,7 @@ todos los estilos; si se cambia uno en un lado, se cambia en el otro.
 | `typo-body-regular` | Body Regular (antes Body) | Sans · 400 · nº fijos | 17 / 16 | 28 / 28 | −1% | Cuerpo de texto Sans estándar, dirección del local |
 | `typo-body-medium` | Body Medium (antes Lead) | Sans · 500 · nº fijos | 17 / 16 | 28 / 28 | −1% | Pestañas apagadas, títulos de tarjeta y de la Lista |
 | `typo-body-bold` | Body Bold (antes Button) | Sans · 700 · nº fijos | 17 / 16 | 28 / 28 | −1% | Botones, pestaña activa, cifras en vertical |
-| `typo-body-roman-medium` | Body Roman Medium (antes Body Roman) | Lora · 500 | 16 / 15 | 24 / 24 | +1% | Enlaces y celdas de datos |
+| `typo-body-roman-medium` | Body Roman Medium (antes Body Roman) | Lora · 500 | 16 / 15 | 24 / 24 | +1% | Enlaces (`Link`, etiquetas y artistas de la ficha, enlaces de /info) y la fecha de la ficha. Fuera de la Lista y la paginación desde D-374 |
 | `typo-caption-medium` | Caption Medium (antes Caption) | Sans · 500 · nº fijos | 16 / 14 | 20 / 18 | 0% | Captions, notas, fechas, marcadores, whisper y botón «Compartir» |
 | `typo-overline-bold` | Overline Bold (antes OVERLINE) | Sans · 700 · mayúsculas · nº fijos | 13 / 12 | 16 / 16 | +12% | Etiquetas superiores de datos |
 | `typo-overline-regular` | Overline Regular | Sans · 400 · mayúsculas · nº fijos | 13 / 12 | 16 / 16 | +12% | Nombre de las cifras en una línea |

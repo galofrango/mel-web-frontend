@@ -30,11 +30,15 @@ const { label, active = false, dataView = "", class: className = "" } = Astro.pr
 </button>
 
 <style>
+  /* Hover: Text/Red/Hover (Figma «Button / Toggle V1», 223:5381, D-374). */
   .toggle-btn-inactive:hover span {
-    color: var(--mel-text-tinted);
+    color: var(--mel-text-red-hover);
   }
   /* Pulsado (Figma «Button / Toggle V1», State=Pressed): placa surface-far. */
   .toggle-btn-inactive:active {
     background-color: var(--mel-surface-far);
+  }
+  .toggle-btn-inactive:active span {
+    color: var(--mel-text-tinted);
   }
 </style>

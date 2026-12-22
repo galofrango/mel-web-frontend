@@ -8666,3 +8666,32 @@ redondeo, pero los dos lados de la resta son píxeles enteros: en cuanto el text
 la celda, el navegador ya pone la elipsis. El umbral pasa a 0. El tirón de un recorrido corto ya lo
 evita la duración mínima (`MARQUEE_MINIMO_S`). Medido en Safari a 768, 800, 1024 y 1440 y en la
 ficha: ninguna celda cortada sin deslizar, ninguna deslizando sin estar cortada.
+
+## D-374 · Fuera la romana de la Lista y la paginación; enlaces en Subtle
+
+**Propietario**, poniendo orden en Figma (la romana se usaba casi solo para parecer enlace, y la
+tabla mezclaba tres letras):
+
+- **Tabla de la Lista** (Figma «Table example / Desktop», 481:210466): el título del evento pasa
+  a *Body Bold* en Subtle; lugar, localidad, organiza y diseño, de la romana a *Body Medium* en
+  Subtle. Los enlaces de las celdas (`.search-cell-link`) pasan de tinted a **Subtle**: en la tabla
+  casi todo es enlace y en tinted cada fila parecía una lista de botones; el hover a rojo y el
+  subrayado siguen diciendo que se pulsa. La cabecera (*Overline Bold*, Default) y la fecha
+  (*Caption Medium*, soft brown) ya estaban.
+- **Números de página** («Pagination Number V2», 1780:138199): de la romana a *Body Medium*; los
+  colores de D-361 no cambian.
+- **Puntos de paginación** de la ficha y el visor («Pagination Dot», 11:561): en reposo, punto de 8
+  en Subtle; al pasar el ratón crece a 12 y pasa a rojo (antes encogía a 6); el activo, cuadro de
+  24 con borde de 1 y punto de 8, los dos en TINTED 400 (`text-disabled`): la foto que ya ves se
+  apaga. En Figma el borde va atado a la primitiva TINTED 400 y no a un color con nombre; en código
+  se usa `text-disabled`, que es la misma en claro y cambia con el modo oscuro.
+- **Soft brown** para los textos secundarios: la descripción del estado vacío, la fecha de la
+  tarjeta de evento (lista móvil y panel del local) y la dirección del local, que además pasa a
+  *Body Medium* (subtítulo del «Overlay Title», 642:51271).
+- **«Menú» de la cabecera** en Subtle (Figma «Menú», 1447:64724), antes tinted. El icono sigue
+  tinted.
+- **Selector Galería/Mapa/Lista** («Button / Toggle V1», 223:5381): el hover pasa de tinted a
+  Text/Red/Hover; al pulsar, el texto en tinted sobre la placa surface-far.
+
+Lo que NO cambia y difiere de Figma: en la tabla, una celda sin dato sigue diciendo «¿Nos ayudas?»
+en rojo (D-217); el ejemplo de Figma pone «Unknow» en Disabled.
