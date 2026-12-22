@@ -8659,3 +8659,43 @@ local, «la versión horizontal, igual que en el móvil».
   diseño para ese tramo (768–1239).
 - **Plegado al buscar en el móvil (D-339)**: la fila ya no es bastante alta para tapar el selector
   cuando sube, así que el selector se recorta por arriba lo mismo que sube.
+
+## D-371 · Lista, fechas, marcadores y dirección del local; OVERLINE Regular y números de ancho fijo
+
+Arreglos y estilos que salieron al revisar la rama de reestructuración pero no dependen de ella, así
+que van a producción por su cuenta.
+
+**Lista** (propietario, revisando en tablet pequeña con Safari de escritorio):
+
+- **Títulos cortados que no se deslizaban** («Café del Prao 2005», «Ravers Vs. Rappers»), y en
+  ellos sí salía la flecha. La caja que se recorta y se mide (`marquee-cell`) contenía el texto Y la
+  flecha, y la medición (`melMedirMarquee`, compartida con la ficha) da por hecho que la caja es
+  solo texto: contaba los 20 px de la flecha como sitio libre. Los títulos que se pasaban por menos
+  de eso se cortaban sin marcarse como largos; en los demás, al deslizarse, la flecha se salía por la
+  derecha y no se veía. Arreglo en el marcado, no en la medición: la caja lleva solo el texto. Y la
+  flecha se quita del todo: el propietario no la quiere en la tabla. Ahora todos se deslizan.
+- **Organiza sin subrayado en ninguna fila** (no solo The Mouseroom o Ravers 7.5): los promotores se
+  pintan aparte (`celdaPromotores`, D-218) para que cada nombre sea su propio enlace, y al quitar el
+  subrayado de celda no se puso uno por nombre. Ahora cada nombre lleva el suyo, a la misma altura
+  que en las demás columnas (medido: mismo píxel).
+- **La fecha deja de parecer un enlace** (no lo es): pasa de la romana a *Caption Medium*, en
+  marrón suave en la tabla (Figma 481:208767) y en Subtle en la tarjeta de evento de la lista móvil y
+  del panel del local (345:22436). La de la ficha de evento se queda como está de momento: el
+  propietario quiere pensarla.
+
+**Mapa y panel del local:**
+
+- **Los marcadores usan Caption Medium de verdad** (`typo-caption`): 16 en móvil y 14 desde 768,
+  como el resto de textos con ese estilo. Iban a mano, fijos a 16. Los globos con nombre bajan de 36
+  a 34 de alto en escritorio.
+- **La dirección del local** pasa de la romana a *Body* (Subtle), como el subtítulo del «Overlay
+  Title» de Figma (642:51271). La romana en la web es casi solo de los enlaces y la hacía parecer
+  uno. Y ya no se corta nunca: antes, a una línea.
+
+**Estilos:**
+
+- **OVERLINE Regular** entra en el sistema de diseño (`typo-overline-regular`); la de siempre es la
+  negrita. Nace para el nombre de las cifras (D-370).
+- **Números de ancho fijo en OVERLINE**, como en Figma, donde el propietario se los puso al estilo.
+  Space Grotesk no tiene variante monoespaciada, pero trae esos números (`tabular-nums`, la función
+  `tnum` de OpenType) y la versión que descarga Astro la conserva: medido, «111» y «888» miden igual.

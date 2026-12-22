@@ -584,6 +584,23 @@ button:disabled { cursor: not-allowed; }
   line-height: 16px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  @media (min-width: 768px) {
+      font-size: 12px;
+  }
+}
+
+/* OVERLINE en Regular (D-370): el nombre de las cifras en una línea. El de arriba,
+   en negrita, es el de siempre. Los dos con números de ancho fijo, como en Figma:
+   al cambiar una cifra no se mueve lo que va detrás. */
+@utility typo-overline-regular {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 16px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
   @media (min-width: 768px) {
       font-size: 12px;
   }

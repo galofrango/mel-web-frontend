@@ -560,7 +560,11 @@ const cifras = {
                    Info / Desktop Panel» lo pone en H3 desde D-361). Con
                    `lg:typo-h3` y no con los valores copiados a mano. -->
               <h2 id="side-panel-title" class="typo-h2 lg:typo-h3 text-mel-text-default line-clamp-2 w-full"></h2>
-              <p id="side-panel-address" class="typo-body-roman text-mel-text-subtle truncate w-full"></p>
+              <!-- La dirección, en Body y Subtle como el subtítulo de Figma «Overlay
+                   Title» (642:51271), y entera: no se corta nunca. Iba en la romana,
+                   que en la web es casi solo de los enlaces y la hacía parecer uno, y
+                   cortada a una línea. -->
+              <p id="side-panel-address" class="typo-body-sans text-mel-text-subtle w-full"></p>
             </div>
           </div>
           
@@ -1240,11 +1244,10 @@ const cifras = {
     height: auto;
   }
 
+  /* La letra es Caption Medium (`typo-caption`, en el marcado): 16 en móvil y 14
+     desde 768, como el resto de textos con ese estilo (D-370). Antes iba a mano,
+     fija a 16. */
   .mel-marker-label {
-    font-family: var(--font-sans);
-    font-weight: 500;
-    font-size: 16px;
-    line-height: 20px;
     text-align: center;
     color: var(--mel-text-on-tinted);
     white-space: nowrap;
@@ -1366,22 +1369,10 @@ const cifras = {
     transform: scaleX(1);
   }
 
-  /* Event title: show chevron on hover */
   .event-title-link {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
     max-width: 100%;
-  }
-  .event-title-link .title-chevron {
-    opacity: 0;
-    transform: translateX(-4px);
-    transition: opacity 0.2s ease, transform 0.2s ease;
-    flex-shrink: 0;
-  }
-  .event-title-link:hover .title-chevron {
-    opacity: 1;
-    transform: translateX(0);
   }
 
   /* Search link cells */
@@ -1768,9 +1759,9 @@ const cifras = {
   // Los promotores pueden venir varios separados por comas (D-218), igual
   // que los artistas — cada uno con su propio enlace de búsqueda, no uno
   // solo para la cadena completa (que no encontraba nada porque esa cadena
-  // literal no coincide con ningún evento). Sin el subrayado compartido de
-  // celda que llevan las demás columnas (asumía un solo enlace por celda);
-  // el color al pasar el ratón sí lo hereda cada nombre vía .search-cell-link.
+  // literal no coincide con ningún evento). Cada nombre lleva su propio
+  // subrayado, como las demás columnas: el de celda asumía un solo enlace y
+  // aquí se quitó sin poner otro, así que organiza se quedó sin ninguno.
   function celdaPromotores(valor) {
     const sd = celdaSinDato(valor);
     if (sd) return `<a href="${AYUDA_HREF}" class="marquee-inner search-cell-link cell-ayuda">${AYUDA_TEXTO}<span class="table-link-underline"></span></a>`;
@@ -1779,7 +1770,7 @@ const cifras = {
       const esCentinela = CENTINELAS_SIN_DATO.includes(nombre.toLowerCase());
       return esCentinela
         ? escHtml(nombre)
-        : `<span class="search-cell-link" data-search="${escHtml(nombre)}">${escHtml(nombre)}</span>`;
+        : `<span class="search-cell-link relative inline-block align-top pb-[3px] -mb-[3px]" data-search="${escHtml(nombre)}">${escHtml(nombre)}<span class="table-link-underline"></span></span>`;
     });
     return `<span class="marquee-inner">${partes.join(', ')}</span>`;
   }
@@ -1827,7 +1818,7 @@ const cifras = {
       </div>
       <div class="flex flex-col flex-1 min-w-0 gap-[4px] items-start">
         <p class="typo-lead text-mel-text-default truncate w-full">${escHtml(evt.evento)}</p>
-        <p class="typo-body-roman text-mel-text-subtle">${escHtml(formatFechaDMY(evt.fecha))}</p>
+        <p class="typo-caption text-mel-text-subtle">${escHtml(formatFechaDMY(evt.fecha))}</p>
       </div>
       <div class="shrink-0 size-[24px] flex items-center justify-center text-mel-text-tinted group-hover:text-mel-text-red group-active:text-mel-text-red transition-colors duration-200">
         <span class="mel-icono" style="font-size:24px" aria-hidden="true">chevron_right</span>
@@ -4046,16 +4037,19 @@ const cifras = {
                   <div class="bg-mel-surface-mid w-[40px] h-full overflow-clip flex items-center justify-center shrink-0">
                     ${firstImg ? `<img alt="" class="list-img-link object-contain w-full h-full cursor-pointer hover:brightness-110 transition-all duration-200" data-id="${item.idMel}" src="${firstImg}" loading="lazy" decoding="async" referrerpolicy="no-referrer" />` : ''}
                   </div>
-                  <span class="typo-lead text-mel-text-tinted hover:text-mel-text-red transition-colors duration-200 cursor-pointer event-title-link marquee-cell flex-1 min-w-0" data-id="${item.idMel}">
-                    <span class="marquee-inner">${escHtml(item.evento)}<span class="table-link-underline"></span></span>
-                    <span class="mel-icono title-chevron" style="font-size:16px" aria-hidden="true">chevron_right</span>
+                  <!-- La caja que se recorta y se mide (\`marquee-cell\`) lleva SOLO el
+                       texto (D-371). Llevaba también una flecha, que la medición contaba
+                       como sitio para el texto: los títulos que se pasaban por menos de
+                       20 px se cortaban sin deslizarse. La flecha se quitó (D-371). -->
+                  <span class="typo-lead text-mel-text-tinted hover:text-mel-text-red transition-colors duration-200 cursor-pointer event-title-link flex-1 min-w-0" data-id="${item.idMel}">
+                    <span class="marquee-cell min-w-0"><span class="marquee-inner">${escHtml(item.evento)}<span class="table-link-underline"></span></span></span>
                   </span>
                 </div>
               </td>
               <!-- Sin marquee ni elipsis: la fecha es el dato de referencia de
                    la fila y tiene que leerse SIEMPRE entera. Su columna está
                    dimensionada para que quepa (ver el colgroup). -->
-              <td class="border-l border-r border-mel-border-default bg-mel-surface-close px-4 py-2 typo-body-roman text-mel-text-subtle whitespace-nowrap">
+              <td class="border-l border-r border-mel-border-default bg-mel-surface-close px-4 py-2 typo-caption text-mel-text-soft-brown whitespace-nowrap">
                 ${escHtml(formattedDate)}
               </td>
               <td class="border-l border-r border-mel-border-default bg-mel-surface-close px-4 py-2 typo-body-roman text-mel-text-subtle marquee-cell min-w-[136px]">
@@ -4870,7 +4864,7 @@ const cifras = {
       // individuales siguen con su número tal cual (se pintan en otro sitio).
       clusterContent.innerHTML = `
         <div class="mel-marker-body">
-          <span class="mel-marker-label">+${cifraPrevia !== null ? cifraPrevia : cifra}</span>
+          <span class="mel-marker-label typo-caption">+${cifraPrevia !== null ? cifraPrevia : cifra}</span>
         </div>
       `;
       if (cifraPrevia !== null && cifraPrevia !== cifra) {
@@ -6060,7 +6054,7 @@ const cifras = {
         markerContent.className = 'mel-marker-wrapper';
         markerContent.innerHTML = `
           <div class="mel-marker-body text-marker">
-            <span class="mel-marker-label"><span class="mel-marker-nombre"></span></span>
+            <span class="mel-marker-label typo-caption"><span class="mel-marker-nombre"></span></span>
           </div>
           <div class="mel-marker-pointer"></div>
           <div class="mel-marker-shadow"></div>
