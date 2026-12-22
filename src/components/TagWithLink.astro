@@ -104,7 +104,7 @@ const borderClass = hideBorder ? 'px-0 py-0' : 'border-l border-mel-border-defau
         <span class="tag-count-val marquee-inner">{count}</span>
       </Link>
     ) : (
-      <span class={`tag-count-val marquee-inner w-full typo-body-roman-medium ${state === 'Disabled' ? "text-mel-text-disabled select-text" : state === 'Static' ? "text-mel-text-soft-brown select-text" : "text-mel-text-subtle select-text"}`}>
+      <span class={`tag-count-val marquee-inner w-full typo-body-medium ${state === 'Disabled' ? "text-mel-text-disabled select-text" : state === 'Static' ? "text-mel-text-soft-brown select-text" : "text-mel-text-subtle select-text"}`}>
         {count}
       </span>
     )}
@@ -135,7 +135,10 @@ const borderClass = hideBorder ? 'px-0 py-0' : 'border-l border-mel-border-defau
   }
   :global(.filter-tag .mel-link-active > span) {
     min-width: 0;
-    overflow: hidden;
+    /* Solo en horizontal (D-376): la raya del enlace va 8 px bajo la base de
+       las letras, fuera de esta caja, y `hidden` la recortaba. */
+    overflow-x: clip;
+    overflow-y: visible;
     text-overflow: ellipsis;
     display: block;
   }

@@ -8715,3 +8715,47 @@ en rojo (D-217); el ejemplo de Figma pone «Unknow» en Disabled.
   cabecera («Memoria Electrónica Leonesa» + logo) también en Subtle, como «Menú».
 - **H2 en escritorio: interlineado 36** (antes 32 en los dos tamaños), como la variable de Figma
   «Line Height/H2» en modo Desktop. Los títulos de ficha largos pasaban a dos líneas muy pegadas.
+
+## D-376 · Raya de los enlaces a 8 px de la base, el elegido sin mano, Información en H2
+
+**Propietario**, poniendo orden:
+
+- **La raya de los enlaces va SIEMPRE 8 px bajo la base de las letras, con 1 px de grosor.**
+  Antes dependía de la caja de cada sitio: 10,5 px en la tabla y 5,5 px en la ficha. En la web,
+  `.mel-raya` (global.css) la coloca con `top: calc(0.5lh + var(--mel-baseline) + 8px)`: el centro
+  de la línea más la distancia hasta la base, que depende de la fuente (`--mel-baseline`: 0.346em
+  Space Grotesk, 0.366em Lora; sale de (ascendente − descendente) / 2). Las cajas en línea (varios
+  promotores, D-231) usan `0.64em` en vez de `0.5lh`. Para que la raya no quede recortada, el texto
+  del enlace y la celda que desliza recortan solo en horizontal (`overflow-x: clip`). En Figma es la
+  misma regla con el subrayado nativo (desplazamiento 8 px, grosor 1 px), que Figma también mide
+  desde la base: en el estado Hover de `Link` (se quitó el vector «Underline» de sus variantes), en
+  las celdas de tabla en hover y en el correo de la cabecera de Información.
+- **Tarjeta de evento**: la flecha ya no cambia de color al pasar el ratón ni al pulsar; solo
+  cambia el fondo, como en los elementos del menú lateral.
+- **El elemento ya elegido no lleva la mano**: el punto de la foto que ves y la vista activa del
+  selector. Para el lector de pantalla siguen siendo botones: los puntos pasan de `div` a `button`
+  con «Foto N» y `aria-current`; el selector lleva `aria-pressed`. La mano se quita desde ese mismo
+  atributo (`button[aria-current='true'], button[aria-pressed='true']` en global.css), así no
+  pueden desincronizarse.
+- **Títulos de sección de Información** («Proyecto», «Contacto») de H1 a **H2** (Figma «Info Page
+  (menu) V2», 1775:125193).
+- **Colores de texto en Figma con descripción de uso**, incluido el hover y el pulsado de cada uno.
+
+## D-377 · Pulsado de enlaces en su color de reposo, el nombre del local ya no cierra, fuera la romana
+
+**Propietario**:
+
+- **Regla de todos los enlaces**: en hover, Text/Red/Hover, sea cual sea su color de reposo; al
+  pulsarlos, vuelven a su color de reposo (Subtle o Red/Resting). Text/Red/Pressed queda para los
+  botones de texto rojo. Aplicado en `Link`, la tabla, los textos enlazados (`mel.ts`), el título
+  de la cabecera y «Menú» (que al pulsar se ponía en rojo). El pulsado táctil de las cajas enteras
+  (D-299) sigue imitando al hover: en un móvil es la única señal de que se ha tocado. La regla está
+  escrita en la descripción de cada color de texto en Figma.
+- **El nombre y la dirección del local ya no cierran el panel lateral del mapa**: con la X de
+  vuelta (D-361) sobraba, y un texto que se pulsa parecía que iba a abrir algo.
+- **Fuera la romana (Lora) de la web pública**: enlaces (`Link`), valores de las etiquetas de la
+  ficha, artistas, sus comas y los textos enlazados pasan a *Body Medium* (Figma «Event Details /
+  Desktop [Construction] V2», 1780:135497). Con eso la ficha queda como Figma: valores en Subtle,
+  fecha en Soft Brown, artistas en Subtle, descripción en Body Regular.
+- Para que la raya de los enlaces (D-376) no quede recortada en la fila de etiquetas del móvil, que
+  desliza en horizontal, la fila lleva 8 px de relleno abajo compensados con margen negativo.

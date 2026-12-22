@@ -28,7 +28,7 @@ const isDisabled = state === "Disabled";
   <a
     href={href}
     aria-label={ariaLabel}
-    class={`group relative inline-flex items-center gap-1 no-underline mel-link-active ${state === 'Primary' ? "mel-link-primary" : ""} typo-body-roman-medium ${expandHitArea ? "mel-link-hit-expand" : ""} ${className} ${isRight ? "justify-end text-right" : isCenter ? "justify-center text-center" : "justify-start text-left"}`}
+    class={`group relative inline-flex items-center gap-1 no-underline mel-link-active ${state === 'Primary' ? "mel-link-primary" : ""} typo-body-medium ${expandHitArea ? "mel-link-hit-expand" : ""} ${className} ${isRight ? "justify-end text-right" : isCenter ? "justify-center text-center" : "justify-start text-left"}`}
     id={id}
     {/* El atributo SOLO existe si de verdad se pide recarga dura (D-266).
         Antes se emitía siempre —`data-astro-reload="false"` con el valor por
@@ -45,7 +45,7 @@ const isDisabled = state === "Disabled";
       <slot />
       <!-- El subrayado crece HACIA la flecha: de izquierda a derecha, y alineado
            a la derecha (flecha a la izquierda, «Anterior»), al revés. -->
-      <span class={`mel-link-underline absolute bottom-0 left-0 right-0 h-[1px] scale-x-0 group-hover:scale-x-100 transition-transform duration-200 ${isRight ? "origin-right" : "origin-left"}`}></span>
+      <span class={`mel-link-underline absolute mel-raya left-0 right-0 h-[1px] scale-x-0 group-hover:scale-x-100 transition-transform duration-200 ${isRight ? "origin-right" : "origin-left"}`}></span>
     </span>
     
     <!-- Chevron icon for Left alignment (appears at the right of the text on
@@ -96,7 +96,10 @@ const isDisabled = state === "Disabled";
      a "missing chevron" report on the event detail's horizontal tags,
      D-066 — but the bug lived here, not in that specific row). */
   .mel-link-text {
-    overflow: hidden;
+    /* Recorta solo en horizontal (D-376): la raya va 8 px bajo la base de las
+       letras, por debajo de esta caja, y con `hidden` no se veía. */
+    overflow-x: clip;
+    overflow-y: visible;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -113,6 +116,10 @@ const isDisabled = state === "Disabled";
   .mel-link-primary {
     color: var(--mel-text-red);
   }
+
+  /* Pulsado (D-377): vuelve al color de reposo, sea cual sea. */
+  .mel-link-active:active { color: inherit; }
+  .mel-link-primary:active { color: var(--mel-text-red); }
 
   /* Invisible halo that enlarges the tap/click target well past the visible
      text (D-1xx: tags in the map side panel were hard to hit accurately).

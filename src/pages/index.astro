@@ -726,8 +726,8 @@ const tags = [
                Desktop Panel» 341:25521, cabecera «Page Header» Overlay): Ghost
                Tinted arriba a la izquierda, con 16 alrededor. De 40 y no de 48
                como en Figma: a 48 se veía exagerada (el propietario). La engancha el
-               manejador de siempre (`close-map-side-panel`, regla 15). Pulsar el
-               nombre/dirección sigue cerrando también. -->
+               manejador de siempre (`close-map-side-panel`, regla 15). El
+               nombre/dirección ya no cierra (D-377). -->
           <div class="hidden lg:flex p-4 shrink-0">
             <IconButton id="close-map-side-panel" icon="x" size={40} variant="ghost" aria-label="Cerrar el panel" instantaneo />
           </div>
@@ -735,14 +735,11 @@ const tags = [
           <!-- Title & Address. pt-16 (no el pt-24 original de Figma) en todas
                las anchuras: 8px más cerca de la X, mismo criterio que arriba. -->
           <div class="flex flex-col gap-[8px] items-start pb-[32px] pt-[16px] lg:pt-0 px-6 sm:px-12 lg:px-6 shrink-0 w-full relative">
-            <!-- Como panel lateral (lg+) este bloque ES el cierre: sin X, se
-                 pulsa sobre el nombre/dirección para plegarlo. Sin cambio de
-                 color al pasar por encima: se leía como "esto es un enlace a
-                 otra cosa". Como bottom sheet sigue siendo texto inerte, porque
-                 ahí hay X, dim y tirador propios. -->
+            <!-- Texto inerte en todas las anchuras (D-377): antes, como panel
+                 lateral, pulsarlo cerraba el panel. -->
             <div
               id="side-panel-header-toggle"
-              class="flex flex-col gap-[8px] items-start justify-center w-full lg:cursor-pointer lg:select-none"
+              class="flex flex-col gap-[8px] items-start justify-center w-full"
             >
               <!-- Hasta dos líneas y no una (D-278): un punto puede llamarse con
                    varios locales, «Tempo Club / Sala Gravity», y truncado a una
@@ -1580,7 +1577,7 @@ const tags = [
     position: absolute;
     left: 0;
     right: 0;
-    bottom: 0;
+    /* `top`: en global.css, con `.mel-raya` (D-376). */
     height: 1px;
     background-color: currentColor;
     transform: scaleX(0);
@@ -1610,6 +1607,9 @@ const tags = [
   .search-cell-link.cell-ayuda:hover {
     color: var(--mel-text-red-hover); /* D-375 */
   }
+  /* Pulsado (D-377): vuelve al color de reposo. */
+  .search-cell-link:active { color: var(--mel-text-subtle); }
+  .search-cell-link.cell-ayuda:active { color: var(--mel-text-red); }
   /* "¿Nos ayudas?" (D-217): ya en action-red en reposo, para que destaque
      como invitación en vez de leerse como un dato más entre las demás celdas. */
   .search-cell-link.cell-ayuda {
@@ -2046,7 +2046,7 @@ const tags = [
         <p class="typo-body-medium text-mel-text-default truncate w-full">${escHtml(evt.evento)}</p>
         <p class="typo-caption-medium text-mel-text-soft-brown">${escHtml(formatFechaDMY(evt.fecha))}</p>
       </div>
-      <div class="shrink-0 size-[24px] flex items-center justify-center text-mel-text-subtle group-hover:text-mel-text-red group-active:text-mel-text-red transition-colors duration-200">
+      <div class="shrink-0 size-[24px] flex items-center justify-center text-mel-text-subtle">
         <span class="mel-icono" style="font-size:24px" aria-hidden="true">chevron_right</span>
       </div>
       ${showDivider ? '<div class="absolute bottom-[0.5px] h-0 left-6 right-6 sm:left-12 sm:right-12 lg:left-6 lg:right-6 border-b border-mel-border-default"></div>' : ''}
@@ -4266,7 +4266,7 @@ const tags = [
                        texto (D-371). Llevaba también una flecha, que la medición contaba
                        como sitio para el texto: los títulos que se pasaban por menos de
                        20 px se cortaban sin deslizarse. La flecha se quitó (D-371). -->
-                  <span class="typo-body-bold text-mel-text-subtle hover:text-mel-text-red-hover transition-colors duration-200 cursor-pointer event-title-link flex-1 min-w-0" data-id="${item.idMel}">
+                  <span class="typo-body-bold text-mel-text-subtle hover:text-mel-text-red-hover active:text-mel-text-subtle transition-colors duration-200 cursor-pointer event-title-link flex-1 min-w-0" data-id="${item.idMel}">
                     <span class="marquee-cell min-w-0"><span class="marquee-inner">${escHtml(item.evento)}<span class="table-link-underline"></span></span></span>
                   </span>
                 </div>
@@ -4581,6 +4581,8 @@ const tags = [
     viewBtns.forEach(btn => {
       const isActive = btn.dataset.view === viewName;
       btn.setAttribute('data-active', isActive ? 'true' : 'false');
+      // Para el lector de pantalla: cuál es la vista actual (D-376).
+      btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
       
       if (isActive) {
         btn.classList.add('toggle-btn-active');
@@ -6848,26 +6850,10 @@ const tags = [
       zonaCierrePanel.addEventListener('click', window._melCloseZoneHandler);
     }
 
-    // Como panel lateral (lg+) no hay X: se cierra pulsando el nombre/dirección,
-    // reutilizando el mismo manejador que la X (limpia ?location=, devuelve el
-    // marcador a reposo…). Por debajo de lg no hace nada: ahí manda la X y el
-    // dim. Se probó además arrastrar el panel hacia la derecha para cerrarlo,
-    // desde la cabecera y desde una franja en el borde izquierdo: daba
-    // problemas y se retiró — el cierre es solo el toque en la cabecera.
-    //
-    // Misma gestión manual de listeners que closePanelBtn: debe sobrevivir al
-    // reemplazo del AbortController en cada re-init.
-    const panelHeaderToggle = document.getElementById('side-panel-header-toggle');
-    if (panelHeaderToggle) {
-      if (window._melPanelHeaderHandler) {
-        panelHeaderToggle.removeEventListener('click', window._melPanelHeaderHandler);
-      }
-      window._melPanelHeaderHandler = () => {
-        if (window.innerWidth < 1024) return;
-        if (window._melClosePanelHandler) window._melClosePanelHandler();
-      };
-      panelHeaderToggle.addEventListener('click', window._melPanelHeaderHandler);
-    }
+    // El nombre/dirección ya NO cierra el panel lateral (D-377): con la X de
+    // vuelta (D-361) sobraba, y un texto que se pulsa parecía que iba a abrir
+    // algo. El panel se cierra con la X o, en móvil, con el dim y
+    // el tirador.
 
     // Tocar el dim (solo existe/es interactivo en móvil, ver su propia
     // media query) cierra el sheet igual que el botón de cerrar.

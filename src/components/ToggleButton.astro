@@ -11,12 +11,13 @@ const { label, active = false, dataView = "", class: className = "" } = Astro.pr
 <button 
   class:list={[
     "toggle-btn",
-    "flex items-center justify-center h-[48px] flex-1 min-w-0 cursor-pointer border-none bg-transparent mel-foco transition-all duration-200 relative",
+    "flex items-center justify-center h-[48px] flex-1 min-w-0 border-none bg-transparent mel-foco transition-all duration-200 relative",
     active ? "toggle-btn-active" : "toggle-btn-inactive",
     className
   ]}
   data-view={dataView}
   data-active={active ? "true" : "false"}
+  aria-pressed={active ? "true" : "false"}
 >
   {/* El peso cambia con el estado, así que la clase del DS también: `typo-body-bold`
       (700) activo y `typo-body-medium` (500) en reposo. Las dos son 17/24 con el mismo

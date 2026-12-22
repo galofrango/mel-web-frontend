@@ -108,7 +108,7 @@ Uso: `shadow-[var(--mel-shadow-button)]` (Tailwind) o `box-shadow: var(--mel-sha
 
 Fuentes del proyecto:
 - **Space Grotesk**: Tipografía Sans para la interfaz de usuario (UI, títulos, botones, badges).
-- **Lora**: Tipografía Serif para valores de datos, enlaces principales y contenido narrativo.
+- **Lora**: ya no se usa en la web pública desde D-377 (enlaces y datos pasaron a Body Medium). Se mantiene `typo-body-roman-medium` para usos internos.
 
 Clases utilitarias `typo-*` en `global.css` (diseño móvil primero, con overrides a partir de `md`, 768px).
 **Son la fuente de verdad de la escala**: Figma las replica en la colección de
@@ -126,7 +126,7 @@ todos los estilos; si se cambia uno en un lado, se cambia en el otro.
 | `typo-body-regular` | Body Regular (antes Body) | Sans · 400 · nº fijos | 17 / 16 | 28 / 28 | −1% | Cuerpo de texto Sans estándar, dirección del local |
 | `typo-body-medium` | Body Medium (antes Lead) | Sans · 500 · nº fijos | 17 / 16 | 28 / 28 | −1% | Pestañas apagadas, títulos de tarjeta y de la Lista |
 | `typo-body-bold` | Body Bold (antes Button) | Sans · 700 · nº fijos | 17 / 16 | 28 / 28 | −1% | Botones, pestaña activa, cifras en vertical |
-| `typo-body-roman-medium` | Body Roman Medium (antes Body Roman) | Lora · 500 | 16 / 15 | 24 / 24 | +1% | Enlaces (`Link`, etiquetas y artistas de la ficha, enlaces de /info) y la fecha de la ficha. Fuera de la Lista y la paginación desde D-374 |
+| `typo-body-roman-medium` | Body Roman Medium (antes Body Roman) | Lora · 500 | 16 / 15 | 24 / 24 | +1% | Sin uso en la web pública desde D-377 (antes enlaces, etiquetas y artistas de la ficha) |
 | `typo-caption-medium` | Caption Medium (antes Caption) | Sans · 500 · nº fijos | 16 / 14 | 20 / 18 | 0% | Captions, notas, fechas, marcadores, whisper y botón «Compartir» |
 | `typo-overline-bold` | Overline Bold (antes OVERLINE) | Sans · 700 · mayúsculas · nº fijos | 13 / 12 | 16 / 16 | +12% | Etiquetas superiores de datos |
 | `typo-overline-regular` | Overline Regular | Sans · 400 · mayúsculas · nº fijos | 13 / 12 | 16 / 16 | +12% | Nombre de las cifras en una línea |
@@ -256,7 +256,7 @@ ficha, donde hay una sola.
 | `<TimeSlider />` | — | Selector de rango de años (2004–2019) con dos handles arrastrables y clamping estricto. |
 | `<ToggleSelector />` | Galería / Mapa / Lista | Conmutador de 3 posiciones con píldora deslizante mediante `transform`. |
 | `<TagWithLink />` | Default / Disabled | Etiqueta de metadata (*OVERLINE + Valor*) con truncado mediante `ellipsis` obligatorio. |
-| `<Link />` | Default / Hover / Disabled | Enlace Lora con subrayado animado `scaleX` (0→1) en hover e icono de chevron deslizante opcional. |
+| `<Link />` | Default / Hover / Disabled | Enlace en Body Medium (D-377) con subrayado animado `scaleX` (0→1) en hover e icono de chevron deslizante opcional. |
 | `<Boton />` (D-361) | `variant`: filled / outline · `size`: 48 / 40 · `icon` (20, detrás del texto) · `shadow` · `href` | Figma «Button» (`111:3929`) con texto (`Icon only=No`); el de solo icono es `<IconButton />`. Filled = Filled Tinted (`PRIMARIO_ESTADOS`); Outline = Outline Tinted con la mancha de tinta roja en hover (D-333, la capa «Tinta» de Figma) y fondo rojo al pulsar. Relleno 23/15 (el borde de 1px suma). Usos: Compartir de la ficha (outline 40, ancho fijo 136 y pegado a la derecha, «Copiado» con `mel-copiado`), estado vacío (filled 48) y, en `/info`, todo párrafo de la hoja que sea solo `[Texto](dirección)` (filled 40; con `mail` si es un correo). |
 | Icono `share` (`Icon.astro`, D-359) | Compartir ⇄ ✓ | Dos iconos Material apilados (`ios_share` y `check`); con `.mel-copiado` en el botón uno se funde en el otro (300 ms de ida, 500 de vuelta). Sustituye a la animación SMIL de D-306. |
 | `<SideMenu />` | Abierto / Cerrado | Panel lateral deslizable (496px) con selector de tema, disparo de intro y badge *"Nuevo"*. |
@@ -271,7 +271,7 @@ ficha, donde hay una sola.
 
 ## Reglas UX e Interacción
 
-1. **Subrayado de Enlaces**: Animado mediante `transform: scaleX()` desde la izquierda (nunca `text-decoration` nativo).
+1. **Subrayado de Enlaces**: Animado mediante `transform: scaleX()` desde la izquierda (nunca `text-decoration` nativo). **Siempre 8 px bajo la base de las letras y 1 px de grosor** (`.mel-raya`, D-376); en Figma, subrayado nativo con desplazamiento 8 px y grosor 1 px. Color: el del texto, que en hover es Text/Red/Hover. Al pulsar, el enlace vuelve a su color de reposo (D-377).
 2. **Tinte Fotográfico Duotono**: Toda fotografía decorativa en blanco y negro (EmptyState, acordeones `/info`) debe incorporar la capa de mezcla `bg-[var(--mel-primitive-le-900)] mix-blend-screen`.
 3. **Truncado de Celdas y Valores**: Ningún valor de tag o celda de lista debe realizar salto de línea; se fuerza el truncado con `ellipsis` y, en la tabla de la lista, efecto *marquee* al pasar el ratón.
 4. **Protección de Imágenes**: Atributo `select-none`, `-webkit-user-drag: none` y deshabilitación del menú contextual en toda la galería y visores.

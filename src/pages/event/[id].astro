@@ -632,7 +632,7 @@ import Icon from '../../components/Icon.astro';
                 {ARTISTAS.map((a, idx) => (
                   <span class="inline-flex items-center whitespace-nowrap">
                     <Link href={a.href} ariaLabel={a.ariaLabel} hideChevron={true}>{a.texto}</Link>
-                    {idx < ARTISTAS.length - 1 && <span class="typo-body-roman-medium text-mel-text-subtle mr-2">,</span>}
+                    {idx < ARTISTAS.length - 1 && <span class="typo-body-medium text-mel-text-subtle mr-2">,</span>}
                   </span>
                 ))}
               </div>
@@ -1520,6 +1520,7 @@ import Icon from '../../components/Icon.astro';
       dots.forEach((dot, idx) => {
         const isActive = idx === currentIndex;
         dot.setAttribute('data-active', isActive ? 'true' : 'false');
+        if (isActive) dot.setAttribute('aria-current', 'true'); else dot.removeAttribute('aria-current');
       });
     }
 
@@ -1582,6 +1583,7 @@ import Icon from '../../components/Icon.astro';
       if (overlayTrack) overlayTrack.style.transform = `translate3d(-${overlayIndex * 100}%, 0, 0)`;
       overlayDots.forEach((dot, dIdx) => {
         dot.setAttribute('data-active', dIdx === overlayIndex ? 'true' : 'false');
+        if (dIdx === overlayIndex) dot.setAttribute('aria-current', 'true'); else dot.removeAttribute('aria-current');
       });
     }
 
