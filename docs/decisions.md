@@ -8771,3 +8771,11 @@ pero no dependen de ella, así que van a producción por su cuenta.
 En código el cambio es solo de nombres (las propiedades no cambian), salvo los números de ancho fijo.
 Las clases viejas no se conservan como alias: dos nombres para lo mismo es justo lo que se quería
 quitar.
+
+**En Figma** (22/12): los estilos «MEL Typo/…» se renombran igual, sin crear ninguno (los mismos
+estilos, así que todo lo que los usa los sigue usando), y cada uno lleva en su descripción su clase
+de código. La hoja de la escala (sección «Tipografía», 1449:64889) muestra H4 y Overline Regular,
+que faltaban, y su tabla, los nombres y clases nuevos en el orden del código. Las tarjetas de evento
+(«Event Card List») pasan la fecha a barras; la de la ficha («Event Info») sigue con guiones hasta
+que se decida. Los números de ancho fijo de Body Regular, Medium y Bold y de Caption Medium hay que
+activarlos a mano en Figma: la API de Figma no deja cambiar las funciones OpenType de un estilo.
