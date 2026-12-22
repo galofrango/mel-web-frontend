@@ -28,7 +28,7 @@ const isDisabled = state === "Disabled";
   <a
     href={href}
     aria-label={ariaLabel}
-    class={`group relative inline-flex items-center gap-1 no-underline mel-link-active ${state === 'Primary' ? "mel-link-primary" : ""} typo-body-roman ${expandHitArea ? "mel-link-hit-expand" : ""} ${className} ${isRight ? "justify-end text-right" : isCenter ? "justify-center text-center" : "justify-start text-left"}`}
+    class={`group relative inline-flex items-center gap-1 no-underline mel-link-active ${state === 'Primary' ? "mel-link-primary" : ""} typo-body-roman-medium ${expandHitArea ? "mel-link-hit-expand" : ""} ${className} ${isRight ? "justify-end text-right" : isCenter ? "justify-center text-center" : "justify-start text-left"}`}
     id={id}
     {/* El atributo SOLO existe si de verdad se pide recarga dura (D-266).
         Antes se emitía siempre —`data-astro-reload="false"` con el valor por

@@ -65,7 +65,7 @@ const borderClass = hideBorder ? 'px-0 py-0' : 'border-l border-mel-border-defau
         </svg>
       </div>
     )}
-    <span class="typo-overline text-mel-text-default whitespace-nowrap">
+    <span class="typo-overline-bold text-mel-text-default whitespace-nowrap">
       {label}
     </span>
   </div>
@@ -104,7 +104,7 @@ const borderClass = hideBorder ? 'px-0 py-0' : 'border-l border-mel-border-defau
         <span class="tag-count-val marquee-inner">{count}</span>
       </Link>
     ) : (
-      <span class={`tag-count-val marquee-inner w-full typo-body-roman ${state === 'Disabled' ? "text-mel-text-disabled select-text" : "text-mel-text-subtle select-text"}`}>
+      <span class={`tag-count-val marquee-inner w-full typo-body-roman-medium ${state === 'Disabled' ? "text-mel-text-disabled select-text" : "text-mel-text-subtle select-text"}`}>
         {count}
       </span>
     )}

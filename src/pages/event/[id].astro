@@ -409,7 +409,7 @@ import Icon from '../../components/Icon.astro';
            A partir de `lg` se desmonta: el título vive en la columna de info y
            los tags en su propia columna. -->
       <div id="detail-titulo-tags" class="w-full shrink-0 pb-8 lg:pb-0 lg:contents">
-        <h2 class="typo-h2 lg:hidden text-mel-text-default mt-4 mb-8 select-text">
+        <h2 class="typo-h2-bold lg:hidden text-mel-text-default mt-4 mb-8 select-text">
           {eventData.title}
         </h2>
 
@@ -597,7 +597,7 @@ import Icon from '../../components/Icon.astro';
         <div id="detail-scroll" class="shrink-0 px-6 sm:px-12 lg:px-0 lg:order-3 lg:col-span-5 flex flex-col gap-8 w-full lg:pl-6" data-name="Info">
 
           <!-- Event Title (desktop position — the mobile one renders above the grid) -->
-          <h2 id="detail-titulo-escritorio" class="typo-h2 hidden lg:block text-mel-text-default select-text">
+          <h2 id="detail-titulo-escritorio" class="typo-h2-bold hidden lg:block text-mel-text-default select-text">
             {eventData.title}
           </h2>
 
@@ -615,7 +615,7 @@ import Icon from '../../components/Icon.astro';
           <div class="flex flex-col gap-8">
             {eventData.description && (
               <div class="flex flex-col gap-8">
-                <div id="detail-descripcion" class="typo-body-sans text-mel-text-default select-text">
+                <div id="detail-descripcion" class="typo-body-regular text-mel-text-default select-text">
                   {eventData.description.split('\n').map((p) => p.trim()).filter(Boolean).map((p) => (
                     <p class="mb-[16px] last:mb-0" set:html={enlazar(p)} />
                   ))}
@@ -626,12 +626,12 @@ import Icon from '../../components/Icon.astro';
             )}
 
             <div class="flex flex-col gap-2">
-              <span id="detail-artistas-etq" class="typo-overline text-mel-text-default">Artistas</span>
+              <span id="detail-artistas-etq" class="typo-overline-bold text-mel-text-default">Artistas</span>
               <div id="detail-artistas" class="flex flex-wrap gap-y-1 select-text">
                 {ARTISTAS.map((a, idx) => (
                   <span class="inline-flex items-center whitespace-nowrap">
                     <Link href={a.href} ariaLabel={a.ariaLabel} hideChevron={true}>{a.texto}</Link>
-                    {idx < ARTISTAS.length - 1 && <span class="typo-body-roman text-mel-text-subtle mr-2">,</span>}
+                    {idx < ARTISTAS.length - 1 && <span class="typo-body-roman-medium text-mel-text-subtle mr-2">,</span>}
                   </span>
                 ))}
               </div>

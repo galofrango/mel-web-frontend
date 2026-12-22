@@ -18,7 +18,7 @@
  * de verdad ya seleccionada se guarda de un clic si vale, y se sustituye
  * tecleando encima si no.
  */
-const BTN = 'transition-colors duration-200 typo-button px-6 h-14 flex-1 inline-flex items-center justify-center whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed';
+const BTN = 'transition-colors duration-200 typo-body-bold px-6 h-14 flex-1 inline-flex items-center justify-center whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed';
 ---
 
 <dialog
@@ -39,26 +39,26 @@ const BTN = 'transition-colors duration-200 typo-button px-6 h-14 flex-1 inline-
 
     <div class="flex flex-col gap-8 flex-1 min-w-0">
       <div class="flex flex-col gap-4">
-        <h2 id="nota-titulo" class="typo-h2 text-mel-text-default">¿Quieres dejar una nota?</h2>
-        <p class="typo-body-sans text-mel-text-default">
+        <h2 id="nota-titulo" class="typo-h2-bold text-mel-text-default">¿Quieres dejar una nota?</h2>
+        <p class="typo-body-regular text-mel-text-default">
           Podrás ver la nota al activar «Ver ocultos» con el interruptor de arriba
           y también quedará escrita en la columna «Notas desde el panel» del spreadsheet.
         </p>
       </div>
 
       <label class="flex flex-col gap-3">
-        <span class="typo-overline text-mel-text-subtle">Motivo de la ocultación</span>
-        <textarea class="nota-texto bg-mel-surface-mid border border-mel-border-default text-mel-text-default typo-body-sans px-6 py-4 min-h-[120px] resize-y"></textarea>
+        <span class="typo-overline-bold text-mel-text-subtle">Motivo de la ocultación</span>
+        <textarea class="nota-texto bg-mel-surface-mid border border-mel-border-default text-mel-text-default typo-body-regular px-6 py-4 min-h-[120px] resize-y"></textarea>
       </label>
 
-      <p class="nota-error typo-caption text-mel-border-banner-error" hidden></p>
+      <p class="nota-error typo-caption-medium text-mel-border-banner-error" hidden></p>
 
       {/* Escribir 20 notas son 20 escrituras en la hoja, de una en una, y eso
           tarda. Sin decirlo el modal se quedaba quieto y parecía colgado.
           Mismo idioma que el progreso de las acciones —H4 y barra— porque es
           lo mismo: una tanda larga de la que hay que saber por dónde va. */}
       <div class="nota-progreso flex flex-col gap-4" hidden>
-        <p class="nota-progreso-texto typo-h4 text-mel-text-default"></p>
+        <p class="nota-progreso-texto typo-h4-bold text-mel-text-default"></p>
         <div class="h-2 w-full bg-mel-surface-far overflow-hidden">
           <div class="nota-barra h-full bg-mel-bg-tinted transition-[width] duration-300" style="width:0%"></div>
         </div>

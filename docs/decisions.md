@@ -8632,3 +8632,26 @@ pero no dependen de ella, así que van a producción por su cuenta.
 - **Números de ancho fijo en OVERLINE**, como en Figma, donde el propietario se los puso al estilo.
   Space Grotesk no tiene variante monoespaciada, pero trae esos números (`tabular-nums`, la función
   `tnum` de OpenType) y la versión que descarga Astro la conserva: medido, «111» y «888» miden igual.
+
+## D-372 · Estilos de texto: nombre + peso, y números de ancho fijo
+
+**Propietario**, al ver que hacía falta un OVERLINE normal además del de siempre (en negrita):
+
+- **Cada estilo se nombra con su peso**, en Figma y en código: «Overline Bold» / `typo-overline-bold`,
+  «Overline Regular» / `typo-overline-regular`. Es agnóstico y escala: el día que haga falta otro
+  peso, se añade sin renombrar nada. El asterisco que se probó en Figma («OVERLINE*») no se puede
+  escribir en una clase y no se encuentra al buscar.
+- **Lead, Body y Button eran el mismo estilo en tres pesos** (17/28 en móvil, 16/28 desde 768, −1%):
+  pasan a Body Medium, Body Regular y Body Bold. «Button» ya no describía su uso: lo llevan también
+  la pestaña activa del selector, las cifras en vertical y los años del slider.
+- El resto: H0–H4 Bold, Body Roman Medium (Lora), Caption Medium.
+- **Números de ancho fijo** (`tabular-nums`) en los estilos de la grotesca menos los titulares H0–H4: las cifras
+  que cambian (cifras de la portada, años del slider, marcadores) no mueven lo de al lado y las fechas
+  de la Lista quedan alineadas. En los titulares no: en tamaño grande el «1» de ancho fijo deja
+  huecos visibles («Kne' Deep Tour 2001»).
+  Tampoco en Body Roman Medium (Lora): se probó y el propietario lo descartó al ver la fecha de la
+  ficha; en la romana los números de ancho fijo quedan desiguales.
+
+En código el cambio es solo de nombres (las propiedades no cambian), salvo los números de ancho fijo.
+Las clases viejas no se conservan como alias: dos nombres para lo mismo es justo lo que se quería
+quitar.
