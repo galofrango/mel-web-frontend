@@ -8695,3 +8695,23 @@ tabla mezclaba tres letras):
 
 Lo que NO cambia y difiere de Figma: en la tabla, una celda sin dato sigue diciendo «¿Nos ayudas?»
 en rojo (D-217); el ejemplo de Figma pone «Unknow» en Disabled.
+
+## D-375 · Enlaces con hover en Text/Red/Hover, Border/Subtle y H2 a 36 en escritorio
+
+**Propietario**, siguiendo con el orden de Figma:
+
+- **Hover de los enlaces de texto en Text/Red/Hover** (LE 400 en claro), no en el rojo de reposo:
+  `Link` (etiquetas de la ficha, anterior/siguiente), los enlaces de la tabla, artistas y textos
+  enlazados (`enlazar()` de `mel.ts`), el título de la cabecera y «Menú». Así un enlace que ya es
+  rojo («¿Nos ayudas?») también cambia al pasar el ratón; antes se quedaba igual. El pulsado de las
+  cajas tocables (D-299) imita al hover y va igual. Iconos (flechas) y botones no cambian.
+- **Border/Subtle**, color de borde nuevo, mismo tono que Text/Disabled (TINTED 400 en claro, 500
+  en oscuro). Creado en Figma (`var(--mel-border-subtle)`) y enlazado al cuadro del punto de
+  paginación activo, que estaba atado a la primitiva.
+- **Puntos de paginación** (11:561): el hover vuelve a 8 px (no crece) y va en Background/Red/Hover.
+- **Fecha de la ficha en soft brown**: no es un enlace. Vale para cualquier etiqueta de la ficha
+  sin enlace (también un lugar sin pin, D-355): estado `Static` de `TagWithLink`.
+- **Flechas** de la tarjeta de evento y de los elementos del menú lateral en Subtle; el título de la
+  cabecera («Memoria Electrónica Leonesa» + logo) también en Subtle, como «Menú».
+- **H2 en escritorio: interlineado 36** (antes 32 en los dos tamaños), como la variable de Figma
+  «Line Height/H2» en modo Desktop. Los títulos de ficha largos pasaban a dos líneas muy pegadas.

@@ -188,6 +188,7 @@
   --mel-border-focus: var(--mel-bg-red);                  /* anillo de foco */
   --mel-border-disabled: var(--mel-surface-far);
   --mel-border-soft-brown: var(--mel-primitive-tinted-500);
+  --mel-border-subtle: var(--mel-primitive-tinted-400);   /* = text-disabled (D-375) */
 
   /* Banner — la familia de los avisos del panel. Los nombres son traducción
      literal de las variables de Figma (`Border/Banner Error`,
@@ -274,6 +275,7 @@
   --mel-border-tinted: var(--mel-primitive-le-100);
   --mel-border-red: var(--mel-primitive-le-300);
   --mel-border-soft-brown: var(--mel-primitive-tinted-400);
+  --mel-border-subtle: var(--mel-primitive-tinted-500);
 
   /* La familia `banner` NO se sobrescribe aquí a propósito — ver el
      razonamiento junto a su definición en :root. Es la única que hereda tal
@@ -344,6 +346,7 @@
   --color-mel-border-red: var(--mel-border-red);
   --color-mel-border-focus: var(--mel-border-focus);
   --color-mel-border-disabled: var(--mel-border-disabled);
+  --color-mel-border-subtle: var(--mel-border-subtle);
   --color-mel-border-soft-brown: var(--mel-border-soft-brown);
 
   --color-mel-border-banner-error: var(--mel-border-banner-error);
@@ -542,7 +545,7 @@ button:disabled { cursor: not-allowed; }
   letter-spacing: -0.02em;
   @media (min-width: 768px) {
       font-size: 31px;
-      line-height: 32px;
+      line-height: 36px; /* Figma «Line Height/H2» Desktop (D-375) */
   }
 }
 
@@ -1331,7 +1334,7 @@ html::view-transition-new(mel-slider) {
    se pinta como al pasar el ratón, sin esperar a ninguna transición. Lo marca
    `.mel-pulsado` (Layout.astro) al soltar el dedo y se quita al navegar. */
 [data-mel-tocable].mel-pulsado .mel-link-active {
-  color: var(--mel-text-red);
+  color: var(--mel-text-red-hover);
   transition: none;
 }
 

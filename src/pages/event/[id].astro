@@ -217,7 +217,8 @@ const TAGS_EVENTO = [
   ariaLabel: t.display.href ? `${AYUDA_TEXTO} Falta el dato de ${t.label.toLowerCase()}` : undefined,
   // "¿Nos ayudas?" ya en action-red en reposo (D-217), para que destaque
   // como invitación en vez de leerse como un dato más.
-  state: t.display.href ? 'Primary' : undefined,
+  // Sin enlace (la fecha, un lugar sin pin): soft brown, que no parezca pulsable (D-375).
+  state: t.display.href ? 'Primary' : (t.buscar ? undefined : 'Static'),
 }));
 // Con UN solo promotor (lo normal) la tag es como las demás: un enlace con su
 // flecha al pasar el ratón (D-330). Con varios, cada nombre su enlace (`multi`,

@@ -1606,8 +1606,9 @@ const tags = [
     color: var(--mel-text-subtle);
     transition: color 0.2s ease;
   }
-  .search-cell-link:hover {
-    color: var(--mel-text-red);
+  .search-cell-link:hover,
+  .search-cell-link.cell-ayuda:hover {
+    color: var(--mel-text-red-hover); /* D-375 */
   }
   /* "¿Nos ayudas?" (D-217): ya en action-red en reposo, para que destaque
      como invitación en vez de leerse como un dato más entre las demás celdas. */
@@ -2045,7 +2046,7 @@ const tags = [
         <p class="typo-body-medium text-mel-text-default truncate w-full">${escHtml(evt.evento)}</p>
         <p class="typo-caption-medium text-mel-text-soft-brown">${escHtml(formatFechaDMY(evt.fecha))}</p>
       </div>
-      <div class="shrink-0 size-[24px] flex items-center justify-center text-mel-text-tinted group-hover:text-mel-text-red group-active:text-mel-text-red transition-colors duration-200">
+      <div class="shrink-0 size-[24px] flex items-center justify-center text-mel-text-subtle group-hover:text-mel-text-red group-active:text-mel-text-red transition-colors duration-200">
         <span class="mel-icono" style="font-size:24px" aria-hidden="true">chevron_right</span>
       </div>
       ${showDivider ? '<div class="absolute bottom-[0.5px] h-0 left-6 right-6 sm:left-12 sm:right-12 lg:left-6 lg:right-6 border-b border-mel-border-default"></div>' : ''}
@@ -4265,7 +4266,7 @@ const tags = [
                        texto (D-371). Llevaba también una flecha, que la medición contaba
                        como sitio para el texto: los títulos que se pasaban por menos de
                        20 px se cortaban sin deslizarse. La flecha se quitó (D-371). -->
-                  <span class="typo-body-bold text-mel-text-subtle hover:text-mel-text-red transition-colors duration-200 cursor-pointer event-title-link flex-1 min-w-0" data-id="${item.idMel}">
+                  <span class="typo-body-bold text-mel-text-subtle hover:text-mel-text-red-hover transition-colors duration-200 cursor-pointer event-title-link flex-1 min-w-0" data-id="${item.idMel}">
                     <span class="marquee-cell min-w-0"><span class="marquee-inner">${escHtml(item.evento)}<span class="table-link-underline"></span></span></span>
                   </span>
                 </div>

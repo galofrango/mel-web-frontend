@@ -120,7 +120,7 @@ todos los estilos; si se cambia uno en un lado, se cambia en el otro.
 | --- | --- | --- | --- | --- | --- | --- |
 | `typo-h0-bold` | H0 Bold | Sans · 700 | 40 / 49 | 40 / 48 | −4% | Título de sección de página |
 | `typo-h1-bold` | H1 Bold | Sans · 700 | 32 / 39 | 40 / 40 | −3% | — (definido, aún sin uso) |
-| `typo-h2-bold` | H2 Bold | Sans · 700 | 28 / 31 | 32 / 32 | −2% | Títulos grandes: estados vacíos, ficha, panel del mapa |
+| `typo-h2-bold` | H2 Bold | Sans · 700 | 28 / 31 | 32 / 36 | −2% | Títulos grandes: estados vacíos, ficha, panel del mapa |
 | `typo-h3-bold` | H3 Bold | Sans · 700 | 22 / 22 | 28 / 28 | −2% | Fila del header: "Menú", buscador, título de páginas sin buscador. **No escala** (D-159) |
 | `typo-h4-bold` | H4 Bold | Sans · 700 | 20 / 20 | 24 / 24 | −2% | Títulos de acordeón |
 | `typo-body-regular` | Body Regular (antes Body) | Sans · 400 · nº fijos | 17 / 16 | 28 / 28 | −1% | Cuerpo de texto Sans estándar, dirección del local |

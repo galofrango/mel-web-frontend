@@ -14,7 +14,7 @@ interface Props {
   titleIcon?: boolean;
   class?: string;
   href?: string;
-  state?: 'Default' | 'Hover' | 'Disabled' | 'Primary';
+  state?: 'Default' | 'Hover' | 'Disabled' | 'Primary' | 'Static'; // Static: dato que no es enlace, en soft brown (D-375)
   hideBorder?: boolean;
   reload?: boolean;
   ariaLabel?: string;
@@ -104,7 +104,7 @@ const borderClass = hideBorder ? 'px-0 py-0' : 'border-l border-mel-border-defau
         <span class="tag-count-val marquee-inner">{count}</span>
       </Link>
     ) : (
-      <span class={`tag-count-val marquee-inner w-full typo-body-roman-medium ${state === 'Disabled' ? "text-mel-text-disabled select-text" : "text-mel-text-subtle select-text"}`}>
+      <span class={`tag-count-val marquee-inner w-full typo-body-roman-medium ${state === 'Disabled' ? "text-mel-text-disabled select-text" : state === 'Static' ? "text-mel-text-soft-brown select-text" : "text-mel-text-subtle select-text"}`}>
         {count}
       </span>
     )}

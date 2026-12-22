@@ -102,8 +102,9 @@ const isDisabled = state === "Disabled";
   }
 
   .mel-link-active:hover {
-    /* Action Red color in Hover state for ALL nested elements (inheriting bg/color) */
-    color: var(--mel-text-red);
+    /* Hover en Text/Red/Hover (D-375): más claro que el rojo de reposo, así un
+       enlace ya rojo («¿Nos ayudas?») también cambia al pasar el ratón. */
+    color: var(--mel-text-red-hover);
   }
 
   /* state="Primary" (D-217): ya en action-red en reposo, no solo al pasar
