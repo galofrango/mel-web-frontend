@@ -1184,6 +1184,17 @@ const cifras = {
   .mel-marker-wrapper.active .mel-marker-label {
     color: var(--mel-text-on-red) !important;
   }
+  /* El activo también responde al ratón (D-380): pasa a Red/Hover como el
+     resto, solo de color (no sube: el activo es un estado que se queda). Va
+     con `!important` porque el rojo del activo lo lleva. */
+  @media (hover: hover) and (pointer: fine) {
+    .mel-marker-wrapper.active:hover .mel-marker-body {
+      background-color: var(--mel-bg-red-hover) !important;
+    }
+    .mel-marker-wrapper.active:hover .mel-marker-pointer {
+      border-top-color: var(--mel-bg-red-hover) !important;
+    }
+  }
 
   /* Cuerpo del CLUSTER (es el único marcador que no lleva `.text-marker`).
      `padding: 10px 12px 10px 8px` y no `12px`, por dos motivos distintos:
@@ -1309,6 +1320,29 @@ const cifras = {
       background-color: var(--mel-bg-red-hover);
       box-shadow: 0 0 0 8px var(--mel-halo-red);
       transform: none;
+    }
+  }
+
+  /* Pulsado táctil de marcadores y burbujas (D-379): el aspecto del hover,
+     como el resto de cajas tocables (D-299). Google les pone `role="button"`,
+     así que les caía el atenuado genérico de global.css (`opacity: 0.55`) y
+     el marcador se veía transparente mientras el dedo seguía encima. El
+     `[role]` sube la especificidad por encima de `[role="button"]:active`. */
+  @media (hover: none) {
+    gmp-advanced-marker[role]:active {
+      opacity: 1;
+    }
+    gmp-advanced-marker[role]:active .mel-marker-body {
+      background-color: var(--mel-bg-red-hover);
+    }
+    gmp-advanced-marker[role]:active .mel-marker-label {
+      color: var(--mel-text-on-red) !important;
+    }
+    gmp-advanced-marker[role]:active .mel-marker-pointer {
+      border-top-color: var(--mel-bg-red-hover);
+    }
+    gmp-advanced-marker[role]:active .mel-cluster .mel-marker-body {
+      box-shadow: 0 0 0 8px var(--mel-halo-red);
     }
   }
 
@@ -1803,7 +1837,7 @@ const cifras = {
         <p class="typo-caption-medium text-mel-text-soft-brown">${escHtml(formatFechaDMY(evt.fecha))}</p>
       </div>
       <div class="shrink-0 size-[24px] flex items-center justify-center text-mel-text-subtle">
-        <span class="mel-icono" style="font-size:24px" aria-hidden="true">chevron_right</span>
+        <span class="mel-icono" style="font-size:24px;font-weight:500" aria-hidden="true">chevron_right</span>
       </div>
       ${showDivider ? '<div class="absolute bottom-[0.5px] h-0 left-6 right-6 sm:left-12 sm:right-12 lg:left-6 lg:right-6 border-b border-mel-border-default"></div>' : ''}
     `;
@@ -3609,16 +3643,17 @@ const cifras = {
         // Sin resultados no hay nada que ver en NINGUNA vista, así que el
         // selector Galería/Mapa/Lista solo invita a dar tumbos entre tres
         // pantallas vacías. Se oculta para que el estado vacío quede solo y se
-        // lea como lo que es: algo inesperado. `invisible` y no `hidden` para
-        // no descolocar la toolbar mientras tanto.
+        // lea como lo que es: algo inesperado. Solo cuando el selector va en
+        // su propia fila (por debajo de 1240): ahí su hueco se lo queda el
+        // estado vacío. Desde 1240 comparte fila con las cifras y no deja
+        // sitio libre al irse, así que se queda (D-381).
         const toggleWrapper = document.getElementById('home-toggle-wrapper');
         if (toggleWrapper) {
-          toggleWrapper.classList.add('hidden');
+          toggleWrapper.classList.add('max-[77.5rem]:hidden');
         }
         // El selector de vista se retira, pero los recuentos NO: al arrastrar
         // el slider de años se entra y se sale de "sin resultados" continuamente,
         // y unas tags que parpadean son peor que unas tags con ceros.
-        // Al no estar el selector, ocupan el ancho que este deja libre.
       } else {
         if (viewsEmptyState) {
           viewsEmptyState.classList.add('hidden');
@@ -3626,7 +3661,7 @@ const cifras = {
         }
         const toggleWrapper = document.getElementById('home-toggle-wrapper');
         if (toggleWrapper) {
-          toggleWrapper.classList.remove('hidden');
+          toggleWrapper.classList.remove('max-[77.5rem]:hidden');
         }
         gridContainer.classList.remove('hidden');
         if (listTableWrapper) listTableWrapper.style.display = '';

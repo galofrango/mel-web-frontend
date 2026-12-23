@@ -389,6 +389,16 @@ html {
   overscroll-behavior: none;
 }
 
+/* Letra como en Figma en el Mac (D-379). Con el suavizado por defecto, macOS
+   engorda el trazo, sobre todo en texto claro sobre fondo oscuro: el «Mapa»
+   activo del selector, a 700, parecía más negro que el Body Bold de Figma.
+   Comprobado en Safari: mismo peso (700, fuente variable cargada, sin negrita
+   sintética), distinto dibujo. iOS y Windows ignoran estas propiedades. */
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
 /* Estado pulsado en táctil. `:active` ES el pseudo-estado nativo de "pulsado",
    no hace falta inventar nada — pero por sí solo casi ningún componente cambia,
    porque el diseño solo define `hover`, y en un móvil no hay hover. Resultado:
@@ -593,22 +603,6 @@ button[aria-pressed='true'] { cursor: default; }
   font-family: var(--font-sans);
   font-size: 13px;
   font-weight: 700;
-  line-height: 16px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  font-variant-numeric: tabular-nums;
-  @media (min-width: 768px) {
-      font-size: 12px;
-  }
-}
-
-/* OVERLINE en Regular (D-370): el nombre de las cifras en una línea. El de arriba,
-   en negrita, es el de siempre. Los dos con números de ancho fijo, como en Figma:
-   al cambiar una cifra no se mueve lo que va detrás. */
-@utility typo-overline-regular {
-  font-family: var(--font-sans);
-  font-size: 13px;
-  font-weight: 400;
   line-height: 16px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -1385,7 +1379,7 @@ html::view-transition-new(mel-slider) {
    Se precarga en Layout.astro. */
 @font-face {
   font-family: 'MEL Iconos';
-  src: url('/vendor/material-symbols-sharp-v388-21/mel-iconos.woff2') format('woff2');
+  src: url('/vendor/material-symbols-sharp-v388-22/mel-iconos.woff2') format('woff2');
   font-weight: 400 500;
   font-style: normal;
   font-display: block;

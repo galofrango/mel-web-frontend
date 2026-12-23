@@ -253,6 +253,8 @@ const ARTISTAS = (nombresArtistas.length ? nombresArtistas : ['']).map(nombre =>
     texto: sinDato ? AYUDA_TEXTO : nombre,
     href: sinDato ? AYUDA_HREF : `/?search=${encodeURIComponent(nombre)}`,
     ariaLabel: sinDato ? `${AYUDA_TEXTO} Faltan los artistas` : undefined,
+    // En rojo como todos los «¿Nos ayudas?» (D-217, D-378).
+    sinDato,
   };
 });
 
@@ -382,7 +384,7 @@ import Icon from '../../components/Icon.astro';
             href="/"
             icon="x"
             type="phantom"
-            size={48}
+            size={40}
             class="cursor-pointer shrink-0"
             aria-label="Cerrar detalles de evento"
           />
@@ -394,7 +396,7 @@ import Icon from '../../components/Icon.astro';
             id="detail-share-btn"
             icon="share"
             type="phantom"
-            size={48}
+            size={40}
             class="cursor-pointer shrink-0 lg:hidden"
             aria-label="Compartir evento"
           />
@@ -628,10 +630,12 @@ import Icon from '../../components/Icon.astro';
 
             <div class="flex flex-col gap-2">
               <span id="detail-artistas-etq" class="typo-overline-bold text-mel-text-default">Artistas</span>
-              <div id="detail-artistas" class="flex flex-wrap gap-y-1 select-text">
+              <!-- Sin hueco entre filas (D-378): en Figma es texto corrido, así que las
+                   filas van a su alto de línea (28), como la descripción. -->
+              <div id="detail-artistas" class="flex flex-wrap select-text">
                 {ARTISTAS.map((a, idx) => (
                   <span class="inline-flex items-center whitespace-nowrap">
-                    <Link href={a.href} ariaLabel={a.ariaLabel} hideChevron={true}>{a.texto}</Link>
+                    <Link href={a.href} ariaLabel={a.ariaLabel} state={a.sinDato ? 'Primary' : undefined} hideChevron={true}>{a.texto}</Link>
                     {idx < ARTISTAS.length - 1 && <span class="typo-body-medium text-mel-text-subtle mr-2">,</span>}
                   </span>
                 ))}
@@ -705,6 +709,7 @@ import Icon from '../../components/Icon.astro';
         <div class="lg:col-span-5 flex justify-end text-right items-center invisible cursor-pointer pointer-fine:cursor-auto" id="nav-prev-container" data-mel-tocable>
           <TagWithLink
             label="Anterior"
+            chevron={true}
             count={prevEvent ? prevEvent.title : "Anterior"}
             alignment="Right"
             href="#"
@@ -717,6 +722,7 @@ import Icon from '../../components/Icon.astro';
         <div class="lg:col-span-5 flex justify-start text-left pl-0 lg:pl-6 items-center invisible cursor-pointer pointer-fine:cursor-auto" id="nav-next-container" data-mel-tocable>
           <TagWithLink
             label="Siguiente"
+            chevron={true}
             count={nextEvent ? nextEvent.title : "Siguiente"}
             alignment="Left"
             href="#"

@@ -18,6 +18,9 @@ interface Props {
   hideBorder?: boolean;
   reload?: boolean;
   ariaLabel?: string;
+  // Flecha al pasar el ratón (D-378): solo la navegación entre eventos
+  // (Anterior/Siguiente). Los datos de la ficha (lugar, localidad…) no la llevan.
+  chevron?: boolean;
   // Varios valores en la misma tag, cada uno con su propio enlace (D-218:
   // los promotores pueden venir separados por comas, y cada uno debe buscar
   // el suyo, no la cadena completa). Cuando se pasa, sustituye a count/href.
@@ -35,6 +38,7 @@ const {
   hideBorder = false,
   reload = false,
   ariaLabel,
+  chevron = false,
   multi
 } = Astro.props;
 
@@ -100,7 +104,7 @@ const borderClass = hideBorder ? 'px-0 py-0' : 'border-l border-mel-border-defau
         ))}
       </div>
     ) : href ? (
-      <Link alignment={alignment} href={href} state={state} reload={reload} ariaLabel={ariaLabel} expandHitArea={true} class="min-w-0 max-w-full">
+      <Link alignment={alignment} href={href} state={state} reload={reload} ariaLabel={ariaLabel} expandHitArea={true} hideChevron={!chevron} class="min-w-0 max-w-full">
         <span class="tag-count-val marquee-inner">{count}</span>
       </Link>
     ) : (

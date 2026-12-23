@@ -4,14 +4,14 @@
  * Figma (1649:25987).
  *
  * Cada icono es su NOMBRE escrito con la fuente `MEL Iconos` (global.css): la
- * fuente lo convierte en el dibujo (ligadura). Es un recorte propio de 9 KB con
- * solo los 21 iconos que usamos, servido desde nuestro dominio
- * (`public/vendor/material-symbols-sharp-v388-21/`). Para un icono nuevo hay que
+ * fuente lo convierte en el dibujo (ligadura). Es un recorte propio de 10 KB con
+ * solo los 22 iconos de la colección, servido desde nuestro dominio
+ * (`public/vendor/material-symbols-sharp-v388-22/`). Para un icono nuevo hay que
  * volver a pedir el recorte: un nombre que no está en él sale como texto.
  *
  * Tamaño = `size` en px. El grosor óptico (eje opsz) sigue al tamaño solo, y
  * el grado (GRAD −25 en oscuro) lo pone `.dark` en global.css. Como Figma:
- * Icon/32 es Medium (500); Icon/24, /20 y /16, Regular.
+ * Icon/32 e Icon/24 son Medium (500, D-379); Icon/20 y /16, Regular.
  *
  * Los nombres viejos (`x`, `chevron-left`…) se aceptan para no tocar cada
  * llamada; el resto se escribe ya con el nombre de Material.
@@ -35,7 +35,7 @@ const ALIAS: Record<string, string> = {
   'share': 'ios_share',
 };
 const nombre = ALIAS[icon] ?? icon;
-const estilo = `font-size:${size}px;${size >= 32 ? 'font-weight:500;' : ''}`;
+const estilo = `font-size:${size}px;${size >= 24 ? 'font-weight:500;' : ''}`;
 ---
 
 {icon === 'share' ? (

@@ -8883,3 +8883,75 @@ en rojo (D-217); el ejemplo de Figma pone «Unknow» en Disabled.
   fecha en Soft Brown, artistas en Subtle, descripción en Body Regular.
 - Para que la raya de los enlaces (D-376) no quede recortada en la fila de etiquetas del móvil, que
   desliza en horizontal, la fila lleva 8 px de relleno abajo compensados con margen negativo.
+
+## D-378 · Artistas en texto corrido, flechas solo entre eventos, botones de cabecera a 40
+
+**Propietario**:
+
+- **Artistas de la ficha sin hueco entre filas**: en Figma son texto corrido; con 4 px entre filas
+  (32 en vez de 28) se separaban del ritmo del resto del texto. Ahora cada fila mide su interlineado,
+  28.
+- **Sin flecha en los datos de la ficha** (lugar, localidad, organiza, diseño): la flecha al pasar el
+  ratón queda solo en la navegación entre eventos (Anterior/Siguiente). `TagWithLink` la lleva
+  apagada salvo que se pida con `chevron`.
+- **«¿Nos ayudas?» de artistas en rojo**, como en el resto de la ficha y en la tabla (D-217). Antes
+  salía en Subtle, como un artista más.
+- **Botones fantasma de las cabeceras a 40 en todos los anchos** (Figma: «Page Header», 637:49146, ya
+  a 40): el menú en móvil, la X del menú lateral (antes 48 en móvil y 40 en escritorio) y la X y
+  compartir de la ficha en móvil. El borde exterior de cada icono queda donde estaba; la X del menú
+  lateral lleva 4 px de margen arriba y abajo para seguir a la altura del icono del menú. Fuera
+  la talla `sizeLg` de `IconButton`, que ya no usa nadie.
+
+## D-379 · Pulsado de los marcadores, iconos de 24 a 500, letra como Figma en el Mac, un solo icono en Button
+
+**Propietario**:
+
+- **Marcadores y burbujas del mapa al pulsarlos en móvil**: se veían transparentes. No era Google:
+  Google les pone `role="button"` y les caía el atenuado genérico del pulsado táctil de
+  `global.css` (`opacity: 0.55`). Ahora el pulsado es el hover (rojo hover, texto claro, halo
+  rojo en las burbujas), como el resto de cajas tocables (D-299).
+- **Icon/24 pasa a Medium (500)**, como en Figma (estilo «Icon/24» y botones de 40). Icon/20 y /16
+  siguen en Regular.
+- **Suavizado de letra como Figma en el Mac** (`-webkit-font-smoothing: antialiased` en `html`): el
+  «Mapa» activo del selector parecía más negro que el Body Bold de Figma con el mismo peso (700,
+  fuente variable cargada, sin negrita sintética). Lo engordaba el suavizado por defecto de macOS,
+  sobre todo en texto claro sobre oscuro; también algo en oscuro sobre claro. Comparado en Safari
+  con y sin. iOS y Windows no lo usan.
+- **Figma, componente «Button»** (111:3929): el icono de los botones con texto era un texto suelto
+  con la propiedad «Icono» (se escribía el nombre); ahora es, como en los de solo icono, el
+  componente «Icon» de la colección, y en las 120 variantes el desplegable del icono sale en las
+  propiedades del botón. Solo se pueden poner iconos de la colección, que es lo que la web tiene. Se
+  añadió «Correo» (`mail`), que la web ya usaba en los enlaces de correo de Información y no
+  estaba en la colección. Se registraron antes los
+  iconos de los 21 botones con texto y se restauraron, y se corrigieron 20 botones sin texto que
+  decían «Buscar» en la variante pero tenían otro icono escrito a mano. Auditoría final en la página
+  de componentes: 413 de 413 con el desplegable igual que el dibujo.
+
+## D-380 · Cifras en Overline Bold y marrón suave, hover del marcador activo, Icon sin «Estilo»
+
+**Propietario**:
+
+- **Nombre de las cifras** («EVENTOS», «ARTISTAS»…) en *Overline Bold* y Soft Brown, en línea y en
+  vertical (Figma «Value for highlights», 1759:121306). Antes, Overline Regular en Subtle: no son
+  enlaces, y Overline Regular solo se usaba ahí, así que se retira el estilo
+  (`typo-overline-regular`).
+- **El marcador activo responde al ratón**: pasa a Red/Hover, solo de color. Antes se quedaba en su
+  rojo de activo y parecía que no se podía pulsar.
+- **Figma, colección «Icon»**: fuera la propiedad «Estilo», que solo tenía Material Sharp (venía de
+  cuando se probaba Lucide), y descripción al día.
+
+## D-381 · El selector de vista se queda sin resultados en escritorio; icono 3D en la colección
+
+**Propietario**:
+
+- **Sin resultados, el selector Galería/Mapa/Lista solo se va cuando ocupa su propia fila**
+  (por debajo de 1240 px), para dejar ese sitio al estado vacío. Desde 1240 comparte fila con
+  las cifras y su hueco no lo aprovecha nadie, así que se queda. Antes se iba en todas las
+  pantallas (pasaba, por ejemplo, con una búsqueda y el slider en años sin carteles).
+- **Icono «3D»** (`3d` de Material Symbols Sharp) en la colección «Icon» de Figma y en el recorte
+  de la fuente (`public/vendor/material-symbols-sharp-v388-22/`, 22 iconos). La web aún no lo
+  pinta; está para que la colección y la web tengan siempre los mismos. Fuera la carpeta de 20
+  iconos (`material-symbols-sharp-v388/`), que ya no usaba nadie.
+
+**Pendiente de decidir**: `Text/On Tinted` y `Text/On Red` valen en oscuro TINTED 950 en Figma
+y TINTED 900 en la web (D-357 eligió 900 por contraste). Hay que ver cuál manda.

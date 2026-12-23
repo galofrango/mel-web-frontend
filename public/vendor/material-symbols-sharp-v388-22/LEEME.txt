@@ -1,0 +1,13 @@
+Material Symbols Sharp (Google, licencia Apache 2.0), version v388 de Google Fonts.
+Recorte propio con SOLO los 22 iconos de la web (D-359), ejes opsz 20-48,
+wght 400-500, GRAD -25-0, FILL 0. Se sirve desde nuestro dominio: nunca enlazar
+fonts.googleapis.com (RGPD).
+
+Para añadir un icono: pedir de nuevo el recorte con la lista completa (en orden
+alfabetico) y guardarlo en una carpeta nueva con la version en el nombre:
+https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp:opsz,wght,FILL,GRAD@20..48,400..500,0,-25..0&icon_names=3d,arrow_back,arrow_downward,arrow_upward,check,chevron_left,chevron_right,clock_arrow_down,clock_arrow_up,close,dark_mode,expand_less,expand_more,ios_share,light_mode,location_on,mail,menu,search,shuffle,unfold_more,zoom_in&display=block
+(la hoja que devuelve trae la URL del .woff2 de fonts.gstatic.com).
+
+Carpeta -22: 22 iconos, con «3d» (D-381; la web aun no lo pinta, esta para
+que la coleccion de Figma y la web tengan los mismos). La carpeta -21 se puede
+borrar cuando esta este en produccion.
