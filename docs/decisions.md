@@ -9059,3 +9059,47 @@ tras cambiar el tamaño de la ventana estando en el mapa.
   tarjetas con el alto equivocado. No es cosa del servidor de pruebas: pasaba igual en producción.
 - **Arreglo**: al mostrar la galería se remiden TODAS (una lectura de ancho y solo
   escrituras; si el ancho no cambió, los altos salen iguales). Mismo caso: 0 de 32.
+
+## D-388 · Si el deslizador deja el mapa vacío, la cámara se aleja hasta los pines
+
+**Propietario**: «si estamos a un nivel de zoom y movemos el slider y no hay pines en esa
+vista, podríamos hacer zoom out para encuadrar de nuevo todos los que se puedan ver».
+
+- `vigilarMapaVacio()` en `index.astro`: tras cada repintado de marcadores que no encuadra por
+  su cuenta, espera 400 ms sin cambios y a que se suelte el deslizador; si ningún marcador cae
+  dentro de la vista, calcula el encuadre de todos con `encuadreDelGrupo` (D-385: márgenes para
+  las cabezas y el panel del local) y viaja con `smoothZoomTo`. Solo se aleja: si caben al
+  zoom de ahora, solo se desplaza. Vale también para la búsqueda.
+- Medido: Valdepiélago a zoom 14, deslizador hasta 2006 → 0 pines a la vista; a los 400 ms la
+  cámara va a 9,7 y quedan los 19, ninguno cortado.
+
+## D-389 · Deslizador: un tirador empuja al otro, vibra en Android y se oculta en horizontal
+
+Lo que quedaba de la tanda del deslizador (ideas del propietario del 22 y 23/12).
+
+- **Empujar** (`TimeSlider.astro`): al llegar al año del otro tirador, el que se arrastra se
+  lo lleva por delante y avanzan juntos, año a año. Antes se quedaba clavado. Al soltar, los
+  dos se ajustan a su año. Probado en los dos sentidos: de 2000 hasta pasar 2026 → 2026-2026;
+  el de 2026 hacia atrás → 2006-2006. Juntos quedan espalda con espalda.
+- **Vibración**: `navigator.vibrate(8)` por cada año que cambia, solo arrastrando con el dedo.
+  Solo Android: Safari de iPhone no tiene esa función y no hay alternativa en una web.
+  Comprobado con un arrastre táctil simulado: seis años, seis toques.
+- **Móvil en horizontal**: fuera las cifras y el deslizador
+  (`(orientation: landscape) and (max-height: 500px) and (pointer: coarse)`); las pestañas se
+  quedan. Bloquear el giro no se puede: `screen.orientation.lock` solo funciona a pantalla
+  completa o en una app instalada, y el manifiesto abre la web como página (`display: browser`).
+
+## D-390 · El nombre del pueblo se va cuando su pin entra en un grupo
+
+**Propietario**: «el nombre del pueblo debería desaparecer si el pin se va… a veces el nombre y
+la formación de clusters van por separado».
+
+- `pueblosSegunGrupos()` en `index.astro`, llamada al repintar y en cada `clusteringend`: de
+  cada grupo del mapa (un pin suelto también es un grupo, de uno) solo se ve el nombre del pueblo
+  con más eventos dentro. Valdepiélago ya no asoma junto al grupo de León; León sigue bajo su
+  grupo. El pueblo del panel abierto se ve siempre.
+- De los pueblos de un grupo gana el que tiene su nombre más cerca de la burbuja, no el de más
+  eventos: con eso, Mansilla y Santa Olaja juntos enseñaban «Santa Olaja» a 20 km y Mansilla no
+  salía (lo vio el propietario con Astorga y Mansilla).
+- Medido en Safari: zoom 10, 17 grupos y los 16 nombres; zoom 9, 12 grupos con Mansilla bajo el
+  suyo; zoom 8, 6 grupos y 6 nombres.

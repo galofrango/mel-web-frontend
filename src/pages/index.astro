@@ -836,6 +836,29 @@ const cifras = {
     position: relative;
   }
 
+  /* PRUEBA (no aprobada): galería «apilada», carteles girados que se pisan.
+     Solo con ?galeria=apilada. Usa `rotate`, `scale` y `translate` sueltos,
+     que se suman al `transform` de la tarjeta sin quitárselo: los vuelos del
+     deslizador, las entradas y el paso a la ficha siguen igual.
+     ponytail: el giro sale de la posición (nth-child), así que al filtrar cada
+     cartel cambia de giro; si se queda, el giro iría ligado a su id. */
+  /* Ronda 2: lo del móvil era lo bueno. Los giros, el aumento y los
+     desplazamientos se miden en píxeles de pantalla, y una tarjeta de
+     escritorio es el doble de grande: con los mismos grados se pisaba el
+     doble y se salía de su hueco. `--g` los reduce según el ancho, y el
+     aumento baja de 1,16 a 1,05. Sin cambios al pasar el ratón. */
+  #gallery-grid.apilada { --g: 1; --e: 1.16; padding-top: 16px; }
+  @media (min-width: 768px) { #gallery-grid.apilada { --g: .6; --e: 1.08; } }
+  @media (min-width: 1024px) { #gallery-grid.apilada { --g: .45; --e: 1.05; padding-top: 8px; } }
+  #gallery-grid.apilada .gallery-item { scale: var(--e); box-shadow: var(--mel-shadow-md, 0 6px 18px rgb(0 0 0 / .18)) !important; }
+  #gallery-grid.apilada .gallery-item:nth-child(7n+1) { rotate: calc(var(--g) * -5deg); translate: calc(var(--g) * 6px) 0; }
+  #gallery-grid.apilada .gallery-item:nth-child(7n+2) { rotate: calc(var(--g) * 3.5deg); translate: calc(var(--g) * -8px) calc(var(--g) * 10px); }
+  #gallery-grid.apilada .gallery-item:nth-child(7n+3) { rotate: calc(var(--g) * -2deg); translate: calc(var(--g) * 4px) calc(var(--g) * -6px); }
+  #gallery-grid.apilada .gallery-item:nth-child(7n+4) { rotate: calc(var(--g) * 6deg); translate: calc(var(--g) * -4px) calc(var(--g) * 4px); }
+  #gallery-grid.apilada .gallery-item:nth-child(7n+5) { rotate: calc(var(--g) * -3.5deg); translate: calc(var(--g) * 10px) calc(var(--g) * 8px); }
+  #gallery-grid.apilada .gallery-item:nth-child(7n+6) { rotate: calc(var(--g) * 2deg); translate: calc(var(--g) * -6px) calc(var(--g) * -4px); }
+  #gallery-grid.apilada .gallery-item:nth-child(7n+7) { rotate: calc(var(--g) * -6.5deg); translate: calc(var(--g) * 2px) calc(var(--g) * 6px); }
+
   .gallery-item {
     align-self: start;
     /* Sin selección (D-322): una tarjeta no es texto que copiar. Pulsando y
@@ -1243,6 +1266,17 @@ const cifras = {
        centro, temblaba de lado a lado. */
     font-variant-numeric: tabular-nums;
     transition: color 0.15s ease-out;
+  }
+
+  /* Móvil en horizontal (D-389): fuera las cifras y el deslizador, para dejar
+     a la galería, el mapa y la lista la poca altura que queda. Solo con
+     pantalla táctil, para no tocar una ventana de ordenador baja y ancha. Las
+     pestañas de vista se quedan. Una web normal no puede impedir que el
+     teléfono gire (`screen.orientation.lock` solo vale a pantalla completa o
+     instalada como app, y el manifiesto abre la web como página). */
+  @media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+    #home-highlights-tags,
+    #franja-slider { display: none; }
   }
 
   /* Nombres de los pueblos, nuestros (D-386): Google ya no pinta los suyos
@@ -5073,6 +5107,7 @@ const cifras = {
       });
       googleMapClusterer.addListener('clusteringend', () => {
         agrupando = false;
+        pueblosSegunGrupos();
         const retenidos = [...quitarAlAcabar];
         quitarAlAcabar.clear();
         const plegados = new Set();
@@ -6010,8 +6045,17 @@ const cifras = {
       ajustar();
     }
     const sitios = sitiosDeLosPueblos();
-    const aLaVista = new Set(eventos.filter(e => parseCoords(e.coordenadas)).map(claveDePueblo));
-    marcadoresPueblo.forEach((m, clave) => { if (!aLaVista.has(clave)) m.map = null; });
+    puebloDeLocal = new Map();
+    eventos.forEach(e => {
+      const c = parseCoords(e.coordenadas);
+      if (!c || !claveDePueblo(e)) return;
+      const loc = `${c[0].toFixed(4)},${c[1].toFixed(4)}`;
+      const x = puebloDeLocal.get(loc) || { clave: claveDePueblo(e), n: 0 };
+      x.n++;
+      puebloDeLocal.set(loc, x);
+    });
+    const aLaVista = new Set([...puebloDeLocal.values()].map(x => x.clave));
+    pueblosFiltrados = aLaVista;
     aLaVista.forEach(clave => {
       const pueblo = sitios.get(clave);
       if (!pueblo) return;
@@ -6029,8 +6073,76 @@ const cifras = {
         });
         marcadoresPueblo.set(clave, m);
       }
-      if (m.map !== googleMap) m.map = googleMap;
     });
+    pueblosSegunGrupos();
+  }
+
+  // Qué nombres se ven según los grupos del mapa (D-386): el de cada pin
+  // suelto y, en cada grupo, solo el del pueblo con más eventos dentro. Así el
+  // nombre se va con su pin también cuando el pin se mete en un grupo
+  // (Valdepiélago dentro del «+46» de León), y León sigue bajo su grupo. Lo
+  // llaman el repintado y el fin de cada agrupado (`clusteringend`).
+  let puebloDeLocal = new Map();
+  let pueblosFiltrados = new Set();
+  function pueblosSegunGrupos() {
+    if (!googleMap || !marcadoresPueblo.size) return;
+    const grupos = googleMapClusterer?.clusters || [];
+    let visibles = null;
+    if (grupos.length) {
+      visibles = new Set();
+      const sitios = sitiosDeLosPueblos();
+      grupos.forEach(g => {
+        const claves = new Set();
+        (g.markers || []).forEach(m => {
+          const x = puebloDeLocal.get(m.melLocKey);
+          if (x) claves.add(x.clave);
+        });
+        // El del pueblo cuyo nombre queda más cerca de la burbuja: con el de
+        // más eventos, un grupo de Mansilla y Santa Olaja enseñaba «Santa
+        // Olaja» a 20 km de la burbuja, y Mansilla no salía.
+        const p = g.position;
+        const lat = p && (typeof p.lat === 'function' ? p.lat() : p.lat);
+        const lng = p && (typeof p.lng === 'function' ? p.lng() : p.lng);
+        const k = Math.cos((lat || 42.6) * Math.PI / 180);
+        let mejor = null;
+        claves.forEach(clave => {
+          const c = sitios.get(clave)?.coords;
+          const d = c && lat != null ? (c[0] - lat) ** 2 + ((c[1] - lng) * k) ** 2 : 0;
+          if (!mejor || d < mejor[1]) mejor = [clave, d];
+        });
+        if (mejor) visibles.add(mejor[0]);
+      });
+      const activo = activeSidePanelKey && puebloDeLocal.get(activeSidePanelKey);
+      if (activo) visibles.add(activo.clave);
+    }
+    marcadoresPueblo.forEach((m, clave) => {
+      const ver = pueblosFiltrados.has(clave) && (!visibles || visibles.has(clave));
+      if (ver && m.map !== googleMap) m.map = googleMap;
+      else if (!ver && m.map) m.map = null;
+    });
+  }
+
+  // Si el deslizador (o la búsqueda) deja la vista sin ningún pin, la cámara
+  // se aleja, suave, hasta encuadrar los que quedan (D-388). Solo se aleja:
+  // si caben al zoom de ahora, solo se desplaza. Espera a que se suelte el
+  // deslizador y a que pase un momento sin cambios, para no saltar a mitad de
+  // un arrastre ni en cada año que se pisa.
+  let temporizadorMapaVacio = null;
+  function vigilarMapaVacio() {
+    clearTimeout(temporizadorMapaVacio);
+    temporizadorMapaVacio = setTimeout(() => {
+      const vista = document.getElementById('view-mapa');
+      if (!googleMap || !vista || vista.classList.contains('hidden')) return;
+      if (document.getElementById('slider-track-wrapper')?.classList.contains('dragging')) return vigilarMapaVacio();
+      const limites = googleMap.getBounds();
+      const conSitio = mapMarkers.filter(m => m.position);
+      if (!limites || !conSitio.length || conSitio.some(m => limites.contains(m.position))) return;
+      const todos = new google.maps.LatLngBounds();
+      conSitio.forEach(m => todos.extend(m.position));
+      const zActual = googleMap.getZoom();
+      const { zoom, centro } = encuadreDelGrupo(conSitio, 3, zActual, todos.getCenter());
+      smoothZoomTo(zoom, centro);
+    }, 400);
   }
 
   function updateMapMarkers(shouldFitBounds = true) {
@@ -6455,6 +6567,7 @@ const cifras = {
     if (shouldFitBounds && !camaraColocada && !camaraQueRespetar && mapContainer && !mapContainer.classList.contains('hidden')) {
       fitMapToMarkers();
     }
+    else if (!camaraColocada && !camaraQueRespetar) vigilarMapaVacio();
 
     camaraRecuperadaEnEsteMapa = false;   // ya la ha consumido quien tenía que consumirla
   }
@@ -6463,6 +6576,11 @@ const cifras = {
   // initHomePage — re-runs on every astro:page-load
   // -------------------------------------------------------
   function initHomePage() {
+    // PRUEBA, ver CSS. La pestaña lo recuerda: la ficha y la vuelta pierden el
+    // parámetro. `?galeria=normal` lo quita.
+    { const g = new URLSearchParams(location.search).get('galeria');
+      if (g) sessionStorage.setItem('mel-galeria', g);
+      if (sessionStorage.getItem('mel-galeria') === 'apilada') document.getElementById('gallery-grid')?.classList.add('apilada'); }
     // astro:page-load también dispara en OTRAS páginas tras una navegación
     // suave: los listeners viven en `document` y sobreviven al salto, aunque
     // el script de esta página ya no se vuelva a evaluar. Casi todo lo de

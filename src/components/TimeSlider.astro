@@ -307,19 +307,26 @@ const { min = 2004, max = 2019 } = Astro.props;
       }
 
       const { MIN_YEAR, RANGE } = getBounds();
+      const anio = (p) => String(Math.round((p / 100) * RANGE + MIN_YEAR));
+      const antes = sliderMin.value + '-' + sliderMax.value;
+      // Un tirador EMPUJA al otro (idea del propietario): al llegar al año del
+      // otro, en vez de pararse, se lo lleva por delante y los dos avanzan
+      // juntos, año a año. Antes se quedaba clavado en el otro.
       if (isDraggingMin) {
-        // Clamp: never exceed maxPct
-        minPct = Math.min(pct, maxPct);
-        const yearVal = Math.round((minPct / 100) * RANGE + MIN_YEAR);
-        sliderMin.value = String(yearVal);
+        minPct = pct;
+        if (minPct > maxPct) { maxPct = minPct; sliderMax.value = anio(maxPct); }
+        sliderMin.value = anio(minPct);
         sliderMin.dispatchEvent(new Event('input', { bubbles: true }));
       } else if (isDraggingMax) {
-        // Clamp: never go below minPct
-        maxPct = Math.max(pct, minPct);
-        const yearVal = Math.round((maxPct / 100) * RANGE + MIN_YEAR);
-        sliderMax.value = String(yearVal);
+        maxPct = pct;
+        if (maxPct < minPct) { minPct = maxPct; sliderMin.value = anio(minPct); }
+        sliderMax.value = anio(maxPct);
         sliderMax.dispatchEvent(new Event('input', { bubbles: true }));
       }
+      // Un toque de vibración por cada año que se cruza, solo con el dedo.
+      // `navigator.vibrate` existe en Android (Chrome, Firefox); Safari de
+      // iPhone no lo tiene y el `if` lo deja fuera sin más.
+      if (isTouchDrag && navigator.vibrate && antes !== sliderMin.value + '-' + sliderMax.value) navigator.vibrate(8);
       render();
     }, { signal: sig });
 
@@ -333,25 +340,23 @@ const { min = 2004, max = 2019 } = Astro.props;
     // fighting is the other half of the "trembling" symptom.
     const endDrag = () => {
       const { MIN_YEAR, RANGE } = getBounds();
-      if (isDraggingMin) {
-        isDraggingMin = false;
-        setDraggingClass(false);
-        justFinishedDrag = true;
-        const yearVal = Math.round((minPct / 100) * RANGE + MIN_YEAR);
-        minPct = ((yearVal - MIN_YEAR) / RANGE) * 100;
-        sliderMin.value = String(yearVal);
-        sliderMin.dispatchEvent(new Event('change', { bubbles: true }));
-      } else if (isDraggingMax) {
-        isDraggingMax = false;
-        setDraggingClass(false);
-        justFinishedDrag = true;
-        const yearVal = Math.round((maxPct / 100) * RANGE + MIN_YEAR);
-        maxPct = ((yearVal - MIN_YEAR) / RANGE) * 100;
-        sliderMax.value = String(yearVal);
-        sliderMax.dispatchEvent(new Event('change', { bubbles: true }));
-      } else {
-        return;
-      }
+      if (!isDraggingMin && !isDraggingMax) return;
+      // Los dos se ajustan a su año al soltar: el empujado también se movió.
+      const ajustar = (p) => {
+        const yearVal = Math.round((p / 100) * RANGE + MIN_YEAR);
+        return [((yearVal - MIN_YEAR) / RANGE) * 100, String(yearVal)];
+      };
+      let v1, v2;
+      [minPct, v1] = ajustar(minPct);
+      [maxPct, v2] = ajustar(maxPct);
+      sliderMin.value = v1;
+      sliderMax.value = v2;
+      const soltado = isDraggingMin ? sliderMin : sliderMax;
+      isDraggingMin = false;
+      isDraggingMax = false;
+      setDraggingClass(false);
+      justFinishedDrag = true;
+      soltado.dispatchEvent(new Event('change', { bubbles: true }));
       if (activeHandle !== null && activePointerId !== null) {
         try { activeHandle.releasePointerCapture(activePointerId); } catch (err) {}
       }
