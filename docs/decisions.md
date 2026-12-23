@@ -8953,5 +8953,109 @@ en rojo (D-217); el ejemplo de Figma pone «Unknow» en Disabled.
   pinta; está para que la colección y la web tengan siempre los mismos. Fuera la carpeta de 20
   iconos (`material-symbols-sharp-v388/`), que ya no usaba nadie.
 
-**Pendiente de decidir**: `Text/On Tinted` y `Text/On Red` valen en oscuro TINTED 950 en Figma
-y TINTED 900 en la web (D-357 eligió 900 por contraste). Hay que ver cuál manda.
+
+## D-382 · Fechas de la tabla en Body Medium; texto sobre tinted y rojo en oscuro, TINTED 950
+
+**Propietario**:
+
+- **La fecha de la tabla de la Lista (escritorio) pasa de Caption Medium a Body Medium**, el
+  mismo tamaño que el resto de celdas (16 px). Caption no tiene la gama de pesos de Body (falta
+  Caption Bold), así que la tabla entera va en Body. Sigue en marrón suave. La tarjeta de la lista
+  móvil es otro componente y no cambia. Cabe en su columna de 136 px.
+- **`text-on-tinted` y `text-on-red` en oscuro, TINTED 950** como en Figma (eran TINTED 900).
+  D-357 eligió texto oscuro sobre esos rellenos porque el claro no se leía; entre 900 y 950 no se
+  comparó, y el 950 contrasta algo más.
+- Roadmap limpio: fuera lo ya hecho (botón de ordenar en móvil, vuelta al panel del local,
+  galería sin reconstruir al filtrar) y lo caducado que el propietario descartó.
+
+## D-383 · Mapa oscuro con el fondo de la página; los grupos se abren de un toque
+
+**Propietario**:
+
+- **Fondo del mapa oscuro en TINTED 950** (`#181012`), el mismo que la página. Se cambió en
+  la consola de Google, no en el código: estilo «MEL Dark V1» (`1c4216d35fe35027a5243264`),
+  `natural.base` y `natural.land` (eran `#190609`, el LE 950 de antes de D-357), y el borde de
+  los nombres de barrio (`political.neighborhood`), que usaba ese mismo color. Publicado el
+  23/12/2026. Medido en Safari: mapa y página dan el mismo color.
+- **Un toque en un grupo lo abre** (`zoomQueAbreElGrupo` en `index.astro`). Antes cada toque
+  acercaba 3 niveles fijos, y algunos grupos necesitaban más: las dos de Mansilla, vistas a
+  zoom 10, no se separan hasta el 17 (tres toques); las de Astorga, desde el 9, hasta el 13 (dos).
+  Ahora se acerca al menos esos 3 y, si hace falta, hasta el zoom en que el agrupador
+  (supercluster) parte el grupo. Comprobado con las dos: se abren a la primera.
+
+## D-384 · La cámara del mapa lleva el destino en línea recta por la pantalla
+
+**Propietario**: tras D-383 los grupos difíciles se abrían, pero «hacen un viaje bastante
+violento, como de zoom y luego curva… se salen del mapa y luego vuelven».
+
+- **Causa, medida**: `smoothZoomTo` movía el centro en línea recta en grados mientras el zoom
+  crecía. Con saltos grandes (de 10 a 17 en Mansilla) el grupo pasaba de estar a 169 px del
+  centro a 1642 px —fuera de un mapa de 696 de ancho— y volvía.
+- **Ahora** la distancia del destino al centro, en píxeles de pantalla, baja de la inicial a 0
+  con la misma curva de siempre, y el centro de cada fotograma se calcula hacia atrás desde ahí
+  (proyección de Google). Medido: Mansilla 169 → 0 y Astorga 149 → 0 sin pasarse nunca. Vale
+  para todos los viajes de cámara que usan `smoothZoomTo` (grupos, búsqueda, panel del local).
+- Los saltos de más de 3 niveles duran 100 ms más por nivel (de 10 a 17: 950 ms en vez de 550).
+
+## D-385 · Al abrir un grupo, todos sus locales quedan a la vista
+
+**Propietario**: «Cuidado de no dejar fuera del campo visible… ninguno de los marcadores que
+formaban parte del cluster al abrirlo. Por ejemplo, tropicana y hat trick… con el panel del
+mapa abierto, al abrirse deja a tropicana debajo del panel».
+
+- **Ahora** (`encuadreDelGrupo` en `index.astro`): el toque calcula la caja de los locales del
+  grupo y elige zoom y centro para que quepan en el hueco libre del mapa, con margen para la
+  cabeza de los marcadores (110 px a los lados, 70 arriba, 30 abajo). Si el panel del local
+  tapa parte del mapa, ese trozo no cuenta.
+- El zoom va del que abre el grupo (D-383) al que deja caber a todos, con tope de 3 niveles
+  más que el actual (o el que abre, si es mayor) y 20. Si no caben ni al mínimo, se centra.
+- **Móvil y tableta**: el panel ocupa toda la pantalla, así que no se cuenta (si se contase,
+  no quedaría hueco y el grupo no se abriría). Regla: solo cuenta si deja libres más de 200 px
+  de alto o 300 de ancho.
+- Medido con el panel de Acuario abierto (1440 × 900): grupos de 2, 13, 25 y 27 locales,
+  ninguno fuera y todos se abren. En móvil (390 de ancho), grupos de 2 a 29, igual.
+
+## D-386 · Los nombres de pueblo del mapa son nuestros, no de Google
+
+**Propietario**: «Vamos a probar a dejar solo nuestra capa de pueblos. Si echamos en falta
+alguno, vemos si podemos volver a meter la capa de google con menos densidad… Me gusta porque
+es una forma casi de recortar sobre el mapa».
+
+- **Nuestra capa** (`pintarPueblos` en `index.astro`): un nombre por localidad de la hoja
+  (columna `localidad`), colgado del local con más eventos de ese pueblo. Reglas del mapa 2.0
+  (`_material/mapa-3d/NOTAS-mapa-3d.md`): todos del mismo tamaño, León incluida
+  (`typo-caption-medium`); debajo del punto, para que el pico del marcador no lo cruce; borde
+  del color del fondo (`--mel-surface-close`) para leerse sobre las calles; sin clic.
+- **Si se va el pin, se va el nombre** (propietario, tras probar la primera versión, que usaba
+  todos los años): sale con los eventos que dejan el deslizador y la búsqueda. Se reutiliza un
+  marcador por pueblo, porque el deslizador repinta en cada paso. Medido: hasta 2002, 5 pueblos
+  de 16; buscando «ponferrada», solo Ponferrada. Un pueblo nuevo sale solo en cuanto la hoja
+  tiene un cartel allí.
+- **El sitio no se mueve** (propietario: «León se mueve al tocar el slider desde un zoom
+  bajo»): qué pueblos salen lo deciden los eventos filtrados, pero dónde va cada nombre se
+  calcula con todos los años. Con el local más fuerte de cada rango, León saltaba de un local a
+  otro. Medido con cuatro rangos: León siempre en el mismo píxel, bajo el grupo de 28.
+- No se pueden seleccionar (`user-select: none`): al arrastrar sobre el mapa se marcaban.
+- Si dos chocan, Google enseña el del pueblo con más eventos (`zIndex` y
+  `OPTIONAL_AND_HIDES_LOWER_PRIORITY`). Van siempre por debajo de los marcadores.
+- Se ocultan desde el zoom 16, cuando salen los nombres de calle.
+- **En Google** (consola, estilos «MEL Light V1» y «MEL Dark V1»): etiquetas de
+  `political.city` y `political.sublocality` ocultas; `political.neighborhood` (barrios como La
+  Palomera o Puente Castro) sigue visible. Ojo: el identificador es `political.city`, no
+  `political.locality`; la consola borra en silencio los que no conoce.
+  Publicados los dos estilos el 23/12; comprobado en Chromium y Safari que solo quedan los
+  nuestros. Los barrios se quedan de momento (decisión del propietario).
+- **Volver atrás**: en los dos estilos, quitar esas tres entradas del JSON (o «Historial de
+  versiones») y publicar; en el código, borrar `pintarPueblos`, su llamada y `.mel-pueblo`.
+
+## D-387 · La galería se remide entera al volver a ella
+
+**Propietario** (con captura): al volver a la galería desde el mapa, «con todo el grid roto»,
+tras cambiar el tamaño de la ventana estando en el mapa.
+
+- **Causa, reproducida**: con la galería oculta, el oyente de `resize` lee un ancho de columna
+  de 0 y `__melSizeGalleryCard` no toca nada. Al volver, solo se remedían las tarjetas `.unsized`,
+  y estas ya estaban medidas, con el ancho viejo. De 1440 a 1100 de ancho en el mapa: 32 de 32
+  tarjetas con el alto equivocado. No es cosa del servidor de pruebas: pasaba igual en producción.
+- **Arreglo**: al mostrar la galería se remiden TODAS (una lectura de ancho y solo
+  escrituras; si el ancho no cambió, los altos salen iguales). Mismo caso: 0 de 32.

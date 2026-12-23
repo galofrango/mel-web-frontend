@@ -1245,6 +1245,25 @@ const cifras = {
     transition: color 0.15s ease-out;
   }
 
+  /* Nombres de los pueblos, nuestros (D-386): Google ya no pinta los suyos
+     (estilos «MEL Light/Dark V1», `political.locality`). Reglas del mapa 2.0:
+     todos del mismo tamaño, debajo de su punto —el pico del marcador llega
+     desde arriba y así no lo cruza—, con un borde del color del fondo para
+     leerse sobre las calles, y fuera desde el zoom 16, cuando salen los
+     nombres de calle. No se pulsan. */
+  .mel-pueblo {
+    transform: translateY(calc(100% + 6px));
+    color: var(--mel-text-default);
+    white-space: nowrap;
+    pointer-events: none;
+    /* Sin esto, al arrastrar sobre el mapa se seleccionaban (propietario). */
+    -webkit-user-select: none;
+    user-select: none;
+    paint-order: stroke fill;
+    -webkit-text-stroke: 4px var(--mel-surface-close);
+  }
+  #map-container.pueblos-ocultos .mel-pueblo { display: none; }
+
   /* Se trunca SOLO el nombre; el contador va aparte y siempre se ve entero
      (`Sala Retrovisor (12)` → `Sala Retro… (12)`, nunca `Sala Retrovisor (…`).
      Por eso son dos elementos y no uno con ellipsis: con un solo nodo, lo
@@ -4069,7 +4088,7 @@ const cifras = {
               <!-- Sin marquee ni elipsis: la fecha es el dato de referencia de
                    la fila y tiene que leerse SIEMPRE entera. Su columna está
                    dimensionada para que quepa (ver el colgroup). -->
-              <td class="border-l border-r border-mel-border-default bg-mel-surface-close px-4 py-2 typo-caption-medium text-mel-text-soft-brown whitespace-nowrap">
+              <td class="border-l border-r border-mel-border-default bg-mel-surface-close px-4 py-2 typo-body-medium text-mel-text-soft-brown whitespace-nowrap">
                 ${escHtml(formattedDate)}
               </td>
               <td class="border-l border-r border-mel-border-default bg-mel-surface-close px-4 py-2 typo-body-medium text-mel-text-subtle marquee-cell min-w-[136px]">
@@ -4427,14 +4446,18 @@ const cifras = {
     // "unsized" (placeholder de ~300px). Como el grid no recorta la caja a
     // su área reservada (align-self:start), una imagen real más alta que
     // ese placeholder se solapa con la fila siguiente. Al volver a mostrar
-    // la galería, remide solo las que se quedaron a medias.
+    // la galería, las remide.
+    //
+    // Y no solo esas (D-387): si la ventana cambia de tamaño con la galería
+    // oculta, el oyente de `resize` lee un ancho de 0 y no toca nada, así que
+    // TODAS se quedan con el alto del ancho viejo y la rejilla sale con
+    // huecos (el propietario lo vio volviendo del mapa). Remedirlas todas
+    // cuesta una lectura de ancho y solo escrituras; si el ancho no cambió,
+    // el alto sale igual y no se mueve nada.
     if (viewName === 'galería') {
-      const unsizedCards = document.querySelectorAll('#gallery-grid .gallery-item.unsized');
-      if (unsizedCards.length > 0) {
-        const anyCard = document.querySelector('#gallery-grid .gallery-item');
-        const colWidth = anyCard ? anyCard.clientWidth : 0;
-        unsizedCards.forEach(card => sizeGalleryCard(card, colWidth));
-      }
+      const cards = document.querySelectorAll('#gallery-grid .gallery-item');
+      const colWidth = cards[0] ? cards[0].clientWidth : 0;
+      cards.forEach(card => sizeGalleryCard(card, colWidth));
     }
 
     // Mismo problema que el de arriba, y por el mismo motivo (D-233): la
@@ -4919,7 +4942,17 @@ const cifras = {
         // instant panTo beforehand) so the cluster gradually drifts toward
         // the center as it zooms in and breaks apart, rather than jumping
         // to its final position first.
-        smoothZoomTo(Math.min(Math.round(googleMap.getZoom()) + 3, 20), ancla);
+        // Al menos esos +3, pero si el grupo no se abre hasta más cerca, hasta
+        // ahí (D-383): las dos de Mansilla, vistas a zoom 10, no se separan
+        // hasta el 17 y pedían tres toques; las de Astorga, dos. El zoom en
+        // que se abre lo sabe el propio agrupador (supercluster).
+        // Y sin pasar del zoom en que todos caben en la vista, si con eso el
+        // grupo ya se abre (D-385).
+        const zActual = Math.round(googleMap.getZoom());
+        const zAbre = zoomQueAbreElGrupo(markers, zActual);
+        const zMax = Math.min(Math.max(zActual + 3, zAbre ?? 0), 20);
+        const { zoom, centro } = encuadreDelGrupo(markers, zAbre ?? zActual + 1, zMax, ancla);
+        smoothZoomTo(zoom, centro);
       });
 
       return clusterMarker;
@@ -5720,6 +5753,66 @@ const cifras = {
     if (zoomAnimFrame) cancelAnimationFrame(zoomAnimFrame);
     zoomAnimFrame = null;
   }
+  // Zoom y centro para abrir un grupo sin dejar a ninguno de sus miembros
+  // fuera de la vista (D-385). El zoom, el que los deja caber sin bajar del
+  // que abre el grupo; el centro, el ancla, y la cámara se corre solo lo
+  // justo. Pasaba con Tropicana y Hat Trick: al abrir su «+2» con el panel del
+  // local abierto, Tropicana caía tras el borde derecho del mapa, bajo el
+  // panel. Cuenta como no visible lo que tape el panel (en móvil, el de abajo)
+  // y deja sitio para la etiqueta, que crece hacia arriba y a los lados.
+  function encuadreDelGrupo(markers, zMin, zMax, ancla) {
+    const proj = googleMap.getProjection();
+    const caja = document.getElementById('map-container');
+    if (!proj || !caja || !markers?.length) return { zoom: zMax, centro: ancla };
+    const rc = caja.getBoundingClientRect();
+    const margen = { izq: 110, der: 110, arr: 70, aba: 30 };
+    const panel = document.getElementById('map-side-panel');
+    if (panel?.classList.contains('side-panel-open')) {
+      const rp = panel.getBoundingClientRect();
+      const solapaAncho = Math.min(rc.right, rp.right) - Math.max(rc.left, rp.left);
+      const solapaAlto = Math.min(rc.bottom, rp.bottom) - Math.max(rc.top, rp.top);
+      // Si lo tapa casi todo (la hoja del móvil abierta entera), no se cuenta.
+      if (solapaAncho > 0 && solapaAlto > 0) {
+        if (solapaAncho >= rc.width - 1) { if (rc.height - solapaAlto > 200) margen.aba += solapaAlto; }   // hoja de abajo
+        else if (rc.width - solapaAncho > 300) margen.der += solapaAncho;                                  // panel lateral
+      }
+    }
+    const mundo = p => proj.fromLatLngToPoint(p instanceof google.maps.LatLng ? p : new google.maps.LatLng(p.lat, p.lng));
+    const c = mundo(ancla);
+    const ws = markers.filter(m => m.position).map(m => mundo(m.position));
+    if (!ws.length) return { zoom: zMax, centro: ancla };
+    // Zoom al que la caja de los miembros cabe en el hueco, entre zMin y zMax.
+    const anchoMundo = Math.max(...ws.map(w => w.x)) - Math.min(...ws.map(w => w.x)) || 1e-9;
+    const altoMundo = Math.max(...ws.map(w => w.y)) - Math.min(...ws.map(w => w.y)) || 1e-9;
+    const zCabe = Math.min(
+      Math.log2((rc.width - margen.izq - margen.der) / anchoMundo),
+      Math.log2((rc.height - margen.arr - margen.aba) / altoMundo),
+    );
+    const z = Number.isFinite(zCabe) ? Math.max(zMin, Math.min(zMax, zCabe)) : zMax;
+    const escala = 2 ** z;
+    // Píxeles de cada miembro respecto al centro de la caja, con la cámara en el ancla.
+    const px = ws.map(w => ({ x: (w.x - c.x) * escala, y: (w.y - c.y) * escala }));
+    const lim = { izq: -rc.width / 2 + margen.izq, der: rc.width / 2 - margen.der, arr: -rc.height / 2 + margen.arr, aba: rc.height / 2 - margen.aba };
+    // Por eje: si cabe, desplazamiento mínimo para meterlos; si no, centrados en el hueco.
+    const correr = (min, max, a, b) => (max - min > b - a) ? (a + b) / 2 - (min + max) / 2 : Math.min(0, b - max) + Math.max(0, a - min);
+    const dx = correr(Math.min(...px.map(p => p.x)), Math.max(...px.map(p => p.x)), lim.izq, lim.der);
+    const dy = correr(Math.min(...px.map(p => p.y)), Math.max(...px.map(p => p.y)), lim.arr, lim.aba);
+    // Mover los puntos dx a la derecha = mover la cámara dx a la izquierda.
+    const centro = (dx || dy) ? proj.fromPointToLatLng(new google.maps.Point(c.x - dx / escala, c.y - dy / escala)) : ancla;
+    return { zoom: z, centro };
+  }
+
+  // Zoom en el que el grupo que contiene estos marcadores se parte en dos o
+  // más (D-383). La librería no guarda el id de supercluster en el grupo, así
+  // que se busca el grupo de este zoom que tiene al primero de sus miembros.
+  function zoomQueAbreElGrupo(markers, z) {
+    const sc = googleMapClusterer?.algorithm?.superCluster;
+    if (!sc || !markers?.length) return null;
+    const grupo = sc.getClusters([-180, -90, 180, 90], z).find(f => f.properties.cluster
+      && sc.getLeaves(f.properties.cluster_id, Infinity).some(h => h.properties.marker === markers[0]));
+    return grupo ? sc.getClusterExpansionZoom(grupo.properties.cluster_id) : null;
+  }
+
   function smoothZoomTo(targetZoom, targetCenter, duration = 550) {
     if (zoomAnimFrame) cancelAnimationFrame(zoomAnimFrame);
     const startZoom = googleMap.getZoom();
@@ -5737,13 +5830,35 @@ const cifras = {
     const startTime = performance.now();
     const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2); // ease-in-out-cubic — softer landing than the quad curve used before
 
+    // El destino viaja en línea recta por la PANTALLA hasta el centro (D-384).
+    // Antes se interpolaba el centro en grados a la vez que crecía el zoom, y
+    // con saltos grandes (de 10 a 17 al abrir el grupo de Mansilla) el destino
+    // salía disparado: medido, de 169 px del centro a 1642, fuera del mapa, y
+    // vuelta. Ahora su distancia al centro en píxeles va de la inicial a 0, y
+    // el centro de cada fotograma se calcula hacia atrás desde ahí.
+    const proj = googleMap.getProjection();
+    const mundo = ll => proj.fromLatLngToPoint(new google.maps.LatLng(ll.lat, ll.lng));
+    const destino = proj && mundo(endCenter);
+    const inicio = proj && mundo(startCenter);
+    const desfase0 = proj && { x: (destino.x - inicio.x) * 2 ** startZoom, y: (destino.y - inicio.y) * 2 ** startZoom };
+    // Un salto grande necesita algo más de tiempo para leerse.
+    duration += Math.max(0, Math.abs(zoomDelta) - 3) * 100;
+
     const step = (now) => {
       const t = Math.min(1, (now - startTime) / duration);
       const e = ease(t);
-      googleMap.moveCamera({
-        center: { lat: startCenter.lat + centerDelta.lat * e, lng: startCenter.lng + centerDelta.lng * e },
-        zoom: startZoom + zoomDelta * e,
-      });
+      const zoom = startZoom + zoomDelta * e;
+      let center;
+      if (proj) {
+        const escala = 2 ** zoom;
+        center = proj.fromPointToLatLng(new google.maps.Point(
+          destino.x - desfase0.x * (1 - e) / escala,
+          destino.y - desfase0.y * (1 - e) / escala,
+        ));
+      } else {
+        center = { lat: startCenter.lat + centerDelta.lat * e, lng: startCenter.lng + centerDelta.lng * e };
+      }
+      googleMap.moveCamera({ center, zoom });
       // Force the clusterer to re-group against the in-progress viewport on
       // every frame, so members that are far enough apart at the current
       // (still-animating) zoom level visually break out of the bubble as
@@ -5852,6 +5967,72 @@ const cifras = {
       || grupo.events.some(e => (e.lugar || '').toLowerCase().trim() === buscado);
   }
 
+  // Nombres de los pueblos (D-386, reglas del mapa 2.0). Uno por localidad con
+  // pines a la vista (los eventos que dejan el deslizador y la búsqueda): si se
+  // va el pin, se va el nombre. El SITIO, en cambio, se calcula con todos los
+  // años —bajo el local con más eventos del pueblo— y no se mueve: con el sitio
+  // de los eventos filtrados, León saltaba de local en local al mover el
+  // deslizador. Un pueblo nuevo sale solo en cuanto la hoja tiene un cartel en
+  // él. Si dos chocan, Google enseña el de más prioridad (`zIndex` = eventos del
+  // pueblo), y todos quedan por debajo de los marcadores (escala de ~470000).
+  // Se reutiliza un marcador por pueblo: el deslizador repinta en cada paso.
+  let pueblosDeEsteMapa = null;
+  let marcadoresPueblo = new Map();
+  let sitiosPueblo = null, sitiosDeArchivo = null;
+  const claveDePueblo = item => (item.localidad || '').trim().toLowerCase();
+  function sitiosDeLosPueblos() {
+    if (sitiosDeArchivo === archives) return sitiosPueblo;
+    sitiosDeArchivo = archives;
+    const porLocalidad = new Map();
+    archives.forEach(item => {
+      const nombre = (item.localidad || '').trim();
+      const coords = parseCoords(item.coordenadas);
+      if (!nombre || !coords) return;
+      const clave = claveDePueblo(item);
+      if (!porLocalidad.has(clave)) porLocalidad.set(clave, { nombre, total: 0, locales: new Map() });
+      const pueblo = porLocalidad.get(clave);
+      pueblo.total++;
+      const loc = `${coords[0].toFixed(4)},${coords[1].toFixed(4)}`;
+      const local = pueblo.locales.get(loc) || { coords, n: 0 };
+      local.n++;
+      pueblo.locales.set(loc, local);
+    });
+    porLocalidad.forEach(p => { p.coords = [...p.locales.values()].sort((a, b) => b.n - a.n)[0].coords; });
+    return (sitiosPueblo = porLocalidad);
+  }
+  function pintarPueblos(eventos) {
+    if (!googleMap || !markerLib) return;
+    if (pueblosDeEsteMapa !== googleMap) {
+      pueblosDeEsteMapa = googleMap;
+      marcadoresPueblo = new Map();
+      const ajustar = () => document.getElementById('map-container')?.classList.toggle('pueblos-ocultos', googleMap.getZoom() >= 16);
+      googleMap.addListener('zoom_changed', ajustar);
+      ajustar();
+    }
+    const sitios = sitiosDeLosPueblos();
+    const aLaVista = new Set(eventos.filter(e => parseCoords(e.coordenadas)).map(claveDePueblo));
+    marcadoresPueblo.forEach((m, clave) => { if (!aLaVista.has(clave)) m.map = null; });
+    aLaVista.forEach(clave => {
+      const pueblo = sitios.get(clave);
+      if (!pueblo) return;
+      let m = marcadoresPueblo.get(clave);
+      if (!m) {
+        const etiqueta = document.createElement('div');
+        etiqueta.className = 'mel-pueblo typo-caption-medium';
+        etiqueta.textContent = pueblo.nombre;
+        m = new markerLib.AdvancedMarkerElement({
+          position: { lat: pueblo.coords[0], lng: pueblo.coords[1] },
+          content: etiqueta,
+          gmpClickable: false,
+          collisionBehavior: google.maps.CollisionBehavior.OPTIONAL_AND_HIDES_LOWER_PRIORITY,
+          zIndex: Math.min(pueblo.total, 9999),
+        });
+        marcadoresPueblo.set(clave, m);
+      }
+      if (m.map !== googleMap) m.map = googleMap;
+    });
+  }
+
   function updateMapMarkers(shouldFitBounds = true) {
     if (!googleMap || !markerLib) return;
 
@@ -5880,6 +6061,7 @@ const cifras = {
       const searchMatch = coincideConLaBusqueda(item, normalizarParaBuscar(searchQuery));
       return yearMatch && searchMatch;
     });
+    pintarPueblos(filtered);
 
     // Group by location key for clustering (using item.coordenadas!)
     const locationGroups = {};

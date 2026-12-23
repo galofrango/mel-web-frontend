@@ -45,8 +45,8 @@ Nombres calcados de la colección «Color Mode» de Figma (D-357): `Surface/Mid`
 | `text-disabled` | tinted-400 | tinted-500 | Desactivado / «desconocido» (antes `text-tertiary`) |
 | `text-soft-brown` | tinted-500 | tinted-400 | Iconos y chevrons en reposo (antes `action-tertiary` como texto) |
 | `text-tinted` / `text-red` | le-800 / le-500 | le-100 / le-300 | Textos e iconos de acción y enlaces |
-| `text-on-tinted` | tinted-50 | tinted-900 | Sobre un relleno tinted |
-| `text-on-red` | tinted-50 | tinted-900 | Sobre un relleno rojo. **De noche es oscuro**: el rojo sube a le-300 |
+| `text-on-tinted` | tinted-50 | tinted-950 | Sobre un relleno tinted |
+| `text-on-red` | tinted-50 | tinted-950 | Sobre un relleno rojo. **De noche es oscuro**: el rojo sube a le-300 |
 | `bg-tinted` (+`-hover`, `-pressed`, `-ghost`) | le-800 · 700 · 900 · surface-mid | le-100 · 200 · 50 · surface-mid | Botones tinted y sus estados |
 | `bg-red` (+`-hover`, `-pressed`, `-ghost`) | le-500 · 400 · 600 · le-100 | le-300 · 200 · 100 · le-900 | Botones rojos, hover de los tinted |
 | `bg-disabled` | = surface-far | = surface-far | Relleno desactivado |

@@ -251,10 +251,10 @@
   --mel-text-red: var(--mel-primitive-le-300);
   --mel-text-red-hover: var(--mel-primitive-le-200);
   --mel-text-red-pressed: var(--mel-primitive-le-100);
-  --mel-text-on-tinted: var(--mel-primitive-tinted-900);
+  --mel-text-on-tinted: var(--mel-primitive-tinted-950);
   /* D-357: antes LE 50 fijo. Con el rojo en LE 300, LE 50 encima se queda en
-     2,75:1 (suspende); TINTED 900 da 5,6:1. */
-  --mel-text-on-red: var(--mel-primitive-tinted-900);
+     2,75:1 (suspende); con texto oscuro se lee. TINTED 950 como Figma (D-382). */
+  --mel-text-on-red: var(--mel-primitive-tinted-950);
 
   /* Background. D-357: el rojo de noche sube de LE 400 a LE 300 (Figma). */
   --mel-bg-tinted: var(--mel-primitive-le-100);
