@@ -9060,7 +9060,7 @@ tras cambiar el tamaño de la ventana estando en el mapa.
 - **Arreglo**: al mostrar la galería se remiden TODAS (una lectura de ancho y solo
   escrituras; si el ancho no cambió, los altos salen iguales). Mismo caso: 0 de 32.
 
-## D-388 · Si el deslizador deja el mapa vacío, la cámara se aleja hasta los pines
+## D-388 · Si el deslizador deja el mapa vacío, la cámara se aleja hasta los pines (RETIRADA en D-391)
 
 **Propietario**: «si estamos a un nivel de zoom y movemos el slider y no hay pines en esa
 vista, podríamos hacer zoom out para encuadrar de nuevo todos los que se puedan ver».
@@ -9103,3 +9103,16 @@ la formación de clusters van por separado».
   salía (lo vio el propietario con Astorga y Mansilla).
 - Medido en Safari: zoom 10, 17 grupos y los 16 nombres; zoom 9, 12 grupos con Mansilla bajo el
   suyo; zoom 8, 6 grupos y 6 nombres.
+
+## D-391 · Fuera el alejamiento automático del mapa vacío (D-388)
+
+**Propietario** (23/12, ya en producción con la v1.26.0): «me ha hecho cosas muy raras, como
+mostrar marcadores sin texto dentro, que los números de los highlight bailen… si no ves nada a
+simple vista, es una funcionalidad que podemos quitar perfectamente».
+
+- Retirado entero (`vigilarMapaVacio` y su llamada al final de `updateMapMarkers`). Mirando el
+  código no había un fallo evidente; lo más probable es el choque entre el viaje de cámara
+  (`smoothZoomTo`) y las entradas y despedidas de marcadores que el agrupador hace mientras el
+  deslizador repinta (D-360). No se reprodujo en pruebas automáticas.
+- Si se retoma: no mover la cámara sola; mejor un aviso o un botón «ver todos» que el
+  visitante pulse.

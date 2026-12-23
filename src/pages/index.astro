@@ -6122,29 +6122,6 @@ const cifras = {
     });
   }
 
-  // Si el deslizador (o la búsqueda) deja la vista sin ningún pin, la cámara
-  // se aleja, suave, hasta encuadrar los que quedan (D-388). Solo se aleja:
-  // si caben al zoom de ahora, solo se desplaza. Espera a que se suelte el
-  // deslizador y a que pase un momento sin cambios, para no saltar a mitad de
-  // un arrastre ni en cada año que se pisa.
-  let temporizadorMapaVacio = null;
-  function vigilarMapaVacio() {
-    clearTimeout(temporizadorMapaVacio);
-    temporizadorMapaVacio = setTimeout(() => {
-      const vista = document.getElementById('view-mapa');
-      if (!googleMap || !vista || vista.classList.contains('hidden')) return;
-      if (document.getElementById('slider-track-wrapper')?.classList.contains('dragging')) return vigilarMapaVacio();
-      const limites = googleMap.getBounds();
-      const conSitio = mapMarkers.filter(m => m.position);
-      if (!limites || !conSitio.length || conSitio.some(m => limites.contains(m.position))) return;
-      const todos = new google.maps.LatLngBounds();
-      conSitio.forEach(m => todos.extend(m.position));
-      const zActual = googleMap.getZoom();
-      const { zoom, centro } = encuadreDelGrupo(conSitio, 3, zActual, todos.getCenter());
-      smoothZoomTo(zoom, centro);
-    }, 400);
-  }
-
   function updateMapMarkers(shouldFitBounds = true) {
     if (!googleMap || !markerLib) return;
 
@@ -6567,7 +6544,6 @@ const cifras = {
     if (shouldFitBounds && !camaraColocada && !camaraQueRespetar && mapContainer && !mapContainer.classList.contains('hidden')) {
       fitMapToMarkers();
     }
-    else if (!camaraColocada && !camaraQueRespetar) vigilarMapaVacio();
 
     camaraRecuperadaEnEsteMapa = false;   // ya la ha consumido quien tenía que consumirla
   }
