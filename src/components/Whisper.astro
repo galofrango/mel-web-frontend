@@ -20,12 +20,16 @@
  */
 ---
 
+<!-- Centrado en la página si cabe; si no, corrido a la izquierda hasta dejar 16 con
+     el botón de ordenar (D-365). Lo hacen dos muelles iguales, y el derecho no baja
+     de 56 = 48 del botón + 16 − 8 que el botón se sale del margen. -->
+<div id="whisper-sitio" class="absolute top-mel-16 md:top-0 inset-x-0 z-[119] flex pointer-events-none before:flex-1 after:flex-1 after:min-w-[56px]">
 <div
   id="whisper"
   role="status"
   aria-live="polite"
   data-visible="false"
-  class="fixed bottom-[32px] z-[119] flex items-center px-mel-16 py-mel-8 min-h-[48px] bg-mel-bg-red backdrop-blur-[2px] shadow-[-4px_4px_0_var(--mel-shadow-red)] pointer-events-none select-none"
+  class="min-w-0 max-w-[344px] flex items-center px-mel-16 py-mel-8 min-h-[48px] bg-mel-bg-red backdrop-blur-[2px] shadow-[-4px_4px_0_var(--mel-shadow-red)] pointer-events-none select-none"
   data-node-id="1163:67466"
 >
   <!-- `text-on-action-red` (LE-50 fijo) y NO `text-on-action` (el que
@@ -37,6 +41,7 @@
        auditoría de color pendiente (roadmap.md). Revisar cuando esa
        auditoría llegue, no dar por cerrado antes. -->
   <p id="whisper-texto" class="typo-caption-medium text-mel-text-on-red"></p>
+</div>
 </div>
 
 <style is:global>

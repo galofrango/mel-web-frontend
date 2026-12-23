@@ -8593,6 +8593,122 @@ pintado, el arrastre y el clic en la barra. Como la caja ya no crece, la punta m
 los años y en los dos tiradores, año centrado, 24 hasta el borde, la caja sigue al cursor y el clic
 en la barra deja la punta en el sitio pulsado.
 
+## D-365 · El slider de años vive al pie de la pantalla
+
+**Propietario**: «En mi cabeza debería estar siempre visible, haciendo más pequeñas las ventanas de
+la galería, mapa, etc.» Y del botón de ordenar y su aviso: «Son un componente y van juntos.»
+
+**Decisión** (Figma 1759:103827 y 1759:117191):
+
+- El slider sale de la cabecera a una franja propia, `#franja-slider`, última fila de la portada. No
+  flota: galería, mapa y lista terminan donde empieza ella. Mide 72 en móvil y tablet y 100 en
+  escritorio, y sustituye al `pb-[3vh]` de la página y a los márgenes de −3vh que lo anulaban.
+- En el código va antes que las vistas (`order-last` la baja): con el tabulador se llega al slider
+  sin pasar por todos los carteles.
+- Nombre propio en los cambios de página (`mel-franja-slider`), apagado en la ida y la vuelta de una
+  ficha, igual que `#bloque-cabecera`: sin él, los carteles le pasarían por delante.
+- El botón de ordenar y su aviso suben al inicio de las vistas. El aviso va centrado y, si no cabe,
+  se corre a la izquierda hasta dejar 16 con el botón, como antes. Al abrirse el teclado para buscar
+  se desvanece sin moverse, aunque las vistas suban (petición del propietario). Van en el
+  mismo cambio porque abajo competían con el slider. Ya no son `fixed`: suben con las vistas cuando
+  el selector se pliega al buscar (D-339). La cuenta en JavaScript que colocaba el aviso
+  (`colocarWhisper`) desaparece; lo coloca el CSS.
+- El final de la galería reserva 24 en vez de `13vh`: aquel hueco era para el botón de abajo.
+
+## D-366 · La cabecera pasa de H3 a H4
+
+**Propietario**: «Todo lo que vaya en H3 en esa cabecera pasaría a H4.»
+
+**Decisión** (Figma 1759:103829): el buscador en todos sus estados, «Menú» y el título de
+Información, Exposiciones y la página de error van en `typo-h4` (20/24) en todos los anchos. La fila
+sigue midiendo 48 y las siglas aparecen en el mismo punto (480). El título lleva 1 px por debajo para
+que su línea base siga coincidiendo con la del logo. No cambian el título «Menú» de dentro del cajón
+ni el del panel del local, que no están en la cabecera.
+
+## D-367 · Al buscar, fuera lo que estorba: botón de ordenar y slider
+
+**Propietario**: «Si se da un empty state por buscador, tb debería desaparecer el slider de tiempo» y
+«en el móvil no veo que desaparezca el botón de sort al abrir el teclado».
+
+**Decisión**:
+
+- **Botón de ordenar**: con el buscador abierto se desvanece sin moverse y vuelve al cerrarlo o fijar
+  la búsqueda. Las vistas suben 72 en ese momento (D-339) y él baja lo mismo a la vez. El aviso usa
+  la misma compensación.
+- **Slider**: se esconde solo si la búsqueda no encuentra nada en ningún año. Si hay resultados en
+  otros años, se queda: es la forma de llegar a ellos, y esconderlo lo quitaría de debajo del dedo a
+  quien lo está arrastrando.
+
+
+## D-368 · Cifras comprimidas en la portada y el panel del local
+
+**Propietario**: nueva versión de los highlights en Figma (móvil 1759:119008, escritorio 1759:105816,
+hoja del local 1759:120413, panel del local 1759:105815). «Singulares siempre» y, en el panel del
+local, «la versión horizontal, igual que en el móvil».
+
+**Decisión**:
+
+- **Componente nuevo `Cifras.astro`** en lugar de `AdaptiveTagsRow` + `TagWithLink`, que se quedan
+  solo para las etiquetas de la ficha de evento. En una línea por defecto («142 EVENTOS»); con
+  `apilada`, la cifra encima del nombre desde 1240 px.
+- **1240 px es un corte fijo**: ahí las cifras y el selector comparten fila y la galería pasa a cuatro
+  columnas. Antes se medía en vivo (D-059, D-293) y salía en torno a ese mismo ancho; con cifras de
+  tamaño previsible la medición ya no aporta nada, así que se retira de la portada entera. La ficha de
+  evento conserva la suya.
+- *(Superado por D-369: la versión vertical empieza en 768.)* **Por debajo de 1240 px**, en línea y con el selector debajo a todo el ancho. En Figma no hay
+  diseño para ese tramo (768–1239).
+- **Plegado al buscar en el móvil (D-339)**: la fila ya no es bastante alta para tapar el selector
+  cuando sube, así que el selector se recorta por arriba lo mismo que sube.
+
+
+## D-369 · Cifras: las vacías se esconden, y la versión vertical llega hasta el icono de menú
+
+**Propietario**, al ver D-368:
+
+- **Una cifra a cero se esconde solo en el panel del local** («Sala Hotachy», 0 diseñadores), la
+  fila de una línea. En la portada se ven siempre, también a cero: se probó a esconderlas allí y una
+  búsqueda sin resultados dejaba la cabecera sin ninguna cifra. El separador es parte de cada cifra y
+  solo se pinta si hay otra visible delante.
+- **Vertical con números grandes desde 768 px**, el ancho en el que el menú deja de ser un icono.
+  Compartir fila con el selector sigue empezando en 1240.
+- **Sin los 24 px de la izquierda** en escritorio: era un error del diseño (Figma 1759:121546).
+- **16 px entre el buscador o el título y el menú** por debajo de 1024 (antes 8; Figma 637:49204), en la
+  portada y en `HeaderSimple` (regla 10).
+- **El selector se queda en 48 en móvil.** Se descarta la versión de 40 (1759:119080): los demás
+  cambios ya han ahorrado bastante alto, y 40 es lo que mide el botón de ordenar.
+- **La ficha de evento conserva sus etiquetas**: allí hay enlaces y tiene sentido que se distinga.
+
+De paso, el selector pierde su ancho mínimo de 320: en móviles de menos de 368 se salía del margen.
+
+**Distancias de la cabecera** (Figma 1759:117191 móvil, 1759:103828 escritorio):
+
+- El fondo de la cabecera baja **24 por debajo del selector** en todas las pantallas (antes 16 en
+  móvil y 8 en escritorio).
+- En móvil la galería arranca justo ahí. **Desde 768, 16 más** hasta el primer cartel, el mapa o la
+  lista, y las tres vistas siguen arrancando a la misma altura (D-168). En escritorio la galería sube
+  16 (de 56 a 40 bajo el selector); el mapa y la lista se quedan donde estaban.
+- **Esos 16 van dentro de la caja con scroll de la galería**: son el sitio del cartel para crecer al
+  inclinarse (D-264). Con 8, el borde de la caja le cortaba la cabeza a los de la primera fila.
+  Medido: el cartel más alto de la primera fila, inclinado por arriba, queda a 11 px del borde.
+- La fila del buscador y el menú mide siempre 48 (en Figma ahora también, buscador incluido), y de
+  ella a las cifras hay 40 en escritorio.
+- En móvil, **el botón de ordenar y su aviso bajan 16** dentro de la galería, como en Figma, y la
+  franja del slider pasa de 72 a **80** (22 + 36 + 22).
+
+## D-370 · Cifras que no bailan, nombre en negrita en la vertical y cabecera fija a 48
+
+**Propietario**, tras revisar D-369 en móvil (Chrome y Safari, sin fallos):
+
+- **Las cifras bailaban al filtrar**: Space Grotesk tiene números de anchos distintos y la fila de una
+  línea se movía con cada cambio. El propietario proponía anchos fijos por tramos de 1, 2, 3 y 4
+  cifras; lo da sin medir nada a mano la opción de números de ancho fijo de la propia fuente, que
+  lleva el estilo OVERLINE (D-371). La cifra solo cambia de ancho al ganar o perder un dígito.
+- **El nombre de las cifras**: OVERLINE Regular (`typo-overline-regular`, D-371) en la fila de una
+  línea (portada en móvil y panel del local), y en negrita en la versión vertical (Figma 1759:121307).
+- **La fila de la cabecera mide siempre 48** (`h-12`), en la portada y en `HeaderSimple` (regla 10):
+  en Figma el frame «Elements» y el buscador ya miden 48. Antes también salía 48, pero por el botón del
+  menú; ahora no depende de lo que lleve dentro.
+
 ## D-371 · Lista, fechas, marcadores y dirección del local; OVERLINE Regular y números de ancho fijo
 
 Arreglos y estilos que salieron al revisar la rama de reestructuración (`feat/1.5-reestructuracion`)
@@ -8655,6 +8771,14 @@ pero no dependen de ella, así que van a producción por su cuenta.
 En código el cambio es solo de nombres (las propiedades no cambian), salvo los números de ancho fijo.
 Las clases viejas no se conservan como alias: dos nombres para lo mismo es justo lo que se quería
 quitar.
+
+**En Figma** (22/12): los estilos «MEL Typo/…» se renombran igual, sin crear ninguno (los mismos
+estilos, así que todo lo que los usa los sigue usando), y cada uno lleva en su descripción su clase
+de código. La hoja de la escala (sección «Tipografía», 1449:64889) muestra H4 y Overline Regular,
+que faltaban, y su tabla, los nombres y clases nuevos en el orden del código. Las tarjetas de evento
+(«Event Card List») pasan la fecha a barras; la de la ficha («Event Info») sigue con guiones hasta
+que se decida. Los números de ancho fijo de Body Regular, Medium y Bold y de Caption Medium hay que
+activarlos a mano en Figma: la API de Figma no deja cambiar las funciones OpenType de un estilo.
 
 ## D-373 · Se desliza todo texto que se corta, sin umbral
 
@@ -8759,3 +8883,75 @@ en rojo (D-217); el ejemplo de Figma pone «Unknow» en Disabled.
   fecha en Soft Brown, artistas en Subtle, descripción en Body Regular.
 - Para que la raya de los enlaces (D-376) no quede recortada en la fila de etiquetas del móvil, que
   desliza en horizontal, la fila lleva 8 px de relleno abajo compensados con margen negativo.
+
+## D-378 · Artistas en texto corrido, flechas solo entre eventos, botones de cabecera a 40
+
+**Propietario**:
+
+- **Artistas de la ficha sin hueco entre filas**: en Figma son texto corrido; con 4 px entre filas
+  (32 en vez de 28) se separaban del ritmo del resto del texto. Ahora cada fila mide su interlineado,
+  28.
+- **Sin flecha en los datos de la ficha** (lugar, localidad, organiza, diseño): la flecha al pasar el
+  ratón queda solo en la navegación entre eventos (Anterior/Siguiente). `TagWithLink` la lleva
+  apagada salvo que se pida con `chevron`.
+- **«¿Nos ayudas?» de artistas en rojo**, como en el resto de la ficha y en la tabla (D-217). Antes
+  salía en Subtle, como un artista más.
+- **Botones fantasma de las cabeceras a 40 en todos los anchos** (Figma: «Page Header», 637:49146, ya
+  a 40): el menú en móvil, la X del menú lateral (antes 48 en móvil y 40 en escritorio) y la X y
+  compartir de la ficha en móvil. El borde exterior de cada icono queda donde estaba; la X del menú
+  lateral lleva 4 px de margen arriba y abajo para seguir a la altura del icono del menú. Fuera
+  la talla `sizeLg` de `IconButton`, que ya no usa nadie.
+
+## D-379 · Pulsado de los marcadores, iconos de 24 a 500, letra como Figma en el Mac, un solo icono en Button
+
+**Propietario**:
+
+- **Marcadores y burbujas del mapa al pulsarlos en móvil**: se veían transparentes. No era Google:
+  Google les pone `role="button"` y les caía el atenuado genérico del pulsado táctil de
+  `global.css` (`opacity: 0.55`). Ahora el pulsado es el hover (rojo hover, texto claro, halo
+  rojo en las burbujas), como el resto de cajas tocables (D-299).
+- **Icon/24 pasa a Medium (500)**, como en Figma (estilo «Icon/24» y botones de 40). Icon/20 y /16
+  siguen en Regular.
+- **Suavizado de letra como Figma en el Mac** (`-webkit-font-smoothing: antialiased` en `html`): el
+  «Mapa» activo del selector parecía más negro que el Body Bold de Figma con el mismo peso (700,
+  fuente variable cargada, sin negrita sintética). Lo engordaba el suavizado por defecto de macOS,
+  sobre todo en texto claro sobre oscuro; también algo en oscuro sobre claro. Comparado en Safari
+  con y sin. iOS y Windows no lo usan.
+- **Figma, componente «Button»** (111:3929): el icono de los botones con texto era un texto suelto
+  con la propiedad «Icono» (se escribía el nombre); ahora es, como en los de solo icono, el
+  componente «Icon» de la colección, y en las 120 variantes el desplegable del icono sale en las
+  propiedades del botón. Solo se pueden poner iconos de la colección, que es lo que la web tiene. Se
+  añadió «Correo» (`mail`), que la web ya usaba en los enlaces de correo de Información y no
+  estaba en la colección. Se registraron antes los
+  iconos de los 21 botones con texto y se restauraron, y se corrigieron 20 botones sin texto que
+  decían «Buscar» en la variante pero tenían otro icono escrito a mano. Auditoría final en la página
+  de componentes: 413 de 413 con el desplegable igual que el dibujo.
+
+## D-380 · Cifras en Overline Bold y marrón suave, hover del marcador activo, Icon sin «Estilo»
+
+**Propietario**:
+
+- **Nombre de las cifras** («EVENTOS», «ARTISTAS»…) en *Overline Bold* y Soft Brown, en línea y en
+  vertical (Figma «Value for highlights», 1759:121306). Antes, Overline Regular en Subtle: no son
+  enlaces, y Overline Regular solo se usaba ahí, así que se retira el estilo
+  (`typo-overline-regular`).
+- **El marcador activo responde al ratón**: pasa a Red/Hover, solo de color. Antes se quedaba en su
+  rojo de activo y parecía que no se podía pulsar.
+- **Figma, colección «Icon»**: fuera la propiedad «Estilo», que solo tenía Material Sharp (venía de
+  cuando se probaba Lucide), y descripción al día.
+
+## D-381 · El selector de vista se queda sin resultados en escritorio; icono 3D en la colección
+
+**Propietario**:
+
+- **Sin resultados, el selector Galería/Mapa/Lista solo se va cuando ocupa su propia fila**
+  (por debajo de 1240 px), para dejar ese sitio al estado vacío. Desde 1240 comparte fila con
+  las cifras y su hueco no lo aprovecha nadie, así que se queda. Antes se iba en todas las
+  pantallas (pasaba, por ejemplo, con una búsqueda y el slider en años sin carteles).
+- **Icono «3D»** (`3d` de Material Symbols Sharp) en la colección «Icon» de Figma y en el recorte
+  de la fuente (`public/vendor/material-symbols-sharp-v388-22/`, 22 iconos). La web aún no lo
+  pinta; está para que la colección y la web tengan siempre los mismos. Fuera la carpeta de 20
+  iconos (`material-symbols-sharp-v388/`), que ya no usaba nadie.
+
+**Pendiente de decidir**: `Text/On Tinted` y `Text/On Red` valen en oscuro TINTED 950 en Figma
+y TINTED 900 en la web (D-357 eligió 900 por contraste). Hay que ver cuál manda.

@@ -1,0 +1,66 @@
+---
+/**
+ * Fila de cifras (Figma «Highlights 2.0», con «Value for highlights» 1759:117167):
+ * portada y panel del local. D-368.
+ *
+ * En una línea: «142 EVENTOS | 439 ARTISTAS…», y si no cabe se desliza de lado.
+ * Con `apilada` (portada), desde `md` —donde el menú pasa de icono a palabra— cada
+ * cifra va encima de su nombre, en cuatro columnas iguales (Figma 1759:121530).
+ *
+ * Una cifra a cero se esconde solo en la fila de una línea (el panel del local,
+ * D-369). En la portada (`apilada`) se ven siempre, también a cero: es la cabecera
+ * de todo el archivo y al buscar algo sin resultados no debe quedarse vacía.
+ *
+ * Números de ancho fijo (los lleva el estilo OVERLINE; Space Grotesk los trae): al
+ * filtrar, la cifra solo cambia de ancho cuando gana o pierde un dígito.
+ * El nombre, en OVERLINE Regular en una línea y en negrita en la vertical (D-370).
+ *
+ * El nombre va en singular con el 1. Al cambiar la cifra en el navegador lo hace
+ * `ponerCifra()` (index.astro), con los dos nombres que viajan en `data-uno` y
+ * `data-varios`.
+ */
+interface Props {
+  id: string;
+  valores?: Record<string, number>;
+  apilada?: boolean;
+  class?: string;
+}
+
+const NOMBRES: Record<string, [string, string]> = {
+  Eventos: ['evento', 'eventos'],
+  Artistas: ['artista', 'artistas'],
+  Diseñadores: ['diseñador', 'diseñadores'],
+  Promotores: ['promotor', 'promotores'],
+};
+
+const { id, valores = {}, apilada = false, class: className = '' } = Astro.props;
+---
+<div id={id} class={`flex items-center gap-12 overflow-x-auto overflow-y-hidden touch-pan-x no-scrollbar ${apilada ? 'md:grid md:grid-cols-4' : ''} ${className}`}>
+  {Object.entries(NOMBRES).map(([categoria, [uno, varios]]) => {
+    const n = valores[categoria] ?? 0;
+    return (
+      <p
+        class={`cifra relative m-0 flex gap-mel-8 shrink-0 whitespace-nowrap select-text ${apilada ? 'md:flex-col md:gap-mel-4' : ''}`}
+        data-category={categoria}
+        data-uno={uno}
+        data-varios={varios}
+        hidden={!apilada && n === 0}
+      >
+        <span class={`cifra-valor typo-overline-bold text-mel-text-default ${apilada ? 'md:typo-body-bold' : ''}`}>{n}</span>
+        <span class="cifra-nombre typo-overline-bold text-mel-text-soft-brown">{n === 1 ? uno : varios}</span>
+      </p>
+    );
+  })}
+</div>
+
+<style>
+  /* Separador en mitad del hueco de 48, solo si hay alguna cifra visible delante. */
+  .cifra:not([hidden]) ~ .cifra::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    left: -24px;
+    width: 1px;
+    background: var(--mel-border-default);
+  }
+</style>

@@ -24,9 +24,10 @@ import Icon from './Icon.astro';
 
 <!-- Es el IconButton común (primario, 48, con sombra), no un botón montado
      por piezas (D-361): estados y sombra salen de ahí. -->
-<!-- `fixed` y no `sticky`: la galería y la lista son contenedores con scroll
-     propio, así que un pegajoso se quedaría dentro de su caja. A 16px del borde
-     derecho y 32px del inferior (Figma).
+<!-- `absolute` contra el contenedor de las vistas, que no se desplaza (la galería y
+     la lista llevan su propio scroll): arriba, donde empiezan los carteles, y a 16px
+     del borde de la pantalla (24 del margen − 8). Estuvo abajo hasta D-365: allí
+     competía con el slider.
      Oculto a partir de 440px, que es exactamente donde la Lista pasa a tabla con
      cabeceras ordenables y este botón deja de hacer falta.
 
@@ -45,7 +46,7 @@ import Icon from './Icon.astro';
   size={48}
   type="primary"
   shadow
-  class="fixed right-[16px] bottom-[32px] z-[120] select-none"
+  class="absolute top-mel-16 -right-2 z-[120] select-none"
   data-node-id="1085:47259"
 >
   <!-- Los tres iconos viajan en el marcado y JS solo enseña uno. Así no hay que

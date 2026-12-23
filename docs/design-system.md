@@ -69,10 +69,11 @@ El modo oscuro se activa mediante la clase `.dark` en la etiqueta `<html>`, pers
 
 ## Iconos (D-359)
 
-**Material Symbols Sharp**, el conjunto «Icon» de Figma (1649:25987): 20 iconos, escritos por su nombre (`close`, `search`, `chevron_right`, `clock_arrow_down`…) con la fuente `MEL Iconos`, que los convierte en dibujo. Es un recorte propio de 9 KB con solo esos 20, servido desde nuestro dominio (`public/vendor/material-symbols-sharp-v388/`, con un LEEME para rehacerlo); **nunca** desde fonts.googleapis.com (RGPD). Un nombre que no esté en el recorte sale como texto: para un icono nuevo, rehacer el recorte.
+**Material Symbols Sharp**, el conjunto «Icon» de Figma (1649:25987): 22 iconos, escritos por su nombre (`close`, `search`, `chevron_right`, `clock_arrow_down`…) con la fuente `MEL Iconos`, que los convierte en dibujo. Es un recorte propio de 10 KB con solo esos 22 (el último, `3d`, aún sin uso en la web), servido desde nuestro dominio (`public/vendor/material-symbols-sharp-v388-22/`, con un LEEME para rehacerlo); **nunca** desde fonts.googleapis.com (RGPD). Un nombre que no esté en el recorte sale como texto: para un icono nuevo, rehacer el recorte.
 
+- En Figma, el componente «Button» lleva el icono de la colección también con texto y se elige en su desplegable (D-379): solo valen los de la colección.
 - Componente: `<Icon icon="close" size={24} />`. En HTML hecho desde JS: `<span class="mel-icono" style="font-size:16px" aria-hidden="true">arrow_upward</span>`.
-- Tallas como Figma: Icon/32 (Medium, en botones de 48), Icon/24, Icon/20 (botones con texto) e Icon/16 (cabecera de tabla). El grosor óptico (eje opsz) sigue al tamaño solo.
+- Tallas como Figma: Icon/32 (Medium, en botones de 48), Icon/24 (Medium desde D-379, en botones de 40), Icon/20 (botones con texto) e Icon/16 (cabecera de tabla). El grosor óptico (eje opsz) sigue al tamaño solo.
 - **Grado −25 en oscuro** (`.dark .mel-icono` en `global.css`): un icono claro sobre fondo oscuro parece más grueso; Material lo compensa.
 - Quedan dibujados a mano, porque no son iconos del conjunto: los triángulos del deslizador, el punto de las etiquetas, las flechitas de `Link`, el logotipo y los iconos de `/panel`.
 
@@ -121,15 +122,14 @@ todos los estilos; si se cambia uno en un lado, se cambia en el otro.
 | `typo-h0-bold` | H0 Bold | Sans · 700 | 40 / 49 | 40 / 48 | −4% | Título de sección de página |
 | `typo-h1-bold` | H1 Bold | Sans · 700 | 32 / 39 | 40 / 40 | −3% | — (definido, aún sin uso) |
 | `typo-h2-bold` | H2 Bold | Sans · 700 | 28 / 31 | 32 / 36 | −2% | Títulos grandes: estados vacíos, ficha, panel del mapa |
-| `typo-h3-bold` | H3 Bold | Sans · 700 | 22 / 22 | 28 / 28 | −2% | Fila del header: "Menú", buscador, título de páginas sin buscador. **No escala** (D-159) |
-| `typo-h4-bold` | H4 Bold | Sans · 700 | 20 / 20 | 24 / 24 | −2% | Títulos de acordeón |
+| `typo-h3-bold` | H3 Bold | Sans · 700 | 22 / 22 | 28 / 28 | −2% | Títulos del menú lateral y del panel del local en escritorio. **No escala** (D-159). Hasta D-366, la fila del header |
+| `typo-h4-bold` | H4 Bold | Sans · 700 | 20 / 20 | 24 / 24 | −2% | Fila del header (D-366): "Menú", buscador, título de páginas sin buscador; **no escala**. Títulos de acordeón |
 | `typo-body-regular` | Body Regular (antes Body) | Sans · 400 · nº fijos | 17 / 16 | 28 / 28 | −1% | Cuerpo de texto Sans estándar, dirección del local |
 | `typo-body-medium` | Body Medium (antes Lead) | Sans · 500 · nº fijos | 17 / 16 | 28 / 28 | −1% | Pestañas apagadas, títulos de tarjeta y de la Lista |
 | `typo-body-bold` | Body Bold (antes Button) | Sans · 700 · nº fijos | 17 / 16 | 28 / 28 | −1% | Botones, pestaña activa, cifras en vertical |
 | `typo-body-roman-medium` | Body Roman Medium (antes Body Roman) | Lora · 500 | 16 / 15 | 24 / 24 | +1% | Sin uso en la web pública desde D-377 (antes enlaces, etiquetas y artistas de la ficha) |
 | `typo-caption-medium` | Caption Medium (antes Caption) | Sans · 500 · nº fijos | 16 / 14 | 20 / 18 | 0% | Captions, notas, fechas, marcadores, whisper y botón «Compartir» |
 | `typo-overline-bold` | Overline Bold (antes OVERLINE) | Sans · 700 · mayúsculas · nº fijos | 13 / 12 | 16 / 16 | +12% | Etiquetas superiores de datos |
-| `typo-overline-regular` | Overline Regular | Sans · 400 · mayúsculas · nº fijos | 13 / 12 | 16 / 16 | +12% | Nombre de las cifras en una línea |
 
 **Cómo se nombran (D-372):** nombre del estilo + peso, en Figma («Body Medium») y en código
 (`typo-body-medium`). Body Regular, Medium y Bold son el mismo estilo en tres pesos. **«nº fijos»**:
@@ -183,7 +183,7 @@ móvil, donde el alto es el recurso escaso — 16px (`mel-16`) por debajo de `md
 de ahí. Medido en una pantalla de 812px: los controles ocupaban 328px (el 40% de
 la pantalla) y la galería 484; tras apretarlos, **la galería pasa a 524px**.
 - **Grid de Página**: 12 columnas, `gap-6` (24px), ancho máximo `1440px`, padding lateral `px-6 / sm:px-12 / md:px-[108px]`.
-- **Espaciados Verticales en `vh`**: Header `pt-[10vh]`, fondo de página `pb-[3vh]`, reservas de paginación `6vh` (Lista con números) / `13vh` (Galería) / `7vh` (Lista). La Intro utiliza valores relativos en `%` del ancho.
+- **Espaciados Verticales en `vh`**: Header `pt-[10vh]`, fondo de página: la franja del slider (D-365), reservas de paginación `6vh` (Lista con números) / 24px (Galería) / `7vh` (Lista). La Intro utiliza valores relativos en `%` del ancho.
 
 ---
 
@@ -255,7 +255,8 @@ ficha, donde hay una sola.
 | `<HeaderTitle />` | default / placeholder / filling / filled | Buscador de 4 estados con expansión animada de ancho en píxeles medidos y línea inferior de acento. |
 | `<TimeSlider />` | — | Selector de rango de años (2004–2019) con dos handles arrastrables y clamping estricto. |
 | `<ToggleSelector />` | Galería / Mapa / Lista | Conmutador de 3 posiciones con píldora deslizante mediante `transform`. |
-| `<TagWithLink />` | Default / Disabled | Etiqueta de metadata (*OVERLINE + Valor*) con truncado mediante `ellipsis` obligatorio. |
+| `<Cifras />` | En línea / `apilada` (desde 768px) | Fila de cifras de la portada y del panel del local: «142 EVENTOS». Número en `text-default` (Overline Bold, Body Bold en la vertical), de ancho fijo; nombre en Overline Bold `text-soft-brown` (D-380, Figma «Value for highlights», 1759:121306; antes Overline Regular en Subtle, retirado), en singular con el 1; a cero se esconde solo en el panel del local. Sin enlaces (D-368, D-369, D-370). |
+| `<TagWithLink />` | Default / Disabled | Etiqueta de metadata (*Overline Bold + Valor*) con truncado mediante `ellipsis` obligatorio. |
 | `<Link />` | Default / Hover / Disabled | Enlace en Body Medium (D-377) con subrayado animado `scaleX` (0→1) en hover e icono de chevron deslizante opcional. |
 | `<Boton />` (D-361) | `variant`: filled / outline · `size`: 48 / 40 · `icon` (20, detrás del texto) · `shadow` · `href` | Figma «Button» (`111:3929`) con texto (`Icon only=No`); el de solo icono es `<IconButton />`. Filled = Filled Tinted (`PRIMARIO_ESTADOS`); Outline = Outline Tinted con la mancha de tinta roja en hover (D-333, la capa «Tinta» de Figma) y fondo rojo al pulsar. Relleno 23/15 (el borde de 1px suma). Usos: Compartir de la ficha (outline 40, ancho fijo 136 y pegado a la derecha, «Copiado» con `mel-copiado`), estado vacío (filled 48) y, en `/info`, todo párrafo de la hoja que sea solo `[Texto](dirección)` (filled 40; con `mail` si es un correo). |
 | Icono `share` (`Icon.astro`, D-359) | Compartir ⇄ ✓ | Dos iconos Material apilados (`ios_share` y `check`); con `.mel-copiado` en el botón uno se funde en el otro (300 ms de ida, 500 de vuelta). Sustituye a la animación SMIL de D-306. |
@@ -265,7 +266,7 @@ ficha, donde hay una sola.
 | `<BottomSheetHeader />` | — | Cabecera decorativa reutilizable de bottom sheets (Figma `269:11222`): tirador **rectangular** (80×5, sin redondear) + pliegue diagonal en la esquina superior derecha. El recorte del pliegue lo aporta el `clip-path` del contenedor del sheet; el componente pinta el tirador y la sombra del pliegue (SVG `feGaussianBlur`, `mix-blend-multiply`). Escala en horizontal sin límite. **Nada redondeado.** |
 | Interruptor de `/panel` (D-189) | Apagado / Encendido / Desactivado | Rótulo (H4) + carril de 80×32 (`surface-mid`, borde por `outline` para que el carril mida 80 exactos) con manija de 40×32 en `bg-tinted`, sombra y check blanco. Se desplaza con `transform: translateX(40px)` — nunca con `left` (regla 2). **Todo su estado visual cuelga de `aria-checked`**, en `global.css`: el aspecto y lo que se anuncia salen del mismo atributo. No es un componente `.astro` todavía; hoy solo existe en `panel.astro` (Figma 1249:58237). |
 | Globo de notas de `/panel` (D-188) | Abierto / Cerrado | `<div popover>` nativo con el formato del banner de sección (`banner-warning-bg` + borde `banner-warning-border`), 440px de ancho y `white-space: pre-wrap`. Capa superior del navegador — imprescindible: la tabla scrollea en horizontal y una caja dentro de una celda saldría recortada. Se ancla **por bordes** a su botón (`right`/`bottom`), porque al colocarlo aún no tiene medidas. |
-| `<IconButton />` (D-081, D-358) | `type`: Primary / Phantom · `size`: 48 / 40 · Resting / Hover / Pressed / Focus / Disabled | Figma «Button» (`111:3929`). Primary = Filled Tinted, Phantom = Ghost Tinted; los colores de cada estado viven en `src/lib/ds.ts` (`PRIMARIO_ESTADOS`, `PHANTOM_ESTADOS`), que comparten todos los botones tinted del sitio. Sin sombra por defecto (D-358); `shadow` le pone la de Figma «Shadow=Yes» (`SOMBRA_BOTON`, D-361), que usa el botón de ordenar. Si el botón cambia de icono, los iconos van en el hueco en vez de en `icon`; los `data-*` pasan al botón. Borde de 1px transparente y anillo de foco `.mel-foco`. `size=48` aloja icono de 32px (Medium) y `size=40`, de 24px (D-359; la talla 24 se retiró). Prop `href` opcional renderiza `<a>`. Icono puro sin botón en `<Icon />` (p. ej. `MenuItem.astro`). |
+| `<IconButton />` (D-081, D-358) | `type`: Primary / Phantom · `size`: 48 / 40 · Resting / Hover / Pressed / Focus / Disabled | Figma «Button» (`111:3929`). Primary = Filled Tinted, Phantom = Ghost Tinted; los colores de cada estado viven en `src/lib/ds.ts` (`PRIMARIO_ESTADOS`, `PHANTOM_ESTADOS`), que comparten todos los botones tinted del sitio. Sin sombra por defecto (D-358); `shadow` le pone la de Figma «Shadow=Yes» (`SOMBRA_BOTON`, D-361), que usa el botón de ordenar. Si el botón cambia de icono, los iconos van en el hueco en vez de en `icon`; los `data-*` pasan al botón. Borde de 1px transparente y anillo de foco `.mel-foco`. `size=48` aloja icono de 32px (Medium) y `size=40`, de 24px (D-359; la talla 24 se retiró). Los botones fantasma de las cabeceras (menú, X del menú lateral, X y compartir de la ficha) van a 40 en todos los anchos (D-378); a 48 quedan el botón de ordenar y la X del visor. Prop `href` opcional renderiza `<a>`. Icono puro sin botón en `<Icon />` (p. ej. `MenuItem.astro`). |
 
 ---
 

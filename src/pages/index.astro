@@ -5,7 +5,7 @@ import MenuItem from '../components/MenuItem.astro';
 import SideMenu from '../components/SideMenu.astro';
 import TimeSlider from '../components/TimeSlider.astro';
 import TagWithLink from '../components/TagWithLink.astro';
-import AdaptiveTagsRow from '../components/AdaptiveTagsRow.astro';
+import Cifras from '../components/Cifras.astro';
 import BotonOrden from '../components/BotonOrden.astro';
 import Whisper from '../components/Whisper.astro';
 import ToggleSelector from '../components/ToggleSelector.astro';
@@ -109,13 +109,12 @@ initialArchives.forEach(item => {
   }
 });
 
-// Mapped stats matching Figma TagWithLink instances exactly
-const tags = [
-  { label: "Eventos", count: initialArchives.length },
-  { label: "Artistas", count: initialArtists.size },
-  { label: "Diseñadores", count: initialDesigners.size },
-  { label: "Promotores", count: initialPromoters.size }
-];
+const cifras = {
+  Eventos: initialArchives.length,
+  Artistas: initialArtists.size,
+  'Diseñadores': initialDesigners.size,
+  Promotores: initialPromoters.size,
+};
 
 // El servidor sirve SIEMPRE el archivo en orden cronológico ascendente, que es
 // como ya lo deja `initialArchives` unas líneas más arriba. Antes lo barajaba
@@ -150,7 +149,7 @@ const tags = [
   <!-- El `pt` superior ya no vive aquí sino en #bloque-cabecera, para que su
        fondo opaco llegue hasta el borde de arriba de la pantalla. La geometría
        resultante es idéntica: el bloque es el primer hijo. -->
-  <div id="pantalla-home" class="w-full max-w-[1440px] h-dvh mx-auto bg-mel-surface-close px-6 sm:px-12 lg:px-[108px] pb-[3vh] flex flex-col gap-mel-24 md:gap-mel-32 overflow-hidden" data-node-id="Screen / Desktop / Gallery">
+  <div id="pantalla-home" class="w-full max-w-[1440px] h-dvh mx-auto bg-mel-surface-close px-6 sm:px-12 lg:px-[108px] flex flex-col gap-mel-24 md:gap-mel-32 overflow-hidden" data-node-id="Screen / Desktop / Gallery">
     
     <!-- Page Header: Search (Typing Title prompt) and Menu. Single row on every
          breakpoint — on mobile the title collapses to "M.E.L." and the menu to
@@ -160,7 +159,7 @@ const tags = [
          shrinks (and truncates its placeholder) once it's genuinely out of
          room, i.e. down to that gap from the menu, instead of being capped at
          a fixed half of the row regardless of how little the menu needs. -->
-    <!-- Bloque fijo de cabecera: título, slider, cifras y selector de vista.
+    <!-- Bloque fijo de cabecera: título, cifras y selector de vista.
          Existe como elemento por una razón concreta y no por orden: al reordenar
          el archivo, las tarjetas viajan por la capa superior del navegador, que
          se salta el z-index de la página (regla 2). La cabecera y la toolbar ya
@@ -177,7 +176,7 @@ const tags = [
          tarjetas se promocionan por su flyer-img-… y se veían POR LOS HUECOS
          entre los grupos sueltos de cabecera y toolbar, cuyos margins no eran
          de nadie. Desde D-261 esos grupos sueltos YA NO EXISTEN: este bloque es
-         la única pieza nombrada de la franja y todo (buscador, slider, cifras,
+         la única pieza nombrada de la franja y todo (buscador, cifras,
          toggle, fondo) viaja dentro de su foto. Sus reglas de apilamiento y
          ritmo viven en global.css (D-260: en el CSS de una página solo actúan
          cuando esa página es el destino). Solo actúa en los cambios de página:
@@ -195,9 +194,9 @@ const tags = [
          cada transición. El propietario pidió UN conjunto: la única pieza con
          nombre es #bloque-cabecera, y este div viaja dentro de su foto. -->
     <!-- Fila de la cabecera en móvil como Figma («Page Header», Mobile, 637:49204):
-         8 entre el buscador (o el título) y el menú, y 16 a la derecha en vez de
+         16 entre el buscador (o el título) y el menú (D-369), y 16 a la derecha en vez de
          24 (`-mr-2`). Misma geometría en HeaderSimple y en la portada (regla 10). -->
-    <div id="home-header" class="flex items-center gap-2 lg:gap-6 -mr-2 sm:mr-0 shrink-0">
+    <div id="home-header" class="flex items-center h-12 gap-4 lg:gap-6 -mr-2 sm:mr-0 shrink-0">
       <div class="flex-1 min-w-0 w-full">
         <HeaderTitle hideDivider={true} />
       </div>
@@ -209,81 +208,48 @@ const tags = [
       </div>
     </div>
 
-    <!-- Toolbar: Slider & Controls. El hueco hasta la cabecera lo da el gap-6
-         del contenedor padre (24px). En móvil (Figma 439:140952 / 315:17658 el
-         toolbar arranca más pegado a la cabecera) lo recortamos a 16px con
-         -mt-2, restaurando 24px en desktop (lg:mt-0). El pb-4 mantiene el hueco
-         hacia el contenido de abajo. Tailwind: gap-6=24px, -mt-2=-8px. -->
-    <!-- El hueco hasta la galería es a propósito UNA TALLA MAYOR que el resto:
-         el propietario quiere que la rejilla respire respecto a los controles.
-         Sale de `pb + gap − 8` (el −8 lo pone el `-mt-2` del contenedor de
-         vistas). Con `pb-mel-16` fijo, el escalón sale solo en las dos tallas:
-         móvil 16+24−8 = 32 sobre un ritmo de 24, y tablet 16+32−8 = 40 sobre un
-         ritmo de 32. Por eso el `pb` NO lleva variante: subirlo también en `md`
-         daba 48, que son dos tallas de salto y no una. -->
-    <!-- `mt` y `pb` van en la escala, no a pelo. Antes: `-mt-2 lg:mt-0`, un −8px
-         suelto que se comía parte del primer hueco y hacía que entre el título y
-         el slider hubiera 16 donde el resto tenía 24. Ahora el margen SUMA en
-         escritorio (`XS`) en vez de restar en móvil, que es lo que pidió el
-         propietario: una talla más entre título y slider en todas las pantallas.
-         Título→slider queda en 24 (móvil) / 32 (tablet) / 40 (escritorio).
-         El `pb` baja a `XS` en escritorio: allí el hueco hasta la galería suma
-         además los 16px del `lg:mt` de la propia galería (D-064) y se iba a 56,
-         que el propietario ve excesivo. Con esto, 48. -->
+    <!-- Huecos de la toolbar (Figma 1759:117191 móvil y 1759:103828 escritorio).
+         El fondo de la cabecera baja 24 por debajo del selector (`pb-mel-24`) en
+         todas las pantallas. En móvil la galería arranca ahí mismo; desde `md` la
+         separan 16 más, que pone cada vista por dentro (`md:pt-mel-16` /
+         `md:top-mel-16`). Esos 16 quedan DENTRO de la caja con scroll de la galería
+         a propósito: es el sitio que tiene el cartel para crecer al inclinarse
+         (D-264) sin que el borde de la caja le corte la cabeza. Antes había 8 y lo
+         recortaba. En escritorio, 40 entre la fila del buscador (48 de alto, fija)
+         y las cifras: 32 del `gap` + 8 del `lg:mt-mel-8`, como en Figma. -->
     <!-- Tampoco lleva nombre (mel-toolbar) desde D-261 — misma razón que
          #home-header: el toggle y las cifras iban en una capa aparte y se
          fundían a destiempo del fondo del bloque. -->
-    <div id="home-toolbar" class="flex flex-col gap-mel-24 md:gap-mel-32 pb-mel-16 lg:pb-mel-8 shrink-0 lg:mt-mel-8">
-      <!-- Year Slider Bar (Removed text header label as requested). On mobile the
-           slider runs full-bleed to the screen edges (negative margins cancel the
-           page's px-6), per the mobile toolbar design (Figma 315:17658). -->
-      <div class="flex flex-col gap-2 -mx-6 sm:mx-0">
-        <TimeSlider min={rangoAnios.min} max={rangoAnios.max} />
-      </div>
+    <div id="home-toolbar" class="flex flex-col gap-mel-24 md:gap-mel-32 pb-mel-24 shrink-0 lg:mt-mel-8">
+      <!-- Cifras y selector de vista (D-368; Figma 1759:105816 y 1759:119008).
+           Desde 1240px (77.5rem) comparten fila, que es también cuando la galería
+           pasa a cuatro columnas: si cambia, cambia en los dos sitios. Es donde
+           cabían cuando se medía en vivo (D-059, D-293). Por debajo, el selector va
+           debajo a todo el ancho. Por debajo de `md` las cifras van en una línea, a
+           sangre para poder deslizarse hasta el borde. -->
+      <div id="home-highlights-toolbar" class="flex flex-wrap items-center gap-mel-24 md:gap-y-mel-32 min-[77.5rem]:flex-nowrap">
+        <Cifras
+          id="home-highlights-tags"
+          valores={cifras}
+          apilada
+          class="flex-none -mx-6 px-6 w-[calc(100%+48px)] sm:-mx-12 sm:px-12 sm:w-[calc(100%+96px)] md:mx-0 md:px-0 md:w-full min-[77.5rem]:flex-1 min-[77.5rem]:min-w-0"
+        />
 
-      <!-- Filter Tags and View Switcher (Figma node 341:26425). True
-           flex-wrap, not a `lg` breakpoint switch: the Toggle sits beside the
-           tags row whenever both fit at their natural sizes, and drops to
-           its own full-width line the moment they don't. gap-y-8 (32px,
-           D-060): the propietario asked for at least 32px of vertical gap
-           between the tags and a wrapped Toggle — mt-0 lg:mt-2 (unrelated:
-           the slider→toolbar gap) stays as-is. -->
-      <!-- `gap-y` solo se ve cuando el selector cae bajo las tags, o sea en
-           móvil. `gap-x` es el hueco entre tags y selector cuando comparten
-           renglón. Los dos en `M`, el mismo ritmo que el resto. -->
-      <div id="home-highlights-toolbar" class="flex flex-wrap items-center gap-x-mel-24 gap-y-mel-24 md:gap-x-mel-32 md:gap-y-mel-32 mt-0 lg:mt-2">
-        <!-- Event Stats Tags — AdaptiveTagsRow.astro (D-059/D-060), shared
-             with the event detail's horizontal tags row and the map side
-             panel. Layout mode (equal-width grid vs content-sized+scroll)
-             is decided by updateAdaptiveTagsRow() in the script below, from
-             real measurement rather than a fixed breakpoint. -->
-        <AdaptiveTagsRow id="home-highlights-tags" tags={tags} class="pr-[32px]" />
-
-        <!-- View Selector Toggle: grows to fill the rest of its line. Capped
-             at 4 grid columns (matching the map side panel's own identical
-             formula, D-026 — 4/12 columns with a 24px gap) ONLY while it's
-             actually sharing that line with the tags row — toggled via
-             .toggle-shares-line by updateHomeToolbarLayout() below, since a
-             static max-width would otherwise also clamp it once it wraps
-             onto its own line alone, where it should span the full width
-             instead (the propietario caught this: "cuando pasa debajo de
-             las tags, debe ocupar el ancho total de la pantalla"). Never
-             narrower than 320px in either state. -->
-        <div id="home-toggle-wrapper" class="grow min-w-[320px] toggle-shares-line">
+        <!-- 4 de 12 columnas al compartir fila (D-026). -->
+        <div id="home-toggle-wrapper" class="w-full min-[77.5rem]:shrink-0 min-[77.5rem]:w-[calc((100%-264px)/3+72px)]">
           <ToggleSelector />
         </div>
       </div>
 
       <style>
-        #home-toggle-wrapper.toggle-shares-line {
-          max-width: calc((100% - 264px) / 3 + 72px);
-        }
         /* En el móvil, mientras se escribe en el buscador, el selector
            Galería/Mapa/Lista se mete por debajo de la fila de cifras para dejar
            más sitio a los resultados, y vuelve al fijar o cerrar la búsqueda
            (D-339). Solo CSS: el estado lo dice `data-state` del buscador.
-           - El selector sube su propio alto (`translateY(-100%)`) y la fila de
-             cifras, delante y con el fondo de la página, lo tapa.
+           - El selector sube su propio alto (`translateY(-100%)`) y se recorta por
+             arriba lo mismo que sube (`clip-path`): parece meterse bajo la fila de
+             cifras, que con 16 de alto ya no podría taparlo (D-368). Los −4px de
+             fuera dejan sitio a su borde.
            - A la vez se cierran su hueco (`margin-bottom` = −48 px, el alto fijo
              de ToggleSelector) y el de la fila (`row-gap`), con la misma curva:
              la galería sube pegada a su borde de abajo. Con `max-height` no
@@ -292,66 +258,86 @@ const tags = [
            - Se apaga solo al final, cuando ya está tapado, para que su sombra no
              asome bajo las cifras; al volver se enciende al empezar. */
         @media (max-width: 767px) {
-          /* `:global`: la fila la pinta AdaptiveTagsRow, y los estilos con ámbito
-             de esta página no llegan a lo que pinta otro componente. */
-          :global(#home-highlights-tags) {
-            position: relative;
-            z-index: 1;
-            background-color: var(--mel-surface-close);
-          }
           #home-highlights-toolbar {
             --mel-pliegue: 320ms cubic-bezier(0.4, 0, 0.2, 1);
             transition: row-gap var(--mel-pliegue);
           }
           #home-toggle-wrapper {
-            transition: transform var(--mel-pliegue), margin-bottom var(--mel-pliegue), opacity 0s;
+            clip-path: inset(-4px);
+            transition: transform var(--mel-pliegue), clip-path var(--mel-pliegue), margin-bottom var(--mel-pliegue), opacity 0s;
           }
           :global(body:has(#search-box-container:is([data-state="placeholder"], [data-state="filling"]))) #home-highlights-toolbar {
             row-gap: 0;
           }
           :global(body:has(#search-box-container:is([data-state="placeholder"], [data-state="filling"]))) #home-toggle-wrapper {
             transform: translateY(-100%);
+            clip-path: inset(100% -4px -4px);
             margin-bottom: -48px;
             opacity: 0;
             pointer-events: none;
-            transition: transform var(--mel-pliegue), margin-bottom var(--mel-pliegue), opacity 0s linear 320ms;
+            transition: transform var(--mel-pliegue), clip-path var(--mel-pliegue), margin-bottom var(--mel-pliegue), opacity 0s linear 320ms;
+          }
+          /* El botón de ordenar y su aviso no suben con las vistas (D-367): bajan
+             lo mismo que ellas suben (48 del selector + 24 del hueco) y a la vez,
+             así que se quedan quietos. El botón se desvanece ahí y vuelve al cerrar
+             el teclado; el aviso lo apaga `ocultarWhisper()`. */
+          :global(#boton-orden),
+          :global(#whisper-sitio) {
+            --mel-pliegue: 320ms cubic-bezier(0.4, 0, 0.2, 1);
+            transition: transform var(--mel-pliegue), opacity 320ms, visibility 0s, background-color 200ms, color 200ms;
+          }
+          :global(body:has(#search-box-container:is([data-state="placeholder"], [data-state="filling"])) :is(#boton-orden, #whisper-sitio)) {
+            transform: translateY(72px);
+          }
+          :global(body:has(#search-box-container:is([data-state="placeholder"], [data-state="filling"])) #boton-orden) {
+            opacity: 0;
+            visibility: hidden;
+            transition: transform var(--mel-pliegue), opacity 320ms, visibility 0s linear 320ms;
           }
         }
-        /* La cuarta columna de la galería se cuelga del MISMO estado que decide
-           que el selector de vista quepa en el renglón de las tags — que es la
-           referencia que dio el propietario: "cuando el toggle se pone a la
-           misma altura que las tags". No es un breakpoint: se mide en tiempo
-           real contra el ancho que ocupan los textos de las tags
-           (updateHomeToolbarLayout), así que colgarlo de un ancho fijo se
-           desincronizaría en cuanto cambiaran los datos de la hoja. */
-        #gallery-grid.galeria-cuatro {
-          grid-template-columns: repeat(4, minmax(0, 1fr));
-        }
-        @media (min-width: 1024px) {
-          #home-highlights-toolbar .adaptive-tags-row.highlights-flex-content {
-            width: auto;
-            flex-shrink: 1;
+        /* La cuarta columna de la galería entra cuando el selector se pone a la
+           altura de las cifras: la referencia que dio el propietario. */
+        @media (min-width: 1240px) {
+          :global(#gallery-grid) {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
           }
         }
       </style>
     </div>
     </div><!-- /#bloque-cabecera -->
 
-    <!-- Main Visual Space: Galería / Mapa / Lista dynamic views -->
-    <!-- Va fuera del contenedor de vistas y no dentro: es `fixed`, así que su
-         sitio no depende de dónde esté en el marcado, y colgándolo de una vista
-         concreta desaparecería al cambiar de pestaña. -->
-    <BotonOrden />
-    <!-- Fuera del contenedor de vistas por el mismo motivo que el botón: es
-         `fixed`, así que su sitio no depende de dónde esté en el marcado, y
-         colgándolo de una vista concreta desaparecería al cambiar de pestaña. -->
-    <Whisper />
+    <!-- Franja del slider de años, al pie de la pantalla (D-365; Figma 1759:103827
+         y 1759:117191). Ocupa su propio sitio, no flota: galería, mapa y lista
+         terminan donde empieza ella, así que no tapa ni el logo de Google ni la
+         paginación. El `-mt` anula el `gap` de la página para que las vistas lleguen
+         justo hasta su borde.
+         Va ANTES de las vistas en el marcado y al final con `order-last`: con el
+         tabulador se llega al slider sin pasar por todos los carteles.
+         Alto de Figma: 80 en móvil (22 + 36 + 22), 32 de aire desde `lg`. En móvil
+         corre de borde a borde. Este relleno sustituye al `pb-[3vh]` de la página.
+         Nombre propio, como #bloque-cabecera: en los cambios de página las tarjetas
+         se promocionan por encima de todo (regla 2) y le pasarían por delante. -->
+    <div
+      id="franja-slider"
+      style="view-transition-name: mel-franja-slider;"
+      class="order-last shrink-0 bg-mel-surface-close -mx-6 sm:mx-0 -mt-mel-24 md:-mt-mel-32 py-[22px] lg:py-mel-32"
+      data-node-id="1759:104813"
+    >
+      <TimeSlider min={rangoAnios.min} max={rangoAnios.max} />
+    </div>
 
-    <!-- `lg:-mt-6` sube las TRES vistas 16px más respecto del toggle en escritorio
-         (petición del propietario). Se toca AQUÍ y no en cada vista, para que
-         galería, mapa y lista sigan arrancando a la misma altura — desalinear una
-         sola ya se probó y se notó al instante (D-168). -->
-    <div id="content-views" class="relative flex-1 min-h-0 w-full overflow-visible flex flex-col justify-between transition-colors duration-300 -mt-[8px] lg:-mt-6">
+    <!-- Main Visual Space: Galería / Mapa / Lista dynamic views -->
+    <!-- El `-mt` anula el `gap` de la página: las vistas empiezan justo donde
+         acaba el fondo de la cabecera. Galería, mapa y lista tienen que arrancar a
+         la misma altura —desalinear una sola ya se probó y se notó al instante
+         (D-168)—, así que si cambias los 16 de una, cámbialos en las tres. -->
+    <div id="content-views" class="relative flex-1 min-h-0 w-full overflow-visible flex flex-col justify-between transition-colors duration-300 -mt-mel-24 md:-mt-mel-32">
+      <!-- Botón de orden y su aviso, arriba a la derecha de las vistas (D-365).
+           Cuelgan de este contenedor y no de una vista concreta, que al cambiar de
+           pestaña los escondería; y no van `fixed`, para subir con las vistas
+           cuando el selector se pliega al buscar (D-339). -->
+      <BotonOrden />
+      <Whisper />
       <!-- Single Sitewide Empty State Overlay anchored to content-views for Galería, Mapa, and Lista -->
       <!-- Cubre desde top-0, no desde top-[24px]: la vista Mapa arranca en 0 bajo
            lg, así que esos 24px dejaban asomar una banda de calles por encima
@@ -370,7 +356,7 @@ const tags = [
            (D-340). En Galería y Lista no se nota: es del color de la página. Los
            24 px se devuelven por dentro (`px-6`): el contenido mide lo mismo que
            antes y el texto no cambia de renglones. -->
-      <div id="views-empty-state" class="hidden absolute top-0 bottom-[-3vh] lg:bottom-0 -left-6 -right-6 sm:left-0 sm:right-0 px-6 sm:px-0 bg-mel-surface-close z-[30] items-start justify-center pb-24 lg:items-center overflow-y-auto">
+      <div id="views-empty-state" class="hidden absolute top-0 bottom-0 -left-6 -right-6 sm:left-0 sm:right-0 px-6 sm:px-0 bg-mel-surface-close z-[30] items-start justify-center pb-24 lg:items-center overflow-y-auto">
         <EmptyState variant="no-results" class="pt-0 lg:pt-[24px]" />
       </div>
 
@@ -385,25 +371,18 @@ const tags = [
            breathing room lives on the grid itself (pb) because a scroll
            container's own padding-bottom is dropped from the scrollable area,
            so it wouldn't reserve space at the end of the scroll.
-           pt-0 (D-067, was pt-[24px]): on mobile the gap up to the toolbar
-           already comes from the page's own flex layout — this extra 24px on
-           top of that was pushing the grid down further than intended.
-           lg:mt-[32px]/lg:pt-[8px] (D-064; 32 desde D-320) still stand on desktop, where the
-           opposite problem existed (cards sitting too close during scroll).
-           -mb-[3vh] cancels the page's own pb-[3vh] (the calibrated top/bottom
-           breathing room, rule 9 — not touching that) so the scroll
-           container's own box reaches the literal bottom of the screen
-           instead of stopping 3vh short of it. -->
-      <div id="view-galería" class="view-panel active flex-1 w-[calc(100%+88px)] -ml-[44px] -mb-[3vh] overflow-y-auto transition-all duration-500 px-[44px] pt-0 lg:pt-[8px] lg:mt-[32px] relative">
+           pt-0 en móvil, `md:pt-mel-16` desde tablet: el aire para la inclinación
+           de los carteles de la primera fila (ver los huecos de la toolbar).
+           The box ends where the year slider strip begins (D-365). -->
+      <div id="view-galería" class="view-panel active flex-1 w-[calc(100%+88px)] -ml-[44px] overflow-y-auto transition-all duration-500 px-[44px] pt-0 md:pt-mel-16 relative">
         <!-- Nunca menos de DOS columnas, ni en el móvil más estrecho. A una sola,
              el flyer mediano mide 462px en una ventana de galería de 484: ocupa
              la pantalla entera, no cabe entero casi nunca y no se ve nada más.
              En una galería, ver las piezas de una en una y cortadas es peor que
              verlas pequeñas. Medido a 375px: a una columna caben enteros 15 de
              21; a dos, los 21, y se ven cuatro a la vez (D-124).
-             La cuarta columna la enciende `.galeria-cuatro`, ver
-             updateHomeToolbarLayout(). -->
-        <div id="gallery-grid" class="grid grid-cols-2 md:grid-cols-3 gap-x-mel-24 lg:gap-x-10 auto-rows-[4px] w-full pb-[13vh]">
+             La cuarta columna entra a 1240px, con el selector junto a las cifras. -->
+        <div id="gallery-grid" class="grid grid-cols-2 md:grid-cols-3 gap-x-mel-24 lg:gap-x-10 auto-rows-[4px] w-full pb-mel-24">
           {initialArchives.slice(0, 32).map((item, i) => {
             const imgSrc = extractDriveImage(item.carruselItems[0]?.urlDrive, ANCHO_TARJETA) || `/flyers/flyer-${((i % 13) + 1)}.png`;
             const imgSrcset = srcSetDrive(item.carruselItems[0]?.urlDrive, ANCHOS_TARJETA);
@@ -429,13 +408,7 @@ const tags = [
              No engancha oyentes (regla 1): solo pone alturas, y
              `dimensionarConocidas()` se salta las que ya no son `.unsized`.
              La fórmula vive SOLO aquí; `sizeGalleryCard()` la usa.
-             Y antes que las tarjetas, la CABECERA (D-293): en escritorio el
-             servidor pinta las etiquetas a su ancho natural, el selector cae a
-             un segundo renglón y la galería a 3 columnas; al medir, todo subía
-             80 px y pasaba a 4 columnas delante del visitante (CLS 0,43 a
-             1350 px). Por eso `updateAdaptiveTagsRow` y la decisión de la
-             cabecera viven aquí, publicadas en `window` para el script grande,
-             que las sigue llamando al cargar, al redimensionar y con las fuentes. -->
+             El ancho de columna ya es el definitivo: lo decide el CSS (D-368). -->
         <script is:inline>
           (() => {
             // Filas de 4px (`auto-rows-[4px]` de la rejilla) y hueco de 24px, que
@@ -461,189 +434,13 @@ const tags = [
               card.classList.remove('unsized');
             }
 
-            // Adaptive TagWithLink row (D-059/D-060): decides between the "equal
-            // width" grid mode (default, Figma 341:26425 — every highlight-unit the
-            // same width) and the "content-sized" flex fallback (each unit hugs its
-            // own content, row bleeds+scrolls right) by REAL measurement, not a
-            // fixed breakpoint. Generic over the number of units (the CSS uses
-            // grid-auto-columns, not a hardcoded column count) and over whether the
-            // row shares its line with another element (a Toggle, say) via
-            // `opts.getReservedWidth` — pass it when there's a sibling to negotiate
-            // space with, omit it for a row that's always alone (event detail tags,
-            // map side panel). Duplicated by hand into event/[id].astro's own
-            // <script> (AGENTS.md rule 7 — no shared client JS module system here).
-            const ADAPTIVE_ROW_GAP = 32; // between highlight-units, in either mode
-
-            function updateAdaptiveTagsRow(rowId, opts = {}) {
-              const row = document.getElementById(rowId);
-              if (!row) return;
-              const container = opts.containerId ? document.getElementById(opts.containerId) : row.parentElement;
-              if (!container) return;
-
-              // 1. Force content-sized mode first — this is the only state in which
-              // each highlight-unit's rendered width reliably reflects its own
-              // natural (max-content) size, unaffected by any grid-equal sizing
-              // this function may have applied on an earlier tick.
-              row.classList.remove('highlights-grid-equal');
-              row.classList.add('highlights-flex-content');
-              row.style.width = '';
-
-              const units = [...row.querySelectorAll('.highlight-unit')];
-              if (!units.length) return;
-              const naturalWidths = units.map(u => u.getBoundingClientRect().width);
-              const maxNatural = Math.max(...naturalWidths);
-              // Hard cap per highlight-unit is 176px (D-061 / global.css). The bar for
-              // the share test skips any unit whose value is ALREADY ellipsised at that
-              // cap: such a unit renders cut in BOTH modes, so letting it set the bar
-              // only blocked the equal layout for the whole row and left dead space at
-              // the right in exchange for nothing (D-099). The test is the value's own
-              // overflow, not "is it 176px wide" — a unit that happens to measure 175.9
-              // and fits perfectly must still count, and a width comparison with a
-              // tolerance gets that wrong in one direction or the other.
-              const stillFits = units.filter(u => {
-                const val = u.querySelector('.tag-count-val');
-                return !val || val.scrollWidth <= val.clientWidth + 1;
-              }).map(u => u.getBoundingClientRect().width);
-              const barAlone = stillFits.length ? Math.max(...stillFits) : Math.min(maxNatural, 176);
-              // Sharing a line is the asymmetric case: guessing "yes" wrongly bumps the
-              // Toggle onto a second line (D-091, a real bug), while guessing wrongly
-              // when alone costs nothing but a slightly narrower column. So the sharing
-              // branch keeps the conservative bar — which also closes the window where
-              // fallback fonts make SOME units overflow and not others, dropping the
-              // bar mid-load only to raise it again on fonts.ready.
-              const effectiveMaxNatural = Math.min(maxNatural, 176);
-              // Content width, not border box: some of these containers carry their own
-              // side padding (the map side panel's is px-6/sm:px-12/lg:px-6), and the
-              // border box hands the row up to 96px it does not have — it would go
-              // equal-width on a share that does not exist and overflow the columns.
-              const cs = getComputedStyle(container);
-              const containerWidth = container.clientWidth
-                - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-
-              // 2. Would an equal share still fit each unit's own content if the
-              // row shares its line with whatever opts.getReservedWidth() reserves
-              // (e.g. a Toggle + the gap to it)? Skipped entirely when there's
-              // nothing to share with (reserved === 0) — falls straight through to
-              // the "alone" check below, which is then just the same math against
-              // the row's own full container width.
-              const reserved = opts.getReservedWidth ? opts.getReservedWidth(containerWidth) : 0;
-              if (reserved > 0) {
-                const spaceIfSharing = containerWidth - reserved;
-                const equalShareIfSharing = (spaceIfSharing - ADAPTIVE_ROW_GAP * (units.length - 1)) / units.length;
-                if (equalShareIfSharing >= effectiveMaxNatural) {
-                  row.classList.remove('highlights-flex-content');
-                  row.classList.add('highlights-grid-equal');
-                  row.style.width = `${spaceIfSharing}px`;
-                  return true;
-                }
-              }
-
-              // 3. Sharing doesn't work (or there's nothing to share with) — would
-              // an equal share of the FULL container width work once any sibling
-              // has wrapped away (native flex-wrap resolves that on its own, purely
-              // from the row's rendered width no longer leaving it room)?
-              const equalShareAlone = (containerWidth - ADAPTIVE_ROW_GAP * (units.length - 1)) / units.length;
-              if (equalShareAlone >= barAlone) {
-                row.classList.remove('highlights-flex-content');
-                row.classList.add('highlights-grid-equal');
-                row.style.width = '100%';
-                return false;
-              }
-
-              // 4. Neither fits — stay in content-sized mode (already applied in
-              // step 1): each unit keeps its own natural width, and the row bleeds
-              // + scrolls past the right edge instead of compressing anything
-              // unreadable.
-              return false;
-            }
-
-            // Home toolbar specifically: the Toggle's own target width if it had
-            // room is capped at 4/12 grid columns (same formula as the map side
-            // panel, D-026 — 4 cols with a 24px gap out of 12 cols/11 gaps total,
-            // hence -264/3+72), but never below its 320px floor even when that
-            // exceeds the cap — and that cap ONLY applies while it's actually
-            // sharing the line with the tags row (toggled via .toggle-shares-line):
-            // once it wraps onto its own line, it should fill the FULL width
-            // instead, same padding as everything else on the page (the propietario
-            // was explicit about this), which is exactly what plain `grow` already
-            // gives it once nothing is competing for space on that line.
-            function decidirCabecera() {
-              const toolbar = document.getElementById('home-highlights-toolbar');
-              const toggleWrapper = document.getElementById('home-toggle-wrapper');
-              if (!toolbar || !toggleWrapper) return;
-              const toggleOculto = toggleWrapper.classList.contains('hidden');
-              const isSharing = updateAdaptiveTagsRow('home-highlights-tags', {
-                containerId: 'home-highlights-toolbar',
-                getReservedWidth: (toolbarWidth) => {
-                  if (toggleOculto) return 0;   // sin selector, el renglón es entero para las tags
-                  const fourColWidth = (toolbarWidth - 264) / 3 + 72;
-                  const toggleWidth = Math.max(320, fourColWidth);
-                  return toggleWidth + 24; // + the row↔Toggle gap
-                },
-              });
-              toggleWrapper.classList.toggle('toggle-shares-line', isSharing);
-
-              // El cálculo puede decir que caben y el navegador plegarlos igualmente.
-              // El hueco reservado se calcula clavado, sin holgura: hay anchos en los
-              // que tags + hueco + selector suman EXACTAMENTE el ancho disponible
-              // (medido a 1190: 630 + 24 + 320 = 974) y el redondeo de subpíxel basta
-              // para que `flex-wrap` se lo lleve abajo. Cuando pasaba eso, el selector
-              // quedaba plegado PERO con su tope de ancho puesto: abajo y estrecho, que
-              // es lo peor de las dos opciones. El propietario lo cazó entre 1170 y 1215.
-              //
-              // En vez de afinar la fórmula, se comprueba el resultado REAL: si han
-              // acabado en renglones distintos, se le quita el tope y ocupa el ancho
-              // entero, que es lo que debe hacer al plegarse. No oscila: sin tope el
-              // selector es más ancho todavía, así que sigue plegado.
-              const filaTags = document.getElementById('home-highlights-tags');
-              let comparteDeVerdad = isSharing;
-              if (isSharing && filaTags) {
-                const plegado = Math.abs(toggleWrapper.getBoundingClientRect().top - filaTags.getBoundingClientRect().top) > 4;
-                if (plegado) {
-                  toggleWrapper.classList.remove('toggle-shares-line');
-                  comparteDeVerdad = false;
-                  // Y las tags se recalculan SIN reserva. Se habían repartido dejando
-                  // hueco para un selector que ya no está en su renglón, así que se
-                  // quedaban apretadas a la izquierda con el resto de la línea vacío
-                  // (el propietario lo vio entre 1170 y 1260). Cuando algo se pliega a
-                  // su propia línea, cada línea usa el ancho entero: es el mismo caso
-                  // que cuando el selector está oculto, y se resuelve igual.
-                  updateAdaptiveTagsRow('home-highlights-tags', {
-                    containerId: 'home-highlights-toolbar',
-                    getReservedWidth: () => 0,
-                  });
-                }
-              }
-
-              // La galería pasa a cuatro columnas en el mismo momento. Se cuelga de si
-              // comparten renglón DE VERDAD, no de si el cálculo decía que cabían: a
-              // 1190 el selector está plegado, así que allí tocan tres columnas.
-              // Se hace aquí y no con un `:has()` en CSS porque al cambiar el ancho de
-              // columna TODOS los row-span quedan viejos (regla 11): hay que volver a
-              // medirlos, y así el remedido va enganchado al cambio y no a que alguien
-              // se acuerde.
-              const rejilla = document.getElementById('gallery-grid');
-              if (rejilla && rejilla.classList.contains('galeria-cuatro') !== comparteDeVerdad) {
-                rejilla.classList.toggle('galeria-cuatro', comparteDeVerdad);
-                const primera = rejilla.querySelector('.gallery-item');
-                const ancho = primera ? primera.clientWidth : 0;
-                if (ancho) rejilla.querySelectorAll('.gallery-item').forEach(c => dimensionar(c, ancho));
-              }
-            }
-
-            // Lo usa el script grande de la página (sizeGalleryCard,
-            // updateAdaptiveTagsRow, updateHomeToolbarLayout). Se publica ANTES de
-            // intentar nada, para que un fallo de abajo no deje la página sin ellas.
+            // Lo usa el script grande de la página (sizeGalleryCard). Se publica
+            // ANTES de intentar nada, para que un fallo de abajo no lo deje sin ello.
             window.__melSpanTarjeta = span;
             window.__melSizeGalleryCard = dimensionar;
-            window.__melTagsAdaptativas = updateAdaptiveTagsRow;
-            window.__melDecidirCabecera = decidirCabecera;
 
-            // Antes del primer pintado, y en este orden: la cabecera decide si
-            // la galería va a 3 o 4 columnas (D-293), y con ese ancho ya se
-            // puede dar a cada tarjeta su alto (D-288). El script grande repite
-            // las dos cosas en `astro:page-load`; aquí solo se adelantan.
-            try { decidirCabecera(); } catch (e) { /* lo rehará initHomePage */ }
+            // Antes del primer pintado: a cada tarjeta, su alto (D-288). El script
+            // grande lo repite en `astro:page-load`; aquí solo se adelanta.
             const tarjetas = document.querySelectorAll('#gallery-grid > .gallery-item.unsized[data-ratio]');
             // Con la galería oculta (entrar por ?view=mapa) mide 0: ya lo hará
             // `dimensionarConocidas()` al enseñarla.
@@ -658,10 +455,8 @@ const tags = [
         <div id="gallery-sentinel" class="h-px w-full" aria-hidden="true"></div>
       </div>
 
-      <!-- 2. MAP VIEW (Real Google Map with sliding side panel). top-0 on mobile,
-           lg:top-[24px] on desktop (D-067) — mirrors the gallery's own pt-0/lg:pt-[8px]
-           split (D-064/D-067): the propietario asked to raise all three home views'
-           content by 24px on mobile specifically, desktop untouched here. -->
+      <!-- 2. MAP VIEW (Real Google Map with sliding side panel). top-0 en móvil y
+           `md:top-mel-16` desde tablet, igual que la galería y la lista. -->
       <!-- El mapa va A SANGRE por los lados: los insets negativos cancelan el
            padding de la página (24 en móvil, 48 desde `sm`), igual que hace la
            lista de móvil con sus `-mx`. Desde `lg` vuelve a quedar dentro del
@@ -671,15 +466,11 @@ const tags = [
            banner y dejaba el Mapa 8px por encima de Galería y Lista — el
            propietario lo detectó al instante. El aire del banner se resuelve por
            otro lado, no desalineando la vista. -->
-      <!-- `bottom-[-3vh]` en móvil cancela el `pb-[3vh]` de la página, igual que
-           la galería hace con su `-mb-[3vh]`: el mapa llega al borde inferior de
-           la pantalla en vez de dejar una franja de fondo debajo. Desde `lg` se
-           queda como estaba. -->
       <!-- El sangrado lateral se corta en `sm`, no en `lg`: el slider vuelve a
-           los márgenes de la página en `sm` (ver su envoltorio `-mx-6 sm:mx-0`)
+           los márgenes de la página en `sm` (`#franja-slider`, `-mx-6 sm:mx-0`)
            y el mapa seguía a sangre hasta `lg`, así que entre 640 y 1024px uno
            llegaba al borde y el otro no. Si cambias uno, cambia el otro. -->
-      <div id="view-mapa" class="view-panel hidden absolute top-0 lg:top-[24px] bottom-[-3vh] lg:bottom-0 overflow-hidden flex -left-6 -right-6 sm:left-0 sm:right-0">
+      <div id="view-mapa" class="view-panel hidden absolute top-0 md:top-mel-16 bottom-0 overflow-hidden flex -left-6 -right-6 sm:left-0 sm:right-0">
         <!-- El mapa y su franja de estado comparten caja, con la franja SUPERPUESTA
              (`absolute` dentro de este `relative`). Así el InfoBanner mide justo lo
              que mide el mapa —y encoge con él al desplegarse el panel, sin calcular
@@ -734,7 +525,7 @@ const tags = [
 
           <!-- Title & Address. pt-16 (no el pt-24 original de Figma) en todas
                las anchuras: 8px más cerca de la X, mismo criterio que arriba. -->
-          <div class="flex flex-col gap-[8px] items-start pb-[32px] pt-[16px] lg:pt-0 px-6 sm:px-12 lg:px-6 shrink-0 w-full relative">
+          <div class="flex flex-col gap-[8px] items-start pb-mel-16 pt-[16px] lg:pt-0 px-6 sm:px-12 lg:px-6 shrink-0 w-full relative">
             <!-- Texto inerte en todas las anchuras (D-377): antes, como panel
                  lateral, pulsarlo cerraba el panel. -->
             <div
@@ -754,40 +545,21 @@ const tags = [
             </div>
           </div>
           
-          <!-- Highlight / Tag Section — AdaptiveTagsRow.astro (D-059/D-060),
-               shared with the home toolbar and the event detail's horizontal
-               tags row. Layout mode (equal-width grid vs content-sized+
-               scroll+bleed) is decided by updateAdaptiveTagsRow() below, no
-               sibling to negotiate space with so it's always "alone" against
-               the panel's own width. -->
-          <div class="pb-[24px] px-6 sm:px-12 lg:px-6 flex flex-col items-start justify-center w-full z-[2] relative shrink-0">
-            <AdaptiveTagsRow
-              id="side-panel-tags-container"
-              tags={[
-                { label: 'Eventos', count: '0' },
-                { label: 'Artistas', count: '0' },
-                { label: 'Diseñadores', count: '0' },
-                { label: 'Promotores', count: '0' },
-              ]}
-            />
-          </div>
-          
+          <!-- Cifras del local, en una línea también en escritorio (D-368; Figma
+               1759:120413 y 1759:105815). -->
+          <Cifras id="side-panel-tags-container" class="w-full shrink-0 px-6 sm:px-12 lg:px-6 py-mel-16" />
+
           <!-- Event List (Scrollable) -->
-          <div id="side-panel-event-list" class="flex-1 overflow-y-auto bg-mel-surface-close relative pb-8">
+          <div id="side-panel-event-list" class="flex-1 overflow-y-auto bg-mel-surface-close relative pt-mel-8 pb-8">
             <!-- Dynamically populated -->
           </div>
         </div>
       </div>
 
-      <!-- 3. LIST VIEW. pt-0 on mobile, lg:pt-[24px] on desktop (D-067) — same split as
-           the gallery/map views above: raise all three home views' content by 24px on
-           mobile specifically, desktop untouched.
-           -mb-[3vh] (D-064, restored in D-066): cancels the page's own pb-[3vh] so the
-           scroll containers inside (#list-mobile-cards/#list-table-wrapper, both flex-1)
-           reach the literal bottom of the screen. Safe again now that pagination-controls
-           lives INSIDE those containers (D-066) instead of as a flex sibling here — nothing
-           left for a negative margin on this element to disturb. -->
-      <div id="view-lista" class="view-panel hidden flex-col justify-start w-full relative flex-1 min-h-0 pt-0 lg:pt-[24px] -mb-[3vh]">
+      <!-- 3. LIST VIEW. pt-0 en móvil y `md:pt-mel-16` desde tablet, igual que la
+           galería y el mapa.
+           The box ends where the year slider strip begins (D-365). -->
+      <div id="view-lista" class="view-panel hidden flex-col justify-start w-full relative flex-1 min-h-0 pt-0 md:pt-mel-16">
         <!-- The border lives on the <table> itself (top+bottom), not this wrapper — the wrapper
              is flex-1/stretches to fill whatever vertical space is available, so its own border
              would sit at the wrapper's edge (often below the actual last row, with an empty gap,
@@ -1084,9 +856,8 @@ const tags = [
      sin querer: al dejar el dedo sobre una tarjeta el navegador le aplica el
      estado `hover`, y salta una pastilla que allí no pinta nada.
      Se mide la TARJETA y no la ventana a propósito: su ancho depende del número
-     de columnas, y ese número no sale de un breakpoint — la cuarta columna se
-     decide midiendo (ver `.galeria-cuatro`). A 1180px, por ejemplo, hay cuatro
-     columnas de 223px: una ventana ancha con tarjetas estrechas. */
+     de columnas. A 1240px, por ejemplo, hay cuatro columnas de 226px: una
+     ventana ancha con tarjetas estrechas. */
   @container (max-width: 239px) {
     .flyer-label {
       display: none;
@@ -1240,21 +1011,6 @@ const tags = [
     animation: list-row-intro 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
-  /* Tags del panel lateral del mapa (marcado SSR de AdaptiveTagsRow, valores
-     escritos por updateAdaptiveTagsRow()): el valor nunca parte a dos líneas
-     ni se sale de la caja del tag — siempre puntos suspensivos. */
-  .tag-value-link {
-    min-width: 0;
-    max-width: 100%;
-  }
-  .tag-value-text {
-    display: block;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    min-width: 0;
-    max-width: 100%;
-  }
 
 
   @keyframes marker-fade-out {
@@ -1428,6 +1184,17 @@ const tags = [
   .mel-marker-wrapper.active .mel-marker-label {
     color: var(--mel-text-on-red) !important;
   }
+  /* El activo también responde al ratón (D-380): pasa a Red/Hover como el
+     resto, solo de color (no sube: el activo es un estado que se queda). Va
+     con `!important` porque el rojo del activo lo lleva. */
+  @media (hover: hover) and (pointer: fine) {
+    .mel-marker-wrapper.active:hover .mel-marker-body {
+      background-color: var(--mel-bg-red-hover) !important;
+    }
+    .mel-marker-wrapper.active:hover .mel-marker-pointer {
+      border-top-color: var(--mel-bg-red-hover) !important;
+    }
+  }
 
   /* Cuerpo del CLUSTER (es el único marcador que no lleva `.text-marker`).
      `padding: 10px 12px 10px 8px` y no `12px`, por dos motivos distintos:
@@ -1553,6 +1320,29 @@ const tags = [
       background-color: var(--mel-bg-red-hover);
       box-shadow: 0 0 0 8px var(--mel-halo-red);
       transform: none;
+    }
+  }
+
+  /* Pulsado táctil de marcadores y burbujas (D-379): el aspecto del hover,
+     como el resto de cajas tocables (D-299). Google les pone `role="button"`,
+     así que les caía el atenuado genérico de global.css (`opacity: 0.55`) y
+     el marcador se veía transparente mientras el dedo seguía encima. El
+     `[role]` sube la especificidad por encima de `[role="button"]:active`. */
+  @media (hover: none) {
+    gmp-advanced-marker[role]:active {
+      opacity: 1;
+    }
+    gmp-advanced-marker[role]:active .mel-marker-body {
+      background-color: var(--mel-bg-red-hover);
+    }
+    gmp-advanced-marker[role]:active .mel-marker-label {
+      color: var(--mel-text-on-red) !important;
+    }
+    gmp-advanced-marker[role]:active .mel-marker-pointer {
+      border-top-color: var(--mel-bg-red-hover);
+    }
+    gmp-advanced-marker[role]:active .mel-cluster .mel-marker-body {
+      box-shadow: 0 0 0 8px var(--mel-halo-red);
     }
   }
 
@@ -2047,7 +1837,7 @@ const tags = [
         <p class="typo-caption-medium text-mel-text-soft-brown">${escHtml(formatFechaDMY(evt.fecha))}</p>
       </div>
       <div class="shrink-0 size-[24px] flex items-center justify-center text-mel-text-subtle">
-        <span class="mel-icono" style="font-size:24px" aria-hidden="true">chevron_right</span>
+        <span class="mel-icono" style="font-size:24px;font-weight:500" aria-hidden="true">chevron_right</span>
       </div>
       ${showDivider ? '<div class="absolute bottom-[0.5px] h-0 left-6 right-6 sm:left-12 sm:right-12 lg:left-6 lg:right-6 border-b border-mel-border-default"></div>' : ''}
     `;
@@ -3443,8 +3233,7 @@ const tags = [
     // proporción del cartel.
     //
     // Se calcula por tarjeta y al sobrevolarla, no de una tabla: el alto
-    // depende del número de columnas y ese número aquí no lo decide un
-    // breakpoint sino una medición (`.galeria-cuatro`). Medido: los apaisados
+    // depende del número de columnas. Medido: los apaisados
     // y los cuadrados nunca tocan techo; a cuatro columnas el más alto del
     // archivo se queda en 3,02°, a tres en 2,26° y a dos en 1,99°.
     const MARGEN_PX = 0.5;   // colchón contra el redondeo a píxel
@@ -3625,6 +3414,19 @@ const tags = [
     obj._melRodillo = window.requestAnimationFrame(step);
   }
 
+  // Una cifra de la fila (Cifras.astro): el número, rodando o no, y su nombre en
+  // singular con el 1.
+  function ponerCifra(filaId, categoria, n, rodar = false) {
+    const cifra = document.querySelector(`#${filaId} [data-category="${categoria}"]`);
+    if (!cifra) return;
+    // Solo el panel del local esconde las cifras a cero; la portada las enseña
+    // siempre (D-369, ver Cifras.astro).
+    cifra.hidden = n === 0 && filaId === 'side-panel-tags-container';
+    const valor = cifra.querySelector('.cifra-valor');
+    animateValue(valor, rodar ? parseInt(valor.textContent) || 0 : n, n, 200);
+    cifra.querySelector('.cifra-nombre').textContent = n === 1 ? cifra.dataset.uno : cifra.dataset.varios;
+  }
+
   // Pagination lives INSIDE whichever list scroll container is currently
   // active (mobile cards vs desktop table, D-057's min-[440px] breakpoint)
   // — not as an always-visible footer that permanently eats into the
@@ -3726,14 +3528,7 @@ const tags = [
       "Promotores": filteredPromoters.size
     };
 
-    // Run dynamic counter roll animations
-    for (const [label, count] of Object.entries(stats)) {
-      const badge = document.querySelector(`.filter-tag[data-category="${label}"] .tag-count-val`);
-      if (badge) {
-        const startVal = parseInt(badge.textContent) || 0;
-        animateValue(badge, startVal, count, 200);
-      }
-    }
+    for (const [categoria, n] of Object.entries(stats)) ponerCifra('home-highlights-tags', categoria, n, true);
 
     const performDOMUpdates = () => {
       // 2. Paginate filtered dataset
@@ -3828,6 +3623,13 @@ const tags = [
       const listTableWrapper = document.getElementById('list-table-wrapper');
       const listMobileCards = document.getElementById('list-mobile-cards');
 
+      // Si la búsqueda no encuentra nada en NINGÚN año, el slider sobra: moverlo no
+      // cambia nada (D-367). Si son los años los que dejan la búsqueda a cero, se
+      // queda: si no, desaparecería bajo el dedo al arrastrarlo.
+      const consulta = normalizarParaBuscar(searchQuery);
+      document.getElementById('franja-slider')?.classList.toggle('hidden',
+        filtered.length === 0 && !archives.some(item => coincideConLaBusqueda(item, consulta)));
+
       if (filtered.length === 0) {
         if (gridContainer) gridContainer.innerHTML = '';
         if (viewsEmptyState) {
@@ -3841,22 +3643,17 @@ const tags = [
         // Sin resultados no hay nada que ver en NINGUNA vista, así que el
         // selector Galería/Mapa/Lista solo invita a dar tumbos entre tres
         // pantallas vacías. Se oculta para que el estado vacío quede solo y se
-        // lea como lo que es: algo inesperado. `invisible` y no `hidden` para
-        // no descolocar la toolbar mientras tanto.
+        // lea como lo que es: algo inesperado. Solo cuando el selector va en
+        // su propia fila (por debajo de 1240): ahí su hueco se lo queda el
+        // estado vacío. Desde 1240 comparte fila con las cifras y no deja
+        // sitio libre al irse, así que se queda (D-381).
         const toggleWrapper = document.getElementById('home-toggle-wrapper');
         if (toggleWrapper) {
-          toggleWrapper.classList.add('hidden');
+          toggleWrapper.classList.add('max-[77.5rem]:hidden');
         }
         // El selector de vista se retira, pero los recuentos NO: al arrastrar
         // el slider de años se entra y se sale de "sin resultados" continuamente,
         // y unas tags que parpadean son peor que unas tags con ceros.
-        // Al no estar el selector, ocupan el ancho que este deja libre.
-        //
-        // En el fotograma siguiente y no aquí mismo: llamándolo en el acto, el
-        // reparto se calculaba antes de que el resto del pintado terminara y
-        // quedaba con el ancho de cuando el selector todavía estaba (medido:
-        // 808px en vez de 1224).
-        requestAnimationFrame(() => window._melActualizarToolbar && window._melActualizarToolbar());
       } else {
         if (viewsEmptyState) {
           viewsEmptyState.classList.add('hidden');
@@ -3864,9 +3661,8 @@ const tags = [
         }
         const toggleWrapper = document.getElementById('home-toggle-wrapper');
         if (toggleWrapper) {
-          toggleWrapper.classList.remove('hidden');
+          toggleWrapper.classList.remove('max-[77.5rem]:hidden');
         }
-        requestAnimationFrame(() => window._melActualizarToolbar && window._melActualizarToolbar());
         gridContainer.classList.remove('hidden');
         if (listTableWrapper) listTableWrapper.style.display = '';
         if (listMobileCards) listMobileCards.style.display = '';
@@ -3875,9 +3671,8 @@ const tags = [
         // completa de `className` repitiendo a mano las del marcado (regla 7 de
         // AGENTS.md, réplica en JS de un componente Astro), y hacía dos daños:
         // se desincronizó al cambiar las columnas —dejaba la galería en una sola
-        // en móvil por mucho que dijera el marcado— y borraba en cada render la
-        // clase `galeria-cuatro`, que se enciende desde otro sitio. Era además
-        // redundante: lo único que se le añade a esta rejilla es `hidden`, y esa
+        // en móvil por mucho que dijera el marcado— y borraba clases puestas desde
+        // otro sitio. Era además redundante: lo único que se le añade a esta rejilla es `hidden`, y esa
         // se quita en la línea de arriba.
         // En el primer render se conservan las tarjetas que ya vinieron del SSR
         // (solo se miden) para no destruir el marcado servido... pero SOLO si
@@ -5491,22 +5286,11 @@ const tags = [
         }
       });
 
-      // Update TagWithLink components inside side panel
-      const sideEventsVal = document.querySelector('#side-panel-tags-container .filter-tag[data-category="Eventos"] .tag-count-val');
-      if (sideEventsVal) sideEventsVal.textContent = group.events.length;
-
-      const sideArtistsVal = document.querySelector('#side-panel-tags-container .filter-tag[data-category="Artistas"] .tag-count-val');
-      if (sideArtistsVal) sideArtistsVal.textContent = artistsSet.size;
-
-      const sideDesignersVal = document.querySelector('#side-panel-tags-container .filter-tag[data-category="Diseñadores"] .tag-count-val');
-      if (sideDesignersVal) sideDesignersVal.textContent = designersSet.size;
-
-      const sidePromotersVal = document.querySelector('#side-panel-tags-container .filter-tag[data-category="Promotores"] .tag-count-val');
-      if (sidePromotersVal) sidePromotersVal.textContent = promotersSet.size;
-
-      // Counts just changed digit count, which can shift each tag's natural
-      // width — re-decide equal-vs-content mode (D-059/D-060).
-      updateAdaptiveTagsRow('side-panel-tags-container');
+      ponerCifra('side-panel-tags-container', 'Eventos', group.events.length);
+      ponerCifra('side-panel-tags-container', 'Artistas', artistsSet.size);
+      ponerCifra('side-panel-tags-container', 'Diseñadores', designersSet.size);
+      ponerCifra('side-panel-tags-container', 'Promotores', promotersSet.size);
+      document.getElementById('side-panel-tags-container').scrollLeft = 0; // cada local, desde el principio
 
       // Reconstruir la lista con EXACTAMENTE los mismos eventos que ya están
       // pintados hace que sus fotos se descarguen otra vez: desaparecen un
@@ -5603,16 +5387,8 @@ const tags = [
         // Defer the CSS slide-in so the map has time to pan/zoom into view
         // before the panel slides over it (D-085 auto-open-from-location path).
         setTimeout(() => setSidePanelOpenState(true), delayOpen);
-        // Re-measure tags once the panel has finished its width transition
-        // (300ms slide-in CSS + delayOpen offset).
-        setTimeout(() => updateAdaptiveTagsRow('side-panel-tags-container'), delayOpen + 310);
       } else {
         setSidePanelOpenState(true);
-        // The panel animates its width in over 300ms (opening from 0 on
-        // desktop, D-026's push-the-map transition) — the tags row's initial
-        // measurement above ran against that stale (still-collapsing) width,
-        // so re-decide once the transition has settled.
-        setTimeout(() => updateAdaptiveTagsRow('side-panel-tags-container'), 310);
       }
       // Camera starts moving immediately — it animates smoothly on its own,
       // so the map glides into place WHILE the panel opens instead of
@@ -6504,14 +6280,6 @@ const tags = [
   // -------------------------------------------------------
   // initHomePage — re-runs on every astro:page-load
   // -------------------------------------------------------
-  // La fila de etiquetas adaptable vive en el script en línea de detrás de
-  // `#gallery-grid` (D-293), para que la cabecera se decida ANTES de pintar.
-  // Aquí queda el nombre de siempre, que es el que llaman el panel del mapa y
-  // la cabecera.
-  function updateAdaptiveTagsRow(rowId, opts) {
-    return window.__melTagsAdaptativas(rowId, opts);
-  }
-
   function initHomePage() {
     // astro:page-load también dispara en OTRAS páginas tras una navegación
     // suave: los listeners viven en `document` y sobreviven al salto, aunque
@@ -6625,32 +6393,15 @@ const tags = [
           const colWidth = cards[0].clientWidth;
           cards.forEach(card => sizeGalleryCard(card, colWidth));
         }
-        const sidePanel = document.getElementById('map-side-panel');
-        if (sidePanel && sidePanel.classList.contains('side-panel-open')) {
-          updateAdaptiveTagsRow('side-panel-tags-container');
-        }
       });
     }, { signal: wSig });
 
-    // La decisión de la cabecera (selector en el renglón de las etiquetas, y
-    // con ella la 4.ª columna) vive en el script en línea de detrás de
-    // `#gallery-grid` (D-293): allí corre una vez antes de pintar, y aquí se
-    // repite en cada carga, al cambiar el tamaño y cuando llegan las fuentes.
-    function updateHomeToolbarLayout() {
-      window.__melDecidirCabecera();
-    }
-    // filterArchives() es hermana de initHomePage, no hija: sin esta referencia
-    // no puede pedir el recálculo del reparto al entrar o salir de "sin resultados".
-    window._melActualizarToolbar = updateHomeToolbarLayout;
-
-    updateHomeToolbarLayout();
-    let highlightsResizePending = false;
+    let marqueeResizePending = false;
     window.addEventListener('resize', () => {
-      if (highlightsResizePending) return;
-      highlightsResizePending = true;
+      if (marqueeResizePending) return;
+      marqueeResizePending = true;
       requestAnimationFrame(() => {
-        highlightsResizePending = false;
-        updateHomeToolbarLayout();
+        marqueeResizePending = false;
         // La tabla se estrecha con la ventana, así que hay que volver a medir
         // qué textos desbordan: el ancho de cada celda acaba de cambiar.
         medirMarquee(document.getElementById('list-table-body'));
@@ -6676,24 +6427,6 @@ const tags = [
         medirMarquee(document.getElementById('list-table-body'));
       });
       observadorTabla.observe(envoltorioTabla);
-    }
-
-    // Every AdaptiveTagsRow's equal-vs-content decision (D-060) is measured
-    // against real rendered text widths — at page-load time that's still
-    // the fallback font, narrower than the real Lora serif values. Once
-    // fonts actually swap in, re-measure whichever rows are live right now,
-    // or a borderline case can wrap onto two lines instead of ellipsizing
-    // (D-061). The map panel's row only gets re-measured if currently
-    // open/visible — closed, it gets a fresh, already-settled measurement
-    // whenever it's next populated.
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => {
-        updateHomeToolbarLayout();
-        const sidePanel = document.getElementById('map-side-panel');
-        if (sidePanel && sidePanel.classList.contains('side-panel-open')) {
-          updateAdaptiveTagsRow('side-panel-tags-container');
-        }
-      });
     }
 
     // Bind all event listeners
@@ -6734,6 +6467,8 @@ const tags = [
       );
       updateMapMarkers(false);
     }, { signal: wSig });
+
+    document.getElementById('search-active-input')?.addEventListener('focus', ocultarWhisper, { signal: wSig });
 
     // Listen for search events
     window.addEventListener('mel-search', (e) => {
@@ -7189,9 +6924,7 @@ const tags = [
     //
     // El alto que reserva cada tarjeta sale de `ancho / proporción`, así que
     // depende del ANCHO DE COLUMNA — y ese ancho no es definitivo durante el
-    // arranque: la cuarta columna no la enciende un breakpoint sino una
-    // medición (`updateHomeToolbarLayout` → `.galeria-cuatro`), y la vista
-    // puede no estar maquetada todavía cuando se mide. Si se calcula con un
+    // arranque: la vista puede no estar maquetada todavía cuando se mide. Si se calcula con un
     // ancho que luego cambia, los huecos verticales quedan de más para
     // siempre: las fotos salen bien y debajo de cada una sobra sitio, que es
     // exactamente lo que el propietario fotografió en Safari al volver de una
@@ -7481,57 +7214,6 @@ const tags = [
   const WHISPER_MS = 3000;   // igual en todas partes, mapa incluido
   let whisperTimer = null;
 
-  // Centrado en pantalla, salvo que eso lo pegue al botón de ordenación: en ese
-  // caso se desplaza a la izquierda hasta dejar 16px.
-  //
-  // La cuenta: el botón ocupa de `ancho−64` a `ancho−16`, así que el borde
-  // derecho del whisper no puede pasar de `ancho−80`, y su izquierda no baja de
-  // 16. De ahí que su ancho máximo con botón sea `ancho−96` — con eso, aunque el
-  // texto llene el tope, los 16px de separación siguen saliendo.
-  function colocarWhisper() {
-    const w = document.getElementById('whisper');
-    if (!w) return;
-
-    // Sobre el MAPA se coloca contra el mapa, no contra la ventana: a 24px de su
-    // borde inferior y centrado en LA PARTE VISIBLE. `#map-container` es `flex-1`
-    // y encoge cuando se despliega el panel lateral, así que centrarse en su caja
-    // hace que el whisper se desplace solo hacia la izquierda al abrirse el panel
-    // — que es justo lo que pidió el propietario, y sale de leer la caja en vez de
-    // calcular el ancho del panel a mano.
-    const mapa = document.getElementById('view-mapa');
-    const cajaMapa = document.getElementById('map-container');
-    if (mapa && !mapa.classList.contains('hidden') && cajaMapa) {
-      const r = cajaMapa.getBoundingClientRect();
-      if (r.width > 0 && r.height > 0) {
-        w.style.maxWidth = Math.min(344, Math.round(r.width) - 32) + 'px';
-        const ancho = w.getBoundingClientRect().width;
-        w.style.left = Math.round(r.left + (r.width - ancho) / 2) + 'px';
-        w.style.bottom = Math.round(document.documentElement.clientHeight - r.bottom + 24) + 'px';
-        return;
-      }
-    }
-
-    // Galería y Lista: contra la ventana, a la altura del botón, y esquivándolo.
-    //
-    // El límite lateral es el MARGEN REAL de la página (24 en móvil, 48 y 108
-    // después), leído del contenedor en vez de repetir los breakpoints aquí — así
-    // no se desincroniza el día que ese padding cambie.
-    const pantalla = document.getElementById('pantalla-home');
-    const margen = pantalla ? parseFloat(getComputedStyle(pantalla).paddingLeft) || 16 : 16;
-    const boton = document.getElementById('boton-orden');
-    const conBoton = !!boton && getComputedStyle(boton).display !== 'none';
-    const vw = document.documentElement.clientWidth;
-    w.style.bottom = '32px';
-    // Con botón hay que reservar además su ancho y los 16 de separación; sin él,
-    // el whisper puede llegar hasta el margen por los dos lados.
-    const reservaDerecha = conBoton ? (vw - boton.getBoundingClientRect().left) + 16 : margen;
-    w.style.maxWidth = Math.max(0, vw - margen - reservaDerecha) + 'px';
-    const ancho = w.getBoundingClientRect().width;   // `visibility:hidden` conserva layout
-    const centrado = Math.round((vw - ancho) / 2);
-    const tope = vw - reservaDerecha - ancho;
-    w.style.left = Math.max(margen, Math.min(centrado, tope)) + 'px';
-  }
-
   function ocultarWhisper() {
     const w = document.getElementById('whisper');
     if (!w || w.dataset.visible !== 'true') return;
@@ -7544,7 +7226,6 @@ const tags = [
     const t = document.getElementById('whisper-texto');
     if (!w || !t) return;
     t.textContent = texto;
-    colocarWhisper();
     w.dataset.visible = 'true';
     // Pulsando otra vez con uno en pantalla, el texto cambia y el reloj vuelve a
     // empezar. No se apilan ni se encolan.

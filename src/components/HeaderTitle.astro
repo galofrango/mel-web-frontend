@@ -33,7 +33,7 @@ const FRASE_QUIETA = 'en la memoria';
   <button
     id="search-state-default"
     aria-label="Buscar en el archivo"
-    class="grid items-center relative w-fit h-full text-left bg-transparent border-none cursor-pointer select-none outline-none group typo-h3-bold whitespace-nowrap"
+    class="grid items-center relative w-fit h-full text-left bg-transparent border-none cursor-pointer select-none outline-none group typo-h4-bold whitespace-nowrap"
     data-node-id="1738:92361"
   >
     {FRASES_BUSCADOR.map(f => <span class="invisible col-start-1 row-start-1 pr-2" aria-hidden="true">Busca {f}</span>)}
@@ -64,11 +64,11 @@ const FRASE_QUIETA = 'en la memoria';
     class="hidden h-full flex items-center justify-between relative w-full"
   >
     <div class="flex flex-1 items-center relative h-full min-w-0">
-      <span id="search-ejemplo" class="typo-h3-bold text-mel-text-soft-brown absolute left-2 top-1/2 -translate-y-1/2 whitespace-nowrap pointer-events-none" aria-hidden="true">Busca en la memoria</span>
+      <span id="search-ejemplo" class="typo-h4-bold text-mel-text-soft-brown absolute left-2 top-1/2 -translate-y-1/2 whitespace-nowrap pointer-events-none" aria-hidden="true">Busca en la memoria</span>
       <Pica id="search-pica" class="bg-mel-bg-red absolute left-0 top-1/2 -translate-y-1/2 pointer-events-none z-10" />
       <!-- Espejo invisible con la misma letra que el campo: mide el texto hasta
            el cursor para saber dónde poner la pica. -->
-      <span id="search-medida" class="typo-h3-bold absolute invisible whitespace-pre pointer-events-none" aria-hidden="true"></span>
+      <span id="search-medida" class="typo-h4-bold absolute invisible whitespace-pre pointer-events-none" aria-hidden="true"></span>
 
       <!-- `enterkeyhint="done"` (D-335): la tecla de la esquina del teclado del
            móvil dice «OK» en vez de la flecha de salto de línea. El buscador
@@ -85,7 +85,7 @@ const FRASE_QUIETA = 'en la memoria';
         id="search-active-input"
         enterkeyhint="done"
         placeholder="Busca en la memoria"
-        class="typo-h3-bold bg-transparent border-none text-mel-text-default caret-transparent placeholder:text-transparent focus:outline-none w-full p-0"
+        class="typo-h4-bold bg-transparent border-none text-mel-text-default caret-transparent placeholder:text-transparent focus:outline-none w-full p-0"
         autocomplete="off"
         autocorrect="off"
         spellcheck="false"
@@ -112,7 +112,7 @@ const FRASE_QUIETA = 'en la memoria';
     <div class="flex items-center relative min-w-0 truncate mr-2">
       <span
         id="search-filled-text"
-        class="typo-h3-bold text-mel-text-red truncate"
+        class="typo-h4-bold text-mel-text-red truncate"
       >
         Query
       </span>

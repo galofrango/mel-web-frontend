@@ -28,9 +28,6 @@ interface Props {
   icon?: string;
   shadow?: boolean;
   size?: 48 | 40;
-  // 48 en móvil y 40 desde `lg` (la X del menú lateral: a 48 se veía enorme en
-  // escritorio). Solo esa combinación, que es la única que se usa.
-  sizeLg?: 40;
   type?: 'primary' | 'phantom';
   variant?: 'ghost' | 'outline'; // Legacy mapping
   // Color del Ghost en Figma: Tinted (por defecto) o Red.
@@ -47,7 +44,6 @@ interface Props {
 const {
   icon,
   size = 40,
-  sizeLg,
   type: propType,
   variant,
   color = 'tinted',
@@ -65,12 +61,9 @@ const finalType = propType || (variant === 'ghost' ? 'phantom' : 'primary');
 
 // Tallas de Figma (D-359): 48 con Icon/32 y 40 con Icon/24. La de 24 se retiró:
 // donde iba, Figma pone ahora el icono suelto.
-const encoge = size === 48 && sizeLg === 40;
-const sizeClasses = encoge ? 'w-12 h-12 lg:w-10 lg:h-10' : size === 48 ? 'w-12 h-12' : 'w-10 h-10';
+// Las cabeceras van a 40 en todos los anchos (D-378).
+const sizeClasses = size === 48 ? 'w-12 h-12' : 'w-10 h-10';
 const iconSize = size === 48 ? 32 : 24;
-// El icono lleva su tamaño en línea (Icon.astro); `!` para poder bajarlo a 24
-// (Regular, no Medium) desde `lg`.
-const iconClass = encoge ? 'lg:!text-[24px] lg:!font-normal' : '';
 
 // Tokens de estado (Resting/Hover/Pressed según Figma 111:3929). Viven en
 // `lib/ds.ts` y no aquí porque EmptyState.astro (botón con texto) usa los
@@ -89,7 +82,7 @@ const shadowClasses = shadow ? SOMBRA_BOTON : '';
     aria-label={ariaLabel}
     {...rest}
   >
-    {icon ? <Icon icon={icon} size={iconSize} class={iconClass} /> : <slot />}
+    {icon ? <Icon icon={icon} size={iconSize} /> : <slot />}
   </a>
 ) : (
   <button
@@ -99,6 +92,6 @@ const shadowClasses = shadow ? SOMBRA_BOTON : '';
     data-mel-instantaneo={instantaneo ? '' : undefined}
     {...rest}
   >
-    {icon ? <Icon icon={icon} size={iconSize} class={iconClass} /> : <slot />}
+    {icon ? <Icon icon={icon} size={iconSize} /> : <slot />}
   </button>
 )}

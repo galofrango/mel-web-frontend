@@ -3,7 +3,7 @@
  * Botón de menú de la cabecera (D-361). Son DOS botones y se ve uno:
  * - Por debajo de `md`: el botón del sistema, IconButton Ghost Tinted de 48
  *   (Figma «Page Header», 656:59833). Sin piezas propias.
- * - Desde `md`: la palabra «Menú», H3 en Text Tinted, roja al pasar por encima.
+ * - Desde `md`: la palabra «Menú», H4 en Text Tinted, roja al pasar por encima.
  *   Antes iban palabra e icono juntos en un mismo botón, y por eso el icono no
  *   podía ser un IconButton (un `<button>` dentro de otro es HTML inválido).
  *
@@ -21,17 +21,17 @@ const { id } = Astro.props;
 <IconButton
   id={id}
   icon="menu"
-  size={48}
+  size={40}
   type="phantom"
   aria-label="Menú"
   class="md:hidden"
   data-abre-menu
 />
-{/* `typo-h3-bold`, 22/28 en todos los anchos: vive en la misma fila que el título
+{/* `typo-h4-bold`, 20/24 en todos los anchos (D-366): vive en la misma fila que el título
     del sitio y tiene que medir lo mismo que él (regla 10, D-159). 48 de alto,
     como el botón de icono, para que la fila no cambie de altura. */}
 <button
-  class="typo-h3-bold hidden md:flex h-12 items-center bg-transparent border-none cursor-pointer select-none text-mel-text-subtle hover:text-mel-text-red-hover active:text-mel-text-subtle transition-colors duration-200 mel-foco"
+  class="typo-h4-bold hidden md:flex h-12 items-center bg-transparent border-none cursor-pointer select-none text-mel-text-subtle hover:text-mel-text-red-hover active:text-mel-text-subtle transition-colors duration-200 mel-foco"
   data-abre-menu
 >
   Menú

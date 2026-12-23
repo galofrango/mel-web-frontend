@@ -389,6 +389,16 @@ html {
   overscroll-behavior: none;
 }
 
+/* Letra como en Figma en el Mac (D-379). Con el suavizado por defecto, macOS
+   engorda el trazo, sobre todo en texto claro sobre fondo oscuro: el «Mapa»
+   activo del selector, a 700, parecía más negro que el Body Bold de Figma.
+   Comprobado en Safari: mismo peso (700, fuente variable cargada, sin negrita
+   sintética), distinto dibujo. iOS y Windows ignoran estas propiedades. */
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
 /* Estado pulsado en táctil. `:active` ES el pseudo-estado nativo de "pulsado",
    no hace falta inventar nada — pero por sí solo casi ningún componente cambia,
    porque el diseño solo define `hover`, y en un móvil no hay hover. Resultado:
@@ -555,6 +565,9 @@ button[aria-pressed='true'] { cursor: default; }
   }
 }
 
+/* La fila de la cabecera —título del sitio, "Menú", campo del buscador— desde
+   D-366 (antes H3). NO escala en escritorio: si lo hace, el título salta de tamaño
+   al navegar entre páginas o al pulsar el buscador (regla 10). */
 @utility typo-h4-bold {
   font-family: var(--font-sans);
   font-size: 20px;
@@ -563,13 +576,8 @@ button[aria-pressed='true'] { cursor: default; }
   letter-spacing: -0.02em;
 }
 
-/* NO escala en escritorio, y es a propósito (decisión del propietario,
-   30/07/2026; Figma también es 22/28 en los dos anchos desde D-354). Su único
-   consumidor real es la fila del header —título del sitio, "Menú", campo del
-   buscador— y esa fila NO puede crecer: si lo hace, el título salta de tamaño al navegar
-   entre páginas o al pulsar el buscador (regla 10). Se probó con el escalado
-   puesto y "Menú" salía visiblemente mayor que "Memoria Electrónica Leonesa".
-   Cuando aparezca un H3 que sí deba escalar, esto se replantea. */
+/* Tampoco escala (Figma, 22/28 en los dos anchos desde D-354). Era la letra de la
+   cabecera hasta D-366. */
 @utility typo-h3-bold {
   font-family: var(--font-sans);
   font-size: 22px;
@@ -595,22 +603,6 @@ button[aria-pressed='true'] { cursor: default; }
   font-family: var(--font-sans);
   font-size: 13px;
   font-weight: 700;
-  line-height: 16px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  font-variant-numeric: tabular-nums;
-  @media (min-width: 768px) {
-      font-size: 12px;
-  }
-}
-
-/* OVERLINE en Regular (D-370): el nombre de las cifras en una línea. El de arriba,
-   en negrita, es el de siempre. Los dos con números de ancho fijo, como en Figma:
-   al cambiar una cifra no se mueve lo que va detrás. */
-@utility typo-overline-regular {
-  font-family: var(--font-sans);
-  font-size: 13px;
-  font-weight: 400;
   line-height: 16px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -775,9 +767,9 @@ button[aria-pressed='true'] { cursor: default; }
   scrollbar-width: none;
 }
 
-/* Shared responsive TagWithLink row (D-059/D-060) — home toolbar Highlights,
-   the event detail's horizontal tags row, and the map side panel all use
-   AdaptiveTagsRow.astro for markup and this same CSS for the two layout
+/* Shared responsive TagWithLink row (D-059/D-060) — hoy solo la fila de
+   etiquetas de la ficha de evento: portada y panel del local usan Cifras.astro
+   (D-368). It uses AdaptiveTagsRow.astro for markup and this same CSS for the two layout
    modes a client-side measurement (updateAdaptiveTagsRow(), duplicated by
    hand into each page's own <script>, see AGENTS.md rule 7) switches
    between. Keyed off the stable `.adaptive-tags-row` class, not an
@@ -1206,10 +1198,12 @@ button[aria-pressed='true'] { cursor: default; }
 /* La franja de cabecera completa — desde D-261, LA ÚNICA pieza de la franja:
    los nombres interiores que la despedazaban (mel-header, mel-toolbar, y el
    del slider fuera de su salto) ya no existen, así que buscador, cifras,
-   slider y toggle viajan todos dentro de esta foto, con su fondo, como el
-   conjunto que el propietario pidió. Pieza opaca por encima de las tarjetas
+   y toggle viajan todos dentro de esta foto, con su fondo, como el
+   conjunto que el propietario pidió. El slider vive en su propia franja, al
+   pie de la pantalla, desde D-365. Pieza opaca por encima de las tarjetas
    (z 99) y por debajo de los flotantes (100+). */
-html::view-transition-group(mel-bloque-cabecera) {
+html::view-transition-group(mel-bloque-cabecera),
+html::view-transition-group(mel-franja-slider) {
   z-index: 99;
 }
 /* RETIRADO un `::view-transition-new(mel-bloque-cabecera)` a 0s que estaba SIN
@@ -1259,6 +1253,7 @@ html::view-transition-group(mel-bloque-cabecera) {
    (regla 2). La clase la pone `navigateToEvent()` justo antes de salir. */
 html.mel-ida .gallery-item:not(.mel-viajando),
 html.mel-ida #bloque-cabecera,
+html.mel-ida #franja-slider,
 html.mel-ida #boton-orden,
 html.mel-ida #whisper,
 html.mel-ida #pagination-controls-desktop,
@@ -1266,6 +1261,7 @@ html.mel-ida #map-side-panel,
 html.mel-ida #slider-track-wrapper,
 html.mel-vuelta .gallery-item,
 html.mel-vuelta #bloque-cabecera,
+html.mel-vuelta #franja-slider,
 html.mel-vuelta #boton-orden,
 html.mel-vuelta #whisper,
 html.mel-vuelta #pagination-controls-desktop,
@@ -1383,7 +1379,7 @@ html::view-transition-new(mel-slider) {
    Se precarga en Layout.astro. */
 @font-face {
   font-family: 'MEL Iconos';
-  src: url('/vendor/material-symbols-sharp-v388-21/mel-iconos.woff2') format('woff2');
+  src: url('/vendor/material-symbols-sharp-v388-22/mel-iconos.woff2') format('woff2');
   font-weight: 400 500;
   font-style: normal;
   font-display: block;
