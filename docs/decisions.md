@@ -9130,3 +9130,30 @@ web una cosita tan pequeña. Puedes documentarla y aplicarla a esa transición»
 - Pendiente: el panel que sube desde abajo («sale como un sputnik»).
 - Documentada en `docs/design-system.md`, «La curva de los viajes».
 
+
+## D-393 · La galería apilada pasa a ser la galería
+
+**Propietario** (24/12/2026, al publicar la v1.27.0): «la apilada para todos y, si no hace que
+pese mucho más la página, sin apilar con reducir movimiento, sí».
+
+- `initHomePage()` apila salvo con `?galeria=normal` (la pestaña lo recuerda) o con «reducir
+  movimiento», que da la galería de siempre: girar y apartar carteles es justo el movimiento que
+  esa persona ha pedido quitar. No cuesta nada: el CSS y el JS de la apilada viajan igual en la
+  página; solo deciden si se usan.
+- El panel de ajustes (`public/ajustes-apilada.js`) sigue solo en el servidor de pruebas.
+- **Medido antes de publicar** (build de producción servido en local, v1.26.1 frente a esta):
+  - Lighthouse 12.8.2, 3 pasadas. Móvil: v1.26.1 **78 / 76 / 84**; esta, galería normal
+    **78 / 76 / 78**, apilada **78 / 79 / 75**. FCP 2,0 s, LCP 4,2–5,5 s, TBT 0 y CLS 0 en todas;
+    la página pesa 2,58 → 2,59 MB (+23 KB de HTML sin comprimir). Escritorio: 95 / 95 / 95 frente a
+    92 / 92 / 92 la apilada (Speed Index 0,9 → 1,8 s: los carteles terminan de asentarse más
+    tarde; FCP, LCP, TBT y CLS iguales).
+  - Fluidez al arrastrar el tirador izquierdo de ida y vuelta (2000 → 2020 → 2000), 2 pasadas.
+    Móvil con el procesador 4 veces más lento: 58–59 fotogramas por segundo en las tres
+    versiones, con 4 fotogramas largos (~60 ms cada uno, ~240 ms en total) en la apilada frente a
+    0–1 en la normal. Escritorio: 60 en todas, sin fotogramas largos.
+  - Conclusión: no carga más; mueve algo más de trabajo al filtrar en un móvil lento, sin que
+    baje de 58 fotogramas por segundo.
+- Al recargar la portada (sin la entrada) puede verse un fotograma (16 ms) de la galería normal
+  antes de apilarse; en la primera visita lo tapa la entrada.
+- Si pesara: la idea del propietario de que al mover el slider solo se vayan los de ese año y la
+  galería se desplace sola (roadmap, «Galería apilada»).

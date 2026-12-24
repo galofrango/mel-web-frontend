@@ -841,12 +841,12 @@ const cifras = {
     position: relative;
   }
 
-  /* PRUEBA (no aprobada): galería «apilada», carteles girados que se pisan.
-     Solo con ?galeria=apilada. Usa `rotate`, `scale` y `translate` sueltos,
+  /* Galería «apilada», carteles girados que se pisan (por defecto desde
+     v1.27.0; `?galeria=normal` o «reducir movimiento» dan la de siempre). Usa `rotate`, `scale` y `translate` sueltos,
      que se suman al `transform` de la tarjeta sin quitárselo: los vuelos del
      deslizador, las entradas y el paso a la ficha siguen igual.
-     ponytail: el giro sale de la posición (nth-child), así que al filtrar cada
-     cartel cambia de giro; si se queda, el giro iría ligado a su id. */
+     ponytail: el giro sale del orden entre las vivas (`ponerPosturas()`), así
+     que al filtrar cada cartel cambia de giro, a propósito. */
   /* Ronda 2: lo del móvil era lo bueno. Los giros, el aumento y los
      desplazamientos se miden en píxeles de pantalla, y una tarjeta de
      escritorio es el doble de grande: con los mismos grados se pisaba el
@@ -7113,8 +7113,8 @@ void main() {
   // initHomePage — re-runs on every astro:page-load
   // -------------------------------------------------------
   function initHomePage() {
-    // PRUEBA, ver CSS. La pestaña lo recuerda: la ficha y la vuelta pierden el
-    // parámetro. `?galeria=normal` lo quita. `?ajustes` abre el panel para
+    // Galería apilada por defecto (v1.27.0). La pestaña recuerda el parámetro:
+    // la ficha y la vuelta lo pierden. `?galeria=normal` la quita. `?ajustes` abre el panel para
     // ajustar cada tramo (public/ajustes-apilada.js) y `?ajustes=0` lo cierra.
     { const q = new URLSearchParams(location.search);
       if (q.get('galeria')) sessionStorage.setItem('mel-galeria', q.get('galeria'));
@@ -7123,7 +7123,7 @@ void main() {
       // Con «reducir movimiento», la galería normal: girar y apartar carteles
       // es justo el movimiento que esa persona ha pedido quitar.
       const quieta = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const apilar = rejilla && !quieta && sessionStorage.getItem('mel-galeria') === 'apilada';
+      const apilar = rejilla && !quieta && sessionStorage.getItem('mel-galeria') !== 'normal';
       // Hueco vertical del tramo (CSS) para la fórmula de alturas, y nueva
       // medida de todas: el hueco, el margen y el hueco entre columnas cambian
       // el ancho y el alto de cada tarjeta. También lo usa el panel.
