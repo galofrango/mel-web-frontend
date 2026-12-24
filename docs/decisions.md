@@ -9116,3 +9116,17 @@ simple vista, es una funcionalidad que podemos quitar perfectamente».
   deslizador repinta (D-360). No se reprodujo en pruebas automáticas.
 - Si se retoma: no mover la cámara sola; mejor un aviso o un botón «ver todos» que el
   visitante pulse.
+
+## D-392 · Una sola curva para los viajes
+
+**Propietario** (24/12/2026): «eso que me propones de la curva es lo suyo. Da mucha identidad a la
+web una cosita tan pequeña. Puedes documentarla y aplicarla a esa transición».
+
+- `--mel-curva-viaje: cubic-bezier(0.45, 0, 0.15, 1)` en `global.css`: la de los viajes de la
+  galería (FLIP de filtros), que ya era la que más le gustaba.
+- La usan los filtros y el orden de la galería (el orden tenía `0.4, 0, 0.15, 1`, casi la misma) y
+  el vuelo del cartel a la ficha, que tenía `0.76, 0, 0.24, 1`: simétrica y de arranque muy
+  lento, el cartel parecía dudar antes de salir.
+- Pendiente: el panel que sube desde abajo («sale como un sputnik»).
+- Documentada en `docs/design-system.md`, «La curva de los viajes».
+

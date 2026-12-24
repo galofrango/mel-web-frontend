@@ -281,6 +281,19 @@ ficha, donde hay una sola.
 7. **Contadores entre paréntesis, nunca entre corchetes**: cualquier número que acompaña a un rótulo y depende de él —«Sin diseñador (17)», «Ver ocultos (17)», el día del historial, los marcadores del mapa— va entre paréntesis. Se unificó el 04/08/2026: convivían las dos formas y el paréntesis es el que ya usaba la web y el que deja leer mejor la cifra.
 8. **Offset superior en móvil**: `pt-[10vh]` (header común de todas las páginas) se reduce 24px por debajo de `md` — `pt-[calc(10vh-24px)] md:pt-[10vh]` — para subir el contenido en pantallas pequeñas. El `SideMenu` ajusta su `min-h` en paralelo para alinear el botón de cerrar.
 
+## La curva de los viajes (D-392)
+
+Todo lo que se desplaza de un sitio a otro usa **la misma curva**, `--mel-curva-viaje` en `src/styles/global.css`:
+
+```css
+:root { --mel-curva-viaje: cubic-bezier(0.45, 0, 0.15, 1); }
+```
+
+- **Cómo se siente:** arranca suave pero sin quedarse parado y aterriza largo. Es parte de la identidad de la web.
+- **Dónde va:** las tarjetas al filtrar y al ordenar (`FLIP_EASE` y `ORDEN_ANIM_EASE` en `index.astro`, que la leen de la variable), y el cartel que vuela a su ficha (`event/[id].astro`, 0,5 s). Pendiente: el panel que sube desde abajo.
+- **Dónde no:** el hover, soltar un cartel o el giro de asentamiento. Son gestos, no viajes, y tienen su propia curva.
+- **Si se retoca, se retoca en la variable**, nunca copiando el `cubic-bezier` a otro sitio.
+
 ## Transiciones de Navegación
 
 ### Fundido v1 (D-074)

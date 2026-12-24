@@ -652,6 +652,15 @@ button[aria-pressed='true'] { cursor: default; }
   position: relative;
 }
 
+/* La curva de los viajes de MEL (D-392): la de todo lo que se desplaza de un
+   sitio a otro —tarjetas al filtrar y al ordenar, filas de la Lista, el cartel
+   que vuela a su ficha—. Arranca suave sin quedarse parada y aterriza largo.
+   UNA sola, en un solo sitio, porque es parte de la identidad de la web: si
+   se retoca, se retoca aquí. El JavaScript la lee de aquí (FLIP_EASE en
+   index.astro). No es para el hover ni para soltar un cartel, que son
+   gestos, no viajes. */
+:root { --mel-curva-viaje: cubic-bezier(0.45, 0, 0.15, 1); }
+
 /* La raya de los enlaces (D-376): SIEMPRE 8 px bajo la base de las letras y
    1 px de grosor, dé igual el interlineado o el relleno de la caja. La base se
    calcula desde el centro de la línea (`0.5lh`) más `--mel-baseline`, que es

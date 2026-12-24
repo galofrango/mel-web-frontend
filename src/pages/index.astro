@@ -85,6 +85,9 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=60, s-maxage=300, s
 // calcula AQUÍ, en el servidor, y cruza al cliente por `define:vars` (regla 7):
 // el script de esta página es inline y no puede importar de mel.ts. D-183.
 const rangoAnios = rangoDeAnios(initialArchives);
+// El panel de ajustes de la galería apilada solo en el servidor de pruebas
+// (`npm run dev`); en producción ni se carga (propietario, 24/12/2026).
+const esDev = import.meta.env.DEV;
 
 const initialArtists = new Set();
 const initialDesigners = new Set();
@@ -421,7 +424,9 @@ const cifras = {
             // probó 40 y le sobraba): ya no son el mismo número a partir de `lg`.
             const FILA = 4;
             const HUECO = 24;
-            const span = (ancho, ratio) => Math.max(1, Math.round((ancho / ratio + HUECO) / FILA));
+            // PRUEBA galería apilada: su hueco vertical va por tramo (`--hueco-y`)
+            // y lo deja aquí su script; sin ella, `undefined` y manda HUECO.
+            const span = (ancho, ratio) => Math.max(1, Math.round((ancho / ratio + (window.__melHuecoY ?? HUECO)) / FILA));
 
             // Fija el row-span de una tarjeta a partir de su proporción y el ancho
             // de columna. `width` es opcional (una pasada lee el ancho una sola
@@ -847,17 +852,199 @@ const cifras = {
      escritorio es el doble de grande: con los mismos grados se pisaba el
      doble y se salía de su hueco. `--g` los reduce según el ancho, y el
      aumento baja de 1,16 a 1,05. Sin cambios al pasar el ratón. */
-  #gallery-grid.apilada { --g: 1; --e: 1.16; padding-top: 16px; }
-  @media (min-width: 768px) { #gallery-grid.apilada { --g: .6; --e: 1.08; } }
-  @media (min-width: 1024px) { #gallery-grid.apilada { --g: .45; --e: 1.05; padding-top: 8px; } }
-  #gallery-grid.apilada .gallery-item { scale: var(--e); box-shadow: var(--mel-shadow-md, 0 6px 18px rgb(0 0 0 / .18)) !important; }
-  #gallery-grid.apilada .gallery-item:nth-child(7n+1) { rotate: calc(var(--g) * -5deg); translate: calc(var(--g) * 6px) 0; }
-  #gallery-grid.apilada .gallery-item:nth-child(7n+2) { rotate: calc(var(--g) * 3.5deg); translate: calc(var(--g) * -8px) calc(var(--g) * 10px); }
-  #gallery-grid.apilada .gallery-item:nth-child(7n+3) { rotate: calc(var(--g) * -2deg); translate: calc(var(--g) * 4px) calc(var(--g) * -6px); }
-  #gallery-grid.apilada .gallery-item:nth-child(7n+4) { rotate: calc(var(--g) * 6deg); translate: calc(var(--g) * -4px) calc(var(--g) * 4px); }
-  #gallery-grid.apilada .gallery-item:nth-child(7n+5) { rotate: calc(var(--g) * -3.5deg); translate: calc(var(--g) * 10px) calc(var(--g) * 8px); }
-  #gallery-grid.apilada .gallery-item:nth-child(7n+6) { rotate: calc(var(--g) * 2deg); translate: calc(var(--g) * -6px) calc(var(--g) * -4px); }
-  #gallery-grid.apilada .gallery-item:nth-child(7n+7) { rotate: calc(var(--g) * -6.5deg); translate: calc(var(--g) * 2px) calc(var(--g) * 6px); }
+  /* Ronda 3: aire a los lados (con el aumento y el giro casi tocaban el borde
+     de la pantalla), columnas más juntas para que se monten más y más aire
+     arriba. Solo se toca el hueco HORIZONTAL: el vertical va en la fórmula de
+     los row-span (HUECO). El slider flotó un rato sobre los carteles, sin
+     fondo; el propietario prefirió recuperar su franja con fondo. */
+  /* Ronda 4: todo sale de una tabla de valores por tramo de ancho, que el
+     propietario ajusta con el panel `?ajustes` (public/ajustes-apilada.js).
+     Los nombres del panel y estos tienen que coincidir. Sin unidad, los que
+     lee el script. Los seis tramos son los anchos en los que cambia el
+     montón: columnas (2/3/4) y margen de la página (24/48/108).
+       --hueco-x   hueco entre columnas (px)
+       --hueco-y   hueco vertical, sin unidad: lo usa la fórmula de alturas
+       --margen    aire a los lados de la rejilla      --arriba  aire arriba
+       --giro      giro máximo en reposo               --desp    desplazamiento máximo
+       --e         aumento en reposo
+       --crece     px que gana el alto al hacer hover  --crece-max  tope del aumento
+       --holgura   aire mínimo entre el del hover y sus vecinos (px)
+       --alcance   hasta dónde se apartan los de segunda fila (px)
+       --segunda   cuánto se apartan, como mucho, los de segunda fila (px)
+       --encoge    tamaño de los que se apartan        --sombra  intensidad de la sombra del hover
+       --ladeo     giro máximo de los que se apartan (grados, sin unidad)
+       --vel       duración del movimiento del hover (s, sin unidad)
+       --retardo   lo que tardan en moverse los de alrededor (ms, sin unidad)
+       --apartar   1/0: apartar a los de alrededor   --con-segunda  1/0: también la segunda fila
+       --fuerza    cuánto se apartan, en fracción de lo calculado (1 = lo justo para no tocarse)
+       --pastilla  lo que tarda en desvanecerse la pastilla al salir (s, sin unidad)
+     La sombra del hover (la pinta el motor del inclinado en un lienzo, ver
+     `sombraApilada`; --sombra es su intensidad):
+       --sombra-color  color del sistema (Tinted u Original, del 400 al 950)
+       --sombra-geo    1/0: borde seco (geométrica) en vez de difuminado (natural)
+       --sombra-alto   px que se levanta el cartel por cada 10 % que crece
+       --sombra-luz    grados de la luz desde la vertical (0 = cenital, sombra debajo)
+       --sombra-dir    hacia dónde cae la sombra (0 = abajo, 90 = izquierda, -90 = derecha)
+       --sombra-difu   difuminado de la natural: px de borde por cada px de altura
+       --sombra-incl   cuánto cuenta la inclinación en la altura de cada esquina (1 = la real)
+       --sombra-tam    % que crece (o encoge, en negativo) la sombra por cada 10 px de altura
+       --sombra-mult   1/0: la sombra multiplica con lo de debajo en vez de solo transparentar
+       --sombra-trama  1/0: trama de líneas (la del mapa 3D);  --trama-tam px, --trama-ang grados
+     Por debajo de 1024 px no hay hover apilado (ver la regla de abajo y el
+     script): ahí solo cuenta el reposo. Por eso los del hover y los de
+     alrededor son los MISMOS para todos los tramos (propietario, 23/12/2026):
+     van aquí una vez, y los tramos solo cambian el reposo. */
+  #gallery-grid.apilada {
+    --hueco-x: 8px; --hueco-y: 24; --margen: 8px; --arriba: 32px; --giro: 6.5deg; --desp: 8px; --e: 1.16;
+    --crece: 30; --crece-max: 1.29; --sombra: 0.4; --pastilla: 0.5; --vel: 1.5;
+    --sombra-color: var(--mel-primitive-le-800); --sombra-geo: 1; --sombra-alto: 20; --sombra-luz: 40; --sombra-dir: 0;
+    --sombra-difu: 0.6; --sombra-incl: 1; --sombra-tam: -2; --sombra-mult: 1; --sombra-trama: 0; --trama-tam: 2.5; --trama-ang: 45;
+    --apartar: 1; --fuerza: 0.1; --holgura: 4; --encoge: 1; --ladeo: 8; --retardo: 160;
+    --con-segunda: 0; --alcance: 300; --segunda: 48;
+    padding: var(--arriba) var(--margen) 24px; column-gap: var(--hueco-x);
+  }
+  /* Tramos: valores del propietario desde el panel (23 y 24/12/2026). Cada
+     tramo lleva el reposo ENTERO, no solo lo que cambia: los @media de
+     min-width se heredan hacia arriba, y un valor suelto de un tramo
+     estrecho se colaría en los anchos. --crece y --crece-max van por tramo
+     (en un portátil pequeño el aumento cuenta más); el resto del ratón es
+     común. */
+  @media (min-width: 640px) { #gallery-grid.apilada {
+    --hueco-x: 0px; --hueco-y: 12; --margen: 8px; --arriba: 32px; --giro: 4.4deg; --desp: 10px; --e: 1.08;
+  } }
+  @media (min-width: 768px) { #gallery-grid.apilada {
+    --hueco-x: 12px; --hueco-y: 8; --margen: 0px; --arriba: 8px; --giro: 4.8deg; --desp: 12px; --e: 1;
+  } }
+  @media (min-width: 1024px) { #gallery-grid.apilada {
+    --hueco-x: 24px; --hueco-y: 24; --margen: 0px; --arriba: 16px; --giro: 3.2deg; --desp: 4.5px; --e: 1;
+  } }
+  @media (min-width: 1240px) { #gallery-grid.apilada {
+    --hueco-x: 24px; --hueco-y: 20; --margen: 16px; --arriba: 24px; --giro: 2.9deg; --desp: 4.5px; --e: 1;
+  } }
+  @media (min-width: 1441px) { #gallery-grid.apilada {
+    --hueco-x: 20px; --hueco-y: 20; --margen: 0px; --arriba: 32px; --giro: 3.2deg; --desp: 8px; --e: 1;
+  } }
+  /* Con «reducir movimiento» no se apila: el script no pone la clase. */
+  /* Reposo: aumento (por --ps, el encogido de los que se apartan) y el
+     desplazamiento de su posición (--fx/--fy) más el empujón (--px/--py). */
+  #gallery-grid.apilada .gallery-item {
+    scale: calc(var(--e) * var(--ps, 1));
+    rotate: calc(var(--giro) * var(--r, 0) + var(--pr, 0deg) + var(--deriva, 0deg));
+    translate: calc(var(--desp) * var(--fx, 0) + var(--px, 0px)) calc(var(--desp) * var(--fy, 0) + var(--py, 0px));
+  }
+  /* Sin sombra en reposo (propietario, 24/12/2026); el pulsado táctil
+     (D-299) conserva la suya. */
+  #gallery-grid.apilada .gallery-item:not(.mel-pulsado) { box-shadow: none !important; }
+  /* Al filtrar, cada tarjeta cambia de hueco y de postura: el giro, el
+     aumento y el desplazamiento van suaves en todos los anchos (antes solo
+     con ratón desde 1024 px; por debajo saltaban al llegar). La regla del
+     hover, más abajo, lo amplía con la sombra. */
+  #gallery-grid.apilada .gallery-item {
+    --mov: calc(var(--vel) * 1s) cubic-bezier(0.16, 1, 0.3, 1) var(--pd, 0s);
+    transition: transform .3s cubic-bezier(0.16, 1, 0.3, 1), rotate var(--mov-giro, var(--mov)), scale var(--mov), translate var(--mov) !important;
+  }
+  /* PRUEBA (propietario, 24/12/2026): un marco claro por dentro, del color
+     del fondo, solo en pantallas pequeñas (tramos 1 a 3, móvil y tablet),
+     donde el apilado es más apretado, y solo con el cartel posado. Por
+     encima de la pastilla. Se apaga al apretar el cartel (el aterrizaje,
+     140 ms, D-319) y en el pulsado táctil, así que no viaja a la ficha. */
+  @media (max-width: 1023px) {
+    #gallery-grid.apilada .carta-3d::after {
+      content: ''; position: absolute; inset: 0; z-index: 25; pointer-events: none;
+      box-shadow: inset 0 0 0 var(--marco, 4px) var(--mel-surface-close);
+      transition: opacity 140ms ease-out;
+    }
+    #gallery-grid.apilada .gallery-item.mel-aterrizando .carta-3d::after,
+    #gallery-grid.apilada .gallery-item.mel-pulsado .carta-3d::after { opacity: 0; }
+  }
+  /* La postura de cada cartel (--r, --fx, --fy: fracciones del giro y del
+     desplazamiento máximos) la pone el script, `ponerPosturas()`: un patrón
+     de siete por orden entre los carteles VIVOS. Iba aquí con nth-child,
+     que también contaba los que se están yendo al filtrar (siguen en la
+     rejilla mientras se desvanecen): los que se quedaban viajaban sin girar
+     y giraban después, o no giraban (24/12/2026). Van en variables sueltas
+     porque el script que aparta a los vecinos las lee. */
+  /* --esc es el aumento total. La pastilla crece con el cartel, como una
+     pieza más: compensarla (÷ --esc, para la letra a 14 px) la hacía
+     cambiar de forma al entrar y salir y no parecía sólida (propietario,
+     24/12/2026). */
+  #gallery-grid.apilada .gallery-item { --esc: var(--e); }
+  /* Al salir se desvanece en --pastilla (en la galería normal, 1 s); al
+     entrar, los 300 ms de siempre (FlyerCard.astro). */
+  #gallery-grid.apilada .flyer-label { transition-duration: calc(var(--pastilla) * 1s); }
+  #gallery-grid.apilada .gallery-item:hover .flyer-label { transition-duration: 300ms; }
+  /* Hover (solo ratón): el cartel se endereza, crece (--hs lo pone el script:
+     más los bajos que los altos) y se levanta. Va después de los nth-child:
+     misma especificidad, gana el último. El inclinado 3D de `.carta-3d` sigue
+     por dentro (×1,045). Las transiciones repiten las de `.gallery-item` y
+     `.inclinando` (que esta regla pisa por especificidad) más los tres sueltos. */
+  /* Solo desde 1024 px: por debajo se hace scroll pasando por encima de los
+     carteles y el hover estorba (el script mira el mismo ancho). --vel es la
+     duración; --pd, el retardo que el script pone a los que aparta (al
+     soltar lo quita y vuelven sin esperar). */
+  @media (hover: hover) and (pointer: fine) and (min-width: 1024px) {
+    #gallery-grid.apilada .gallery-item {
+      --mov: calc(var(--vel) * 1s) cubic-bezier(0.16, 1, 0.3, 1) var(--pd, 0s);
+      transition: transform .3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow calc(var(--vel) * 1s) cubic-bezier(0.16, 1, 0.3, 1),
+                  rotate var(--mov-giro, var(--mov)), scale var(--mov), translate var(--mov) !important;
+    }
+    #gallery-grid.apilada .gallery-item.inclinando {
+      transition: transform .3s cubic-bezier(0.16, 1, 0.3, 1),
+                  rotate var(--mov-giro, var(--mov)), scale var(--mov), translate var(--mov) !important;
+    }
+    #gallery-grid.apilada .gallery-item:hover {
+      --esc: calc(var(--e) * var(--hs, 1.1) * 1.045);
+      rotate: 0deg; translate: var(--hx, 0px) var(--hy, 0px); scale: var(--esc);
+      box-shadow: var(--sombra-x, 0.7px) calc(var(--sombra-y, 8px) * 2) 32px 0 rgb(var(--mel-shadow-rgb) / var(--sombra)),
+                  0 2px 6px 0 rgb(var(--mel-shadow-rgb) / calc(var(--sombra) * 0.4)) !important;
+    }
+    /* La sombra la pinta un lienzo (`sombraApilada`, en el motor del
+       inclinado); `sombra-gl` lo pone él si el navegador puede. Sin él, la
+       de arriba. Al levantarse, la caja de la tarjeta se vuelve
+       transparente: el cartel inclinado deja ver su sombra por donde
+       retrocede, como un papel de verdad. */
+    #gallery-grid.apilada.sombra-gl .gallery-item:hover { box-shadow: none !important; background: transparent; }
+    /* El lienzo va en la rejilla, justo por debajo de la tarjeta levantada
+       (z-30) y por encima de las demás, y copia su transform en cada
+       fotograma: así puede MULTIPLICAR con los carteles de debajo (dentro
+       de la tarjeta solo se mezclaría con ella misma). */
+    .mel-sombra { position: absolute; z-index: 29; pointer-events: none; }
+    .mel-sombra.multiplica { mix-blend-mode: multiply; }
+    .mel-sombra.soltando { z-index: 28; }
+    /* Al soltar, el cartel baja con una curva más pareja: con la del hover
+       (0.16, 1, 0.3, 1) hacía casi toda la bajada en los primeros 300 ms, y
+       la sombra, que va con la altura, se iba de golpe (propietario,
+       24/12/2026). Entrar sigue igual de vivo. */
+    #gallery-grid.apilada .gallery-item.soltando {
+      z-index: 29 !important;
+      --mov: calc(var(--vel) * 0.5s) cubic-bezier(0.4, 0, 0.2, 1) 0s;   /* la mitad (propietario, 24/12/2026); pareja de `quitar()` en el script */
+    }
+    /* El inclinado sin saltos: su aumento (×1,045) pasa a la tarjeta, que
+       crece con todo lo demás, y el giro hacia el ratón entra suave. Antes
+       la capa se ladeaba y crecía de golpe en el primer fotograma y luego la
+       tarjeta se enderezaba despacio: parecía que primero se levantaba y
+       luego giraba (propietario, 23/12/2026). */
+    #gallery-grid.apilada .gallery-item:hover .carta-3d { --escala-3d: 1; }
+    #gallery-grid.apilada .gallery-item.inclinando .carta-3d { transition: transform .3s cubic-bezier(0.16, 1, 0.3, 1); }
+    /* La luz del inclinado pasa también por encima de la pastilla (en la
+       galería normal va por debajo: «el reflejo es del papel»). */
+    #gallery-grid.apilada .brillo-3d { z-index: 30; }
+    /* El aterrizaje al hacer clic (D-319) baja también este aumento y esta sombra. */
+    #gallery-grid.apilada .gallery-item.mel-aterrizando:hover {
+      scale: var(--e); box-shadow: none !important;
+      transition: box-shadow 140ms ease-out, scale 140ms ease-out !important;
+    }
+  }
+  /* Por debajo de 1024 px la apilada no tiene hover (se hace scroll pasando
+     por encima): tampoco el de la galería normal, que se colaba con ratón
+     (sombra grande, pastilla, aumento e inclinación; esta la corta el
+     script). El
+     pulsado táctil (.mel-pulsado) no se toca. */
+  @media (max-width: 1023px) {
+    #gallery-grid.apilada .gallery-item:hover:not(.mel-pulsado) { z-index: auto !important; }
+    #gallery-grid.apilada .gallery-item:hover:not(.mel-pulsado) .flyer-label { opacity: 0; }
+    #gallery-grid.apilada .gallery-item:hover:not(.mel-pulsado) .carta-3d { --escala-3d: 1; }
+  }
 
   .gallery-item {
     align-self: start;
@@ -963,13 +1150,19 @@ const cifras = {
     transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
   }
 
-  .gallery-item:hover {
-    z-index: 30 !important;
-    box-shadow: 0 239px 67px 0 rgb(var(--mel-shadow-rgb) / 0.00),
-                0 153px 61px 0 rgb(var(--mel-shadow-rgb) / 0.01),
-                0 86px 52px 0 rgb(var(--mel-shadow-rgb) / 0.05),
-                0 38px 38px 0 rgb(var(--mel-shadow-rgb) / 0.09),
-                0 10px 21px 0 rgb(var(--mel-shadow-rgb) / 0.10) !important;
+  /* Solo con ratón (propietario, 24/12/2026): en táctil el navegador se
+     inventa un hover al tocar, que se quedaba pegado —levantada y con esta
+     sombra— hasta tocar otra cosa, a veces tras un simple scroll. En táctil
+     la única señal es el pulsado (.mel-pulsado, abajo), que es nuestro. */
+  @media (hover: hover) {
+    .gallery-item:hover {
+      z-index: 30 !important;
+      box-shadow: 0 239px 67px 0 rgb(var(--mel-shadow-rgb) / 0.00),
+                  0 153px 61px 0 rgb(var(--mel-shadow-rgb) / 0.01),
+                  0 86px 52px 0 rgb(var(--mel-shadow-rgb) / 0.05),
+                  0 38px 38px 0 rgb(var(--mel-shadow-rgb) / 0.09),
+                  0 10px 21px 0 rgb(var(--mel-shadow-rgb) / 0.10) !important;
+    }
   }
 
   /* El pulsado de la tarjeta en táctil (D-299): el mismo aspecto que el
@@ -1534,7 +1727,7 @@ const cifras = {
 </style>
 
 <!-- Client Side Scripting for complete interactivity -->
-<script define:vars={{ initialArchives, rangoAnios }}>
+<script define:vars={{ initialArchives, rangoAnios, esDev }}>
   // -------------------------------------------------------
   // Persistent state: survives View Transition re-execution
   // -------------------------------------------------------
@@ -2039,6 +2232,31 @@ const cifras = {
   // separaron una vez.
 
 
+  // Postura de la galería apilada (ver el CSS): patrón de siete por orden
+  // entre las tarjetas vivas; las que se van (sin `data-id`) no cuentan y
+  // conservan la suya. Al cambiar, la transición de `rotate`/`translate` hace
+  // que giren mientras viajan. En la galería normal no se usa y no estorba.
+  const POSTURAS = [[-0.77, 0.6, 0], [0.54, -0.8, 1], [-0.31, 0.4, -0.6], [0.92, -0.4, 0.4], [-0.54, 1, 0.8], [0.31, -0.6, -0.4], [-1, 0.2, 0.6]];
+  // `suave` solo cuando hay vuelo (arrastre, orden): si no, la postura nueva
+  // se pone de golpe. Al volver de una ficha la galería se rehace con el
+  // filtro guardado mientras está oculta, y sin esto los carteles aparecían
+  // girando hacia su postura nueva (el «clic» al final de la vuelta).
+  function ponerPosturas(grid, suave = false) {
+    let i = 0;
+    const cambiadas = [];
+    for (const el of grid.children) {
+      if (!el.dataset || !el.dataset.id) continue;
+      const [r, fx, fy] = POSTURAS[i++ % POSTURAS.length];
+      if (el.style.getPropertyValue('--r') === String(r)) continue;
+      if (!suave) el.style.setProperty('transition', 'none', 'important');
+      el.style.setProperty('--r', r); el.style.setProperty('--fx', fx); el.style.setProperty('--fy', fy);
+      cambiadas.push(el);
+    }
+    if (suave || !cambiadas.length) return;
+    void grid.offsetWidth;
+    cambiadas.forEach(el => el.style.removeProperty('transition'));
+  }
+
   function buildGalleryCard(item, i) {
     const card = document.createElement('div');
     const imgSrc = extractDriveImage(item.carruselItems[0]?.urlDrive, ANCHO_TARJETA) || `/flyers/flyer-${((i % 13) + 1)}.png`;
@@ -2116,8 +2334,12 @@ const cifras = {
   // salida y solo suavizaba el aterrizaje; esta arranca y posa suave.
   // El throttle del arrastre se calcula a partir de FLIP_DUR: ningún
   // filtrado nuevo hasta que el vuelo en curso ha terminado.
-  const FLIP_DUR = 350;   // 450 en el primer intento; el propietario lo bajó
-  const FLIP_EASE = 'cubic-bezier(0.3, 0, 0.25, 1)';
+  // 24/12/2026: el propietario las veía arrancar de golpe y parar en seco a
+  // 350 ms (con 0.3, 0, 0.25, 1) y pidió más suaves, aunque fueran más largas.
+  const FLIP_DUR = 550;   // 450 en el primer intento; el propietario lo bajó a 350
+  // La curva común de los viajes, `--mel-curva-viaje` en global.css (D-392).
+  const FLIP_EASE = getComputedStyle(document.documentElement).getPropertyValue('--mel-curva-viaje').trim()
+    || 'cubic-bezier(0.45, 0, 0.15, 1)';
 
   // FLIP del reorden de la galería durante el ARRASTRE del slider (D-251,
   // regla 2: animación contenida = transforms). Sustituye a la view
@@ -2143,7 +2365,26 @@ const cifras = {
   // cero — un cruce que las pilla a medio vuelo las redirige desde donde
   // estén.
   let vuelosGaleria = [];
+  let despedidasEnCurso = 0;   // fantasmas de la galería en marcha (z -1, ver la despedida)
+  // Deriva (apilada, propietario, 24/12/2026): como un cartel que resbala por
+  // el suelo, algunos de los que viajan giran un poco mientras se mueven y
+  // siguen girando hacia el MISMO lado después de llegar, frenando, cada uno
+  // con su cola. Nunca vuelven atrás: el giro cambia la postura (--deriva se
+  // suma al `rotate` del CSS) y no regresa. Se queda entre unos ±4,5°: si ya está
+  // torcido hacia un lado, el siguiente giro va hacia el otro.
+  function derivar(el, dur) {
+    if (Math.random() < 0.3) return;
+    const antes = parseFloat(el.style.getPropertyValue('--deriva')) || 0;
+    const lado = Math.abs(antes) > 0.5 ? -Math.sign(antes) : (Math.random() < 0.5 ? -1 : 1);
+    const giro = lado * (1.5 + Math.random() * 2.5);   // un pelín más (propietario, 24/12/2026)
+    const total = Math.round(dur + 300 + Math.random() * 900);
+    el.style.setProperty('--mov-giro', `${total}ms cubic-bezier(0.3, 0.05, 0.1, 1)`);
+    el.style.setProperty('--deriva', `${(antes + giro).toFixed(2)}deg`);
+    clearTimeout(el._finDeriva);
+    el._finDeriva = setTimeout(() => el.style.removeProperty('--mov-giro'), total);
+  }
   function reproducirFlipGaleria(grid, rectsViejos, entrantes, dur = FLIP_DUR, ease = FLIP_EASE) {
+    const apilada = grid.classList.contains('apilada');
     vuelosGaleria.forEach(a => { try { a.cancel(); } catch (e) {} });
     vuelosGaleria = [];
 
@@ -2154,14 +2395,16 @@ const cifras = {
       const viejo = el.dataset && el.dataset.id && rectsViejos.get(el.dataset.id);
       if (!viejo) return;
       const nuevo = el.getBoundingClientRect();
-      const dx = viejo.left - (nuevo.left - baseNueva.left);
-      const dy = viejo.top - (nuevo.top - baseNueva.top);
-      if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
-        vuelosGaleria.push(el.animate(
-          [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0, 0)' }],
-          { duration: dur, easing: ease }
-        ));
-      }
+      // Por el centro: en la apilada la caja de un cartel girado cambia de
+      // tamaño con el giro, y su esquina no dice dónde está.
+      const dx = viejo.left + viejo.width / 2 - (nuevo.left - baseNueva.left + nuevo.width / 2);
+      const dy = viejo.top + viejo.height / 2 - (nuevo.top - baseNueva.top + nuevo.height / 2);
+      if (!(Math.abs(dx) > 1 || Math.abs(dy) > 1)) return;
+      vuelosGaleria.push(el.animate(
+        [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0, 0)' }],
+        { duration: dur, easing: ease }
+      ));
+      if (apilada) derivar(el, dur);
     });
 
     // Entradas al ritmo de la pasada (D-256): con el compás del arrastre son
@@ -2170,12 +2413,20 @@ const cifras = {
     // lentos y el barajado se leía como un corte. Por WAAPI y no con la
     // clase CSS de antes: mismas razones de siempre (ámbito) y así entran en
     // vuelosGaleria y un cruce encadenado las redirige en vez de pisarlas.
+    // En la apilada (propietario, 24/12/2026) entran más despacio y girando
+    // hasta su postura: el giro de `transform` se suma al de `rotate`, que es
+    // la postura, así que llegan a ella. Cada una a su aire, al azar: hacia
+    // un lado o al otro, entre 3 y 9° y entre 0,6 y 1,1 s (propietario: «todos
+    // los que aparecen lo hacen igual»).
     const durEntrada = Math.max(260, Math.min(500, Math.round(dur / 3)));
     (entrantes || []).forEach(el => {
       if (el.dataset && rectsViejos.has(el.dataset.id)) return;
+      const giro = apilada ? (Math.random() < 0.5 ? -1 : 1) * (3 + Math.random() * 6) : 0;
       vuelosGaleria.push(el.animate(
-        [{ opacity: 0, transform: 'scale(0.9)' }, { opacity: 1, transform: 'scale(1)' }],
-        { duration: durEntrada, easing: 'ease-out' }
+        [{ opacity: 0, transform: `rotate(${giro.toFixed(2)}deg) scale(0.9)` }, { opacity: 1, transform: 'rotate(0deg) scale(1)' }],
+        apilada
+          ? { duration: Math.round(Math.max(600, dur / 2) * (1 + Math.random() * 0.8)), easing: 'cubic-bezier(0.2, 0, 0, 1)' }
+          : { duration: durEntrada, easing: 'ease-out' }
       ));
     });
   }
@@ -2373,6 +2624,7 @@ const cifras = {
       const img = card.querySelector('img');
       if (img && img.complete) measureFlyerImg(img);
     });
+    ponerPosturas(gridContainer);
     // Los carteles ya vistos antes (se bajó, se filtró y se volvió a bajar) no
     // vuelven a pasar por el placeholder.
     dimensionarConocidas(gridContainer);
@@ -3268,6 +3520,7 @@ const cifras = {
     const somY = -Math.cos(dirSombra) * TILT.sombraDist;
 
     let carta = null, caja = null, tope = TILT.giro, pedido = 0, ratonX = 0, ratonY = 0;
+    const estrechoApilada = window.matchMedia('(max-width: 1023px)');
 
     // Hasta dónde puede inclinarse ESTA tarjeta sin que se le vea la caja de
     // debajo por ninguna parte.
@@ -3334,8 +3587,16 @@ const cifras = {
     function pintar() {
       pedido = 0;
       if (!carta || !caja) return;
-      const px = (ratonX - caja.left) / caja.width;
-      const py = (ratonY - caja.top) / caja.height;
+      // Ni giro ni sombra en una tarjeta que el navegador ya no da por
+      // sobrevolada (pasa con scroll y el ratón quieto, 24/12/2026).
+      if (!carta.matches(':hover')) { soltar(); return; }
+      // En la apilada la tarjeta crece y se mueve mientras se está encima: se
+      // vuelve a medir, o en las esquinas de la tarjeta ya crecida el giro se
+      // pasaba de su tope (el ratón «fuera» de la caja medida al entrar).
+      if (grid.classList.contains('apilada')) caja = carta.getBoundingClientRect();
+      const px = Math.min(1, Math.max(0, (ratonX - caja.left) / caja.width));
+      const py0 = (ratonY - caja.top) / caja.height;
+      const py = Math.min(1, Math.max(0, py0));
       const giroX = (0.5 - py) * 2 * tope;
       const giroY = (px - 0.5) * 2 * tope;
       carta.style.setProperty('--giro-x', giroX.toFixed(2) + 'deg');
@@ -3356,6 +3617,213 @@ const cifras = {
       carta.style.setProperty('--sombra-y', (somY + giroX * TILT.empuje).toFixed(1) + 'px');
     }
 
+    // ---- Sombra de la galería apilada (PRUEBA, se ajusta con `&ajustes`) ----
+    // Un solo lienzo WebGL que se mete en la tarjeta del ratón, por detrás de
+    // su capa, y pinta la sombra que esa tarjeta echaría al suelo:
+    //  · cada esquina, girada como la gira `.carta-3d` (se lee de su transform
+    //    calculado, así sigue también a su transición);
+    //  · desplazada en la dirección de la luz según su ALTURA, que es lo que
+    //    se ha levantado la tarjeta (crecer = acercarse: los que más crecen,
+    //    más arriba) más lo que sube o baja esa esquina al inclinarse. La que
+    //    se aprieta deja la sombra pegada y dura; la que sube, lejos y difusa;
+    //  · natural (el borde se difumina con la altura) o geométrica (borde
+    //    seco), y las dos con o sin la trama de líneas del mapa 3D
+    //    (_material/mapa-3d/proto, «Trama de semitono», forma «Línea»: el
+    //    grosor de la línea es lo oscura que es la sombra en ese punto).
+    // En px de la tarjeta sin su escala: el lienzo está dentro y crece con
+    // ella. El contexto WebGL se crea la primera vez que hace falta.
+    const sombraApilada = (() => {
+     // Una sombra = un lienzo con su WebGL. Hay DOS que se turnan: al pasar
+     // de un cartel a otro, el que se suelta conserva la suya mientras baja
+     // y el nuevo estrena la otra. Con un solo lienzo, la sombra se iba de
+     // golpe al cartel nuevo (propietario, 24/12/2026: «desaparece del
+     // tirón»); solo se veía bajar al salir del todo de la rejilla.
+     function crearSombra() {
+      const MARCO = 160;   // px alrededor de la tarjeta que cubre el lienzo
+      const anchoRaton = window.matchMedia('(min-width: 1024px)');
+      let lienzo = null, gl = null, u = null, tarjeta = null, aj = null, bucle = 0, fallo = false;
+
+      const FRAG = `
+precision highp float;
+uniform vec2 res; uniform float dpr, marco, difu, fuerza, trama, tam, ang;
+uniform vec2 q0, q1, q2, q3; uniform vec3 alto, color;
+float lado(vec2 p, vec2 a, vec2 b) { vec2 e = b - a; return dot(p - a, normalize(vec2(e.y, -e.x))); }
+void main() {
+  vec2 p = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y) / dpr - marco;
+  float d = max(max(lado(p, q0, q1), lado(p, q1, q2)), max(lado(p, q2, q3), lado(p, q3, q0)));
+  float h = max(0., alto.x + alto.y * p.x + alto.z * p.y);
+  float w = difu * h + .7;
+  float a = fuerza * (1. - smoothstep(-w, w, d));
+  if (trama > .5) {
+    float c = cos(ang), s = sin(ang);
+    float f = fract((s * p.x + c * p.y) / tam) - .5;
+    float aa = .04 + 1.2 / (tam * dpr);
+    a = (1. - smoothstep(a - aa, a + aa, abs(f) * 2.)) * step(.002, a);
+  }
+  gl_FragColor = vec4(color * a, a);
+}`;
+
+      function arrancar() {
+        lienzo = document.createElement('canvas');
+        lienzo.className = 'mel-sombra';
+        gl = lienzo.getContext('webgl', { premultipliedAlpha: true, antialias: false });
+        if (!gl) return false;
+        const prog = gl.createProgram();
+        for (const [tipo, src] of [[gl.VERTEX_SHADER, 'attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }'], [gl.FRAGMENT_SHADER, FRAG]]) {
+          const sh = gl.createShader(tipo); gl.shaderSource(sh, src); gl.compileShader(sh);
+          if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) { console.error(gl.getShaderInfoLog(sh)); return false; }
+          gl.attachShader(prog, sh);
+        }
+        gl.linkProgram(prog); gl.useProgram(prog);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+        u = (n) => gl.getUniformLocation(prog, n);
+        return true;
+      }
+
+      // Un color CSS cualquiera (los del sistema vienen en hsla) a 0–1.
+      const aRGB = (css) => {
+        const c = document.createElement('canvas').getContext('2d');
+        c.fillStyle = css;
+        const h = c.fillStyle;   // el navegador lo devuelve como #rrggbb
+        return [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+      };
+
+      function poner(c) {
+        if (fallo || !anchoRaton.matches) return;
+        if (!gl && !(fallo = !arrancar())) grid.classList.add('sombra-gl');
+        if (fallo) return;
+        const est = getComputedStyle(grid), n = (v) => parseFloat(est.getPropertyValue(v)) || 0;
+        aj = {
+          e: n('--e') || 1, fuerza: n('--sombra'), color: aRGB(est.getPropertyValue('--sombra-color').trim() || '#181012'),
+          geo: n('--sombra-geo') > 0, alto: n('--sombra-alto'), luz: Math.tan(n('--sombra-luz') * Math.PI / 180),
+          dir: n('--sombra-dir') * Math.PI / 180, difu: n('--sombra-difu'), incl: n('--sombra-incl'),
+          tam: n('--sombra-tam') / 1000,   // % por cada 10 px de altura → por px (negativo: encoge al subir)
+          mult: n('--sombra-mult') > 0,
+          trama: n('--sombra-trama') > 0, tamTrama: n('--trama-tam') || 6, ang: n('--trama-ang') * Math.PI / 180,
+        };
+        tarjeta?.classList.remove('soltando');
+        tarjeta = c; fin = 0;
+        lienzo.classList.remove('soltando');
+        const w = c.offsetWidth, h = c.offsetHeight;
+        // Hasta ×1,5 de aumento: el lienzo se dibuja a esa resolución para que no se vea borroso.
+        const dpr = Math.min(3, (window.devicePixelRatio || 1) * 1.5);
+        lienzo.width = Math.round((w + 2 * MARCO) * dpr); lienzo.height = Math.round((h + 2 * MARCO) * dpr);
+        Object.assign(lienzo.style, { left: c.offsetLeft - MARCO + 'px', top: c.offsetTop - MARCO + 'px', width: w + 2 * MARCO + 'px', height: h + 2 * MARCO + 'px', opacity: 1, transition: 'none' });
+        lienzo.classList.toggle('multiplica', aj.mult);
+        gl.viewport(0, 0, lienzo.width, lienzo.height);
+        gl.uniform2f(u('res'), lienzo.width, lienzo.height);
+        gl.uniform1f(u('dpr'), dpr); gl.uniform1f(u('marco'), MARCO);
+        gl.uniform1f(u('difu'), aj.geo ? 0 : aj.difu); gl.uniform1f(u('fuerza'), aj.fuerza);
+        gl.uniform1f(u('trama'), aj.trama ? 1 : 0); gl.uniform1f(u('tam'), aj.tamTrama); gl.uniform1f(u('ang'), aj.ang);
+        gl.uniform3f(u('color'), ...aj.color);
+        grid.append(lienzo);
+        if (!bucle) bucle = requestAnimationFrame(dibujar);
+      }
+
+      function dibujar() {
+        bucle = 0;
+        if (!tarjeta) return;
+        if (fin && (performance.now() > fin || !tarjeta.isConnected)) return terminar();
+        // Red de seguridad: la sombra solo vale para una tarjeta levantada.
+        // Si la tarjeta ya no está bajo el ratón (scroll, un evento que no
+        // llegó), se retira como al soltar, en vez de quedarse encima.
+        if (!fin && !tarjeta.matches(':hover')) quitar();
+        const c = tarjeta, w = c.offsetWidth, h = c.offsetHeight;
+        // Y se recoloca en cada fotograma: si la rejilla se mueve (las fotos
+        // que terminan de cargar al hacer scroll), la tarjeta se va de sitio.
+        lienzo.style.left = c.offsetLeft - MARCO + 'px'; lienzo.style.top = c.offsetTop - MARCO + 'px';
+        // Lo levantada que está: lo que ha crecido sobre su tamaño en reposo,
+        // leído a mitad de transición para que la sombra salga con ella.
+        const ec = getComputedStyle(c);
+        const s = parseFloat(ec.scale) || aj.e;
+        // El lienzo se mueve, gira y crece con la tarjeta (mismo centro).
+        Object.assign(lienzo.style, { transform: ec.transform, rotate: ec.rotate, scale: ec.scale, translate: ec.translate });
+        const H = Math.max(0, aj.alto * (s / aj.e - 1) * 10);
+        const m = new DOMMatrix(getComputedStyle(c.querySelector('.carta-3d')).transform);
+        const dx = Math.sin(aj.dir) * aj.luz, dy = Math.cos(aj.dir) * aj.luz;   // px de sombra por px de altura
+        // Esquinas (desde el centro) → huella en el suelo + altura × luz. La
+        // altura de la capa girada es z = m13·x + m23·y (la perspectiva no
+        // toca esa parte de la matriz); la huella, la parte x/y del giro.
+        // Cada esquina de la sombra parte de donde SE VE la del cartel, con la
+        // perspectiva de la capa (600 px): la que se aprieta retrocede y
+        // encoge, y su sombra con ella. Sin esto la sombra se quedaba con el
+        // tamaño plano y asomaba por encima del cartel en la esquina apretada
+        // (propietario, 23/12/2026). Además, el tamaño cambia con la altura
+        // (--sombra-tam): positivo, luz cercana, la sombra crece al subir;
+        // negativo, el suelo se ve más lejos (casi isométrico) y la sombra
+        // encoge al subir. La esquina apoyada (altura 0) coincide siempre con
+        // la del cartel.
+        const q = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => {
+          const x = sx * w / 2, y = sy * h / 2, z = m.m13 * x + m.m23 * y;
+          const f = TILT.perspectiva / (TILT.perspectiva - z);
+          const alt = Math.max(0, H + aj.incl * z);
+          const g = f * Math.max(0.2, 1 + aj.tam * alt);
+          return [w / 2 + (m.m11 * x + m.m21 * y) * g + dx * alt, h / 2 + (m.m12 * x + m.m22 * y) * g + dy * alt];
+        });
+        q.forEach(([x, y], i) => gl.uniform2f(u('q' + i), x, y));
+        // La altura en cada punto de la sombra (para el difuminado): plano que
+        // vale H en el centro de la sombra y sube o baja con la inclinación.
+        const cx = w / 2 + dx * H, cy = h / 2 + dy * H;
+        gl.uniform3f(u('alto'), H - aj.incl * (m.m13 * cx + m.m23 * cy), aj.incl * m.m13, aj.incl * m.m23);
+        gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        bucle = requestAnimationFrame(dibujar);
+      }
+
+      // Al soltar, la sombra sigue al cartel mientras baja (encoge sola con la
+      // altura) y se apaga en lo que dura la bajada. El cartel pierde el
+      // z-30 del hover de golpe, y la sombra (z 29) le quedaba ENCIMA,
+      // multiplicada: parecía que el cartel perdía opacidad (propietario,
+      // 24/12/2026). `.soltando` los deja a 29 y 28 hasta que acaba.
+      let fin = 0;
+      function quitar() {
+        if (!tarjeta || fin) return;
+        // La bajada dura la mitad de --vel (pareja del `.soltando` del CSS).
+        const vel = (parseFloat(getComputedStyle(grid).getPropertyValue('--vel')) || 0.3) * 1000 * 0.5;
+        fin = performance.now() + vel;
+        // La bajada ya ha arrancado con la curva del hover cuando llega este
+        // evento (el navegador quita el :hover antes): se clava donde está y
+        // se relanza con la de `.soltando`.
+        const t = tarjeta, est = getComputedStyle(t);
+        t.style.scale = est.scale; t.style.rotate = est.rotate; t.style.translate = est.translate;
+        void t.offsetWidth;
+        t.classList.add('soltando');
+        t.style.scale = t.style.rotate = t.style.translate = '';
+        lienzo.classList.add('soltando');
+        lienzo.style.transition = `opacity ${vel}ms ease-in`; lienzo.style.opacity = 0;
+        if (!bucle) bucle = requestAnimationFrame(dibujar);
+      }
+      function terminar() {
+        tarjeta?.classList.remove('soltando');
+        lienzo.classList.remove('soltando');
+        lienzo.style.opacity = 0;
+        tarjeta = null; fin = 0;
+      }
+      return { poner, quitar, terminar, sigue: () => tarjeta, bajando: () => !!fin };
+     }
+      const capas = [crearSombra(), crearSombra()];
+      let turno = 0;
+      return {
+        poner(c) {
+          // Si se vuelve al que estaba bajando, su sombra vieja se corta: la
+          // nueva sale de donde esté él.
+          const otra = capas[1 - turno];
+          if (otra.sigue() === c) otra.terminar();
+          // Si la del turno está bajando (la soltó la red de seguridad del
+          // dibujo, no `quitar`) y la otra está libre, se usa la otra.
+          if (capas[turno].bajando() && !otra.sigue()) turno = 1 - turno;
+          capas[turno].poner(c);
+        },
+        quitar() {
+          if (!capas[turno].sigue()) return;
+          capas[turno].quitar();
+          turno = 1 - turno;
+        },
+      };
+    })();
+
     function soltar() {
       if (!carta) return;
       const c = carta;
@@ -3365,6 +3833,7 @@ const cifras = {
       c.style.removeProperty('--brillo-fondo');
       c.style.removeProperty('--sombra-x');
       c.style.removeProperty('--sombra-y');
+      sombraApilada?.quitar();
       // `will-change` solo en la tarjeta activa: dejarlo en las 32 promociona
       // 32 capas de compositor para nada.
       const capa = c.querySelector('.carta-3d');
@@ -3391,6 +3860,8 @@ const cifras = {
       ratonX = x; ratonY = y;
       // Una tarjeta que aterriza (D-319) no se vuelve a inclinar.
       if (c && c.classList.contains('mel-aterrizando')) c = null;
+      // En la apilada, por debajo de 1024 px no hay hover (ni inclinación).
+      if (c && estrechoApilada.matches && grid.classList.contains('apilada')) c = null;
       if (!c) { soltar(); return; }
       if (c !== carta) {
         soltar();
@@ -3402,6 +3873,7 @@ const cifras = {
         // cada `pointermove` obliga al navegador a recalcular la maquetación.
         caja = c.getBoundingClientRect();
         tope = topeGiroDe(caja.width, caja.height);
+        if (grid.classList.contains('apilada')) sombraApilada?.poner(c);
       }
       if (!pedido) pedido = requestAnimationFrame(pintar);
     }
@@ -3420,12 +3892,27 @@ const cifras = {
     // cartel alto, 02/10/2026). Aquí se relee la caja —ha cambiado de sitio— y
     // se repite lo de `pointermove` con el último punto conocido del ratón,
     // mirando qué tarjeta hay ahora debajo.
-    document.getElementById('view-galería')?.addEventListener('scroll', () => {
+    //
+    // Pero el navegador mueve el :hover a su ritmo durante el scroll, y esto
+    // elegía por el punto: la sombra y el giro saltaban a tarjetas que aún no
+    // estaban levantadas, y alguna se quedaba con la sombra encima, muerta
+    // (propietario, 24/12/2026). Se escucha también la página por si es ella
+    // la que hace scroll.
+    // Así que se sigue a la tarjeta que el NAVEGADOR da por sobrevolada
+    // (`:hover`), no a la que hay debajo del punto: en cada evento de scroll
+    // y otra vez al parar (150 ms), por si el :hover cambia después del
+    // último evento.
+    let esperaScroll = 0;
+    const sobrevolada = () => grid.querySelector('.gallery-item:hover');
+    const alHacerScroll = () => {
       if (!ratonDentro) return;
       if (carta) { caja = carta.getBoundingClientRect(); tope = topeGiroDe(caja.width, caja.height); }
-      const debajo = document.elementFromPoint(ratonX, ratonY)?.closest('.gallery-item');
-      seguir(debajo && grid.contains(debajo) ? debajo : null, ratonX, ratonY);
-    }, { passive: true, signal: senal });
+      seguir(sobrevolada(), ratonX, ratonY);
+      clearTimeout(esperaScroll);
+      esperaScroll = setTimeout(() => seguir(sobrevolada(), ratonX, ratonY), 150);
+    };
+    window.addEventListener('scroll', alHacerScroll, { passive: true, signal: senal });
+    document.getElementById('view-galería')?.addEventListener('scroll', alHacerScroll, { passive: true, signal: senal });
   }
 
   function bindInitialCardClicks() {
@@ -3779,11 +4266,18 @@ const cifras = {
               if (!el.dataset || !el.dataset.id) return;
               const r = el.getBoundingClientRect();
               if (!r.height) return;   // sin caja no hay posición que contar
+              const est = getComputedStyle(el);
               rectsViejosGaleria.set(el.dataset.id, {
                 left: r.left - baseVieja.left,
                 top: r.top - baseVieja.top,
                 width: r.width,
                 height: r.height,
+                // Para el fantasma: su caja SIN transformar (la de arriba es la
+                // de un cartel girado y aumentado en la apilada: colocarlo con
+                // ella lo agrandaba, el «saltito» antes de irse) y su postura,
+                // que va por el hueco (nth-child) y cambiaría al moverse los demás.
+                caja: [el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight],
+                postura: ['--r', '--fx', '--fy', '--deriva'].map((v) => [v, est.getPropertyValue(v)]),
               });
             });
           }
@@ -3832,6 +4326,7 @@ const cifras = {
           const aGuarderia = (id, el) => {
             ['transform', 'transition', 'opacity', 'position', 'left', 'top',
              'width', 'height', 'pointerEvents', 'zIndex'].forEach(p => { el.style[p] = ''; });
+            ['--r', '--fx', '--fy', '--deriva'].forEach(v => el.style.removeProperty(v));   // la postura congelada del fantasma
             guarderiaTarjetas.set(id, el);
             if (guarderiaTarjetas.size > GUARDERIA_MAX) {
               guarderiaTarjetas.delete(guarderiaTarjetas.keys().next().value);
@@ -3857,21 +4352,35 @@ const cifras = {
             // y pasa a la guardería, listo para revivir.
             delete el.dataset.id;
             el.style.position = 'absolute';
-            el.style.left = rectRel.left + 'px';
-            el.style.top = rectRel.top + 'px';
-            el.style.width = rectRel.width + 'px';
-            el.style.height = rectRel.height + 'px';
+            const [cL, cT, cW, cH] = rectRel.caja;
+            el.style.left = cL + 'px';
+            el.style.top = cT + 'px';
+            el.style.width = cW + 'px';
+            el.style.height = cH + 'px';
+            rectRel.postura.forEach(([v, x]) => { if (x) el.style.setProperty(v, x); });
             el.style.pointerEvents = 'none';
-            el.style.zIndex = '1';
-            // Al ritmo de la pasada, como las entradas (D-256): ~260ms en el
-            // arrastre, hasta 500 en el sort lento.
-            const durDespedida = Math.max(260, Math.min(500,
-              Math.round((animacionOrdenLenta ? duracionOrden : FLIP_DUR) / 3)));
+            // POR DEBAJO de las vivas (24/12/2026): con z 1 el que se iba
+            // terminaba de desvanecerse ENCIMA de las que llegaban a su sitio,
+            // y en la apilada, donde se pisan, se veía muy raro. Con z -1 la
+            // rejilla tiene que aislar sus capas mientras dure (si no, se iría
+            // también por detrás del fondo de la página); al acabar la última
+            // despedida se quita, para no cambiar con quién se pisa el hover.
+            el.style.zIndex = '-1';
+            despedidasEnCurso++;
+            gridContainer.style.isolation = 'isolate';
+            // Lo que dura el vuelo de las demás (24/12/2026; antes un tercio,
+            // ~260 ms): se transparentaba antes de que las otras llegaran a
+            // ocupar su sitio. Encoge desde el principio, pero la opacidad
+            // aguanta y cae al final, cuando las demás ya casi han llegado.
+            const durDespedida = Math.min(800, animacionOrdenLenta ? duracionOrden : FLIP_DUR);
             const despedida = el.animate(
-              [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(0.9)' }],
-              { duration: durDespedida, easing: 'ease-out' }
+              [{ opacity: 1, transform: 'scale(1)' },
+               { opacity: 1, transform: 'scale(0.96)', offset: 0.35 },
+               { opacity: 0, transform: 'scale(0.9)' }],
+              { duration: durDespedida, easing: 'ease-in-out' }
             );
             despedida.onfinish = despedida.oncancel = () => {
+              if (--despedidasEnCurso <= 0) { despedidasEnCurso = 0; gridContainer.style.isolation = ''; }
               el.remove();
               el.dataset.id = id;
               aGuarderia(id, el);
@@ -3887,6 +4396,7 @@ const cifras = {
         // cartel se midió antes reclaman aquí su altura, sin esperar al onload.
         // Si esto se hace después, la foto sale de una cuadrícula de placeholders
         // y la animación anima el sitio equivocado.
+        ponerPosturas(gridContainer, !!(rectsViejosGaleria && rectsViejosGaleria.size));
         dimensionarConocidas(gridContainer);
         // El vuelo del arrastre (D-251): con el layout ya asentado, cada
         // superviviente viaja de su posición visual capturada a la nueva y
@@ -6553,10 +7063,239 @@ const cifras = {
   // -------------------------------------------------------
   function initHomePage() {
     // PRUEBA, ver CSS. La pestaña lo recuerda: la ficha y la vuelta pierden el
-    // parámetro. `?galeria=normal` lo quita.
-    { const g = new URLSearchParams(location.search).get('galeria');
-      if (g) sessionStorage.setItem('mel-galeria', g);
-      if (sessionStorage.getItem('mel-galeria') === 'apilada') document.getElementById('gallery-grid')?.classList.add('apilada'); }
+    // parámetro. `?galeria=normal` lo quita. `?ajustes` abre el panel para
+    // ajustar cada tramo (public/ajustes-apilada.js) y `?ajustes=0` lo cierra.
+    { const q = new URLSearchParams(location.search);
+      if (q.get('galeria')) sessionStorage.setItem('mel-galeria', q.get('galeria'));
+      if (q.has('ajustes')) sessionStorage.setItem('mel-ajustes', q.get('ajustes') === '0' ? '' : '1');
+      const rejilla = document.getElementById('gallery-grid');
+      // Con «reducir movimiento», la galería normal: girar y apartar carteles
+      // es justo el movimiento que esa persona ha pedido quitar.
+      const quieta = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const apilar = rejilla && !quieta && sessionStorage.getItem('mel-galeria') === 'apilada';
+      // Hueco vertical del tramo (CSS) para la fórmula de alturas, y nueva
+      // medida de todas: el hueco, el margen y el hueco entre columnas cambian
+      // el ancho y el alto de cada tarjeta. También lo usa el panel.
+      const leerHueco = () => { const h = parseFloat(getComputedStyle(rejilla).getPropertyValue('--hueco-y')); return isNaN(h) ? undefined : h; };
+      const medir = () => {
+        window.__melHuecoY = rejilla.classList.contains('apilada') ? leerHueco() : undefined;
+        const cards = rejilla.querySelectorAll('.gallery-item');
+        const w = cards[0]?.clientWidth;
+        if (w) cards.forEach(c => sizeGalleryCard(c, w));
+      };
+      if (rejilla && !apilar && window.__melHuecoY !== undefined) medir();
+      if (apilar && !rejilla.classList.contains('apilada')) {
+        rejilla.classList.add('apilada');
+        ponerPosturas(rejilla);
+        window.__melMedirApilada = medir;
+        medir();
+        // Al cambiar de tramo puede cambiar el hueco vertical. El recálculo de
+        // alturas del resize va antes (rAF) y lo lee viejo: se repite aquí.
+        // Observador de la rejilla y no oyente de `window`: muere con ella.
+        new ResizeObserver(() => { if (leerHueco() !== window.__melHuecoY) medir(); }).observe(rejilla);
+        if (esDev && sessionStorage.getItem('mel-ajustes')) {
+          if (window.__melAjustes) window.__melAjustes.montar();
+          else if (!document.getElementById('mel-ajustes-js')) {
+            const js = document.createElement('script');
+            js.id = 'mel-ajustes-js';
+            js.src = '/ajustes-apilada.js';
+            document.head.appendChild(js);
+          }
+        }
+      }
+      // «Apartar» (solo ratón): con hover, el cartel crece (más los bajos que
+      // los altos, --hs) y se mete hacia dentro si su sombra quedaría cortada
+      // por el recorte de la galería (--hx/--hy), como mucho lo que crece. Sus
+      // vecinos se apartan lo justo para no tocarlo (--px/--py) y encogen
+      // (--ps); los de segunda fila, menos. Los valores salen del tramo (CSS).
+      // Los vecinos se buscan por posición: en el masonry, los que se ven al
+      // lado no van seguidos en el DOM. Oyentes en la rejilla, que se renueva
+      // con cada página: no necesitan el AbortController (regla 1).
+      if (rejilla?.classList.contains('apilada') && !rejilla.dataset.apartar && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        rejilla.dataset.apartar = '1';
+        const vista = document.getElementById('view-galería');
+        // SOMBRA: margen para que no se corte la sombra del ampliado. TOPE:
+        // empujón máximo. SALTO: lo más que sube o baja uno que el borde no
+        // deja salir de lado. El resto, del tramo.
+        const SOMBRA = 32, TOPE = 160, SALTO = 80, CAPA_3D = 1.045;
+        // Por debajo de 1024 px no hay hover apilado: el mismo ancho que la
+        // regla del CSS y que los tramos sin ratón del panel de ajustes.
+        const conRaton = matchMedia('(min-width: 1024px)');
+        let actual = null, movidos = [], espera = 0;
+        const soltar = () => {
+          clearTimeout(espera);
+          movidos.forEach(c => ['--px', '--py', '--ps', '--pr', '--pd'].forEach(v => c.style.removeProperty(v)));
+          movidos = [];
+          if (actual) ['--hx', '--hy', '--hs'].forEach(v => actual.style.removeProperty(v));
+          actual = null;
+        };
+        rejilla.addEventListener('pointerover', (ev) => {
+          const card = ev.target.closest?.('.gallery-item');
+          if (card === actual) { clearTimeout(espera); return; }
+          // Al cruzar el hueco entre dos carteles el ratón pasa un instante
+          // por el fondo: si los vecinos volvieran ya a su sitio, para
+          // apartarse otra vez al entrar en el siguiente, dan calambre. Se
+          // espera un poco; si llega a otro cartel, pasan de uno a otro.
+          if (!card) { clearTimeout(espera); espera = setTimeout(soltar, 150); return; }
+          soltar();
+          if (!vista || !conRaton.matches) return;
+          actual = card;
+          const cs = getComputedStyle(rejilla);
+          const n = (v, d) => { const x = parseFloat(cs.getPropertyValue(v)); return isNaN(x) ? d : x; };
+          const e = n('--e', 1), crece = n('--crece', 40), creceMax = n('--crece-max', 1.2);
+          const HOLGURA = n('--holgura', 12), ALCANCE = n('--alcance', 120), SEGUNDA = n('--segunda', 16), encoge = n('--encoge', 1), LADEO = n('--ladeo', 0), GIRO = n('--giro', 0), DESP = n('--desp', 0);
+          const APARTAR = n('--apartar', 1) > 0, SEGUNDA_FILA = n('--con-segunda', 1) > 0, RETARDO = n('--retardo', 0), FUERZA = n('--fuerza', 1);
+          // Crecer `crece` px de alto, con tope: los altos crecen poco en
+          // proporción y los bajos, mucho. Con la capa 3D, que suma lo suyo.
+          const hs = Math.max(1, Math.min(creceMax, 1 + crece / (card.offsetHeight * e)) / CAPA_3D);
+          card.style.setProperty('--hs', hs.toFixed(3));
+          const S = e * hs * CAPA_3D;
+          const mw = card.offsetWidth * S / 2, mh = card.offsetHeight * S / 2;
+          const cx = card.offsetLeft + card.offsetWidth / 2, cy = card.offsetTop + card.offsetHeight / 2;
+          // Bordes visibles de la vista, en coordenadas de la rejilla.
+          const g = rejilla.getBoundingClientRect(), v = vista.getBoundingClientRect();
+          const bIzq = v.left - g.left, bDer = v.right - g.left, bArr = v.top - g.top, bAba = v.bottom - g.top;
+          // Tope: lo que crece cada lado al ampliarse.
+          const tx = mw - card.offsetWidth / 2, ty = mh - card.offsetHeight / 2;
+          const tope = (x, t) => Math.max(-t, Math.min(t, x));
+          const hx = tope(Math.max(0, bIzq + SOMBRA - (cx - mw)) - Math.max(0, cx + mw - (bDer - SOMBRA)), tx);
+          const hy = tope(Math.max(0, bArr + SOMBRA - (cy - mh)) - Math.max(0, cy + mh - (bAba - SOMBRA)), ty);
+          card.style.setProperty('--hx', hx + 'px');
+          card.style.setProperty('--hy', hy + 'px');
+          // Casilla «Apartar a los de alrededor» del panel apagada: solo el del ratón.
+          if (!APARTAR) return;
+          const x0 = cx + hx, y0 = cy + hy;
+          // Lo que hay que mover a B, en la dirección (ux, uy), para que deje
+          // de tocar a A: dx/dy, de centro a centro; W/H, suma de medias cajas.
+          // Negativo si ya no se tocan (el hueco que les queda).
+          const solape = (dx, dy, W, H) => {
+            const ax = Math.abs(dx), ay = Math.abs(dy);
+            if (ax >= W || ay >= H) return -Math.max(ax - W, ay - H);
+            const d = Math.hypot(dx, dy) || 1;
+            return Math.min(dx ? (W - ax) * d / ax : Infinity, dy ? (H - ay) * d / ay : Infinity);
+          };
+          // Todos los carteles, leídos antes de escribir nada (leer después de
+          // escribir obliga al navegador a recalcular estilos en cada vuelta).
+          const todos = [];
+          for (const o of rejilla.children) {
+            if (o === card || !o.classList.contains('gallery-item')) continue;
+            const ow = o.offsetWidth, oh = o.offsetHeight;
+            // Solo los que se ven, con margen: lo de fuera de la pantalla no
+            // se nota y con cientos de carteles es lo que costaría.
+            if (o.offsetTop + oh < bArr - 300 || o.offsetTop > bAba + 300) continue;
+            const est = getComputedStyle(o);
+            const f = (v) => parseFloat(est.getPropertyValue(v)) || 0;
+            // Centro con su desplazamiento de reposo (--fx/--fy del CSS: el que
+            // da el navegador va a medio camino si se está moviendo).
+            const ox = o.offsetLeft + ow / 2 + DESP * f('--fx'), oy = o.offsetTop + oh / 2 + DESP * f('--fy');
+            // Media caja ya encogido: girado (con el ladeo que pueda llevar al
+            // apartarse, por si acaso) y ampliado.
+            const rad = (Math.abs(GIRO * f('--r')) + LADEO) * Math.PI / 180;
+            const c = Math.abs(Math.cos(rad)), si = Math.abs(Math.sin(rad));
+            const nw = e * encoge * (ow * c + oh * si) / 2, nh = e * encoge * (ow * si + oh * c) / 2;
+            const dx = ox - x0, dy = oy - y0;
+            todos.push({ o, ox, oy, nw, nh, dx, dy, px: 0, py: 0, cerca: Math.max(Math.abs(dx) - mw - nw, Math.abs(dy) - mh - nh) });
+          }
+          // Del más cercano al del ratón al más lejano: así cada uno sabe ya
+          // cuánto se han movido los que tiene delante (empujón en cadena).
+          todos.sort((p1, p2) => p1.cerca - p2.cerca);
+          // Lo que A se le echa encima a B ahora, de más respecto al reposo: si
+          // se pisaban un poco, pueden seguir pisándose lo mismo; si había
+          // hueco, al menos HOLGURA. Devuelve [exceso, dirección de A a B].
+          const deMas = (A, B) => {
+            const W2 = A.nw + B.nw, H2 = A.nh + B.nh;
+            const rx = B.ox - A.ox, ry = B.oy - A.oy;
+            if (Math.abs(rx) > W2 + 2 * TOPE || Math.abs(ry) > H2 + 2 * TOPE) return [0];
+            const nx = rx + B.px - A.px, ny = ry + B.py - A.py;
+            const exceso = solape(nx, ny, W2, H2) - Math.max(solape(rx, ry, W2, H2), -HOLGURA);
+            const nd = Math.hypot(nx, ny) || 1;
+            return [exceso, nx / nd, ny / nd];
+          };
+          // Que el empujón no lo saque por los lados del recorte de la galería
+          // (ahí se cortaría). Arriba no se limita: es el corte de cualquier
+          // scroll, y limitarlo dejaba tocándose a los de la primera fila.
+          const lados = (v) => {
+            if (v.px < 0) v.px = Math.max(v.px, Math.min(0, bIzq + 4 - (v.ox - v.nw)));
+            if (v.px > 0) v.px = Math.min(v.px, Math.max(0, bDer - 4 - (v.ox + v.nw)));
+          };
+          const tocaAlDelRaton = (v) => solape(v.dx + v.px, v.dy + v.py, mw + v.nw + HOLGURA, mh + v.nh + HOLGURA) > 0;
+          const hechos = [];
+          for (const v of todos) {
+            const { dx, dy, nw, nh } = v;
+            const W = mw + nw + HOLGURA, H = mh + nh + HOLGURA;
+            const ax = Math.abs(dx), ay = Math.abs(dy);
+            const d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d;
+            // 1) Lo que le toca por el del ratón: si se tocan, lo justo para
+            // dejar de tocarse en la dirección que los une; si no, el empujón
+            // de segunda fila, que se apaga con la distancia.
+            const lejos = Math.max(ax - W, ay - H);
+            let t = solape(dx, dy, W, H);
+            if (t <= 0) t = SEGUNDA_FILA && lejos < ALCANCE ? SEGUNDA * (1 - lejos / ALCANCE) : 0;
+            t = Math.min(t, TOPE);
+            v.px = ux * t; v.py = uy * t;
+            lados(v);
+            // Si el borde no le deja salir de lado, sale en vertical, pero solo si
+            // le basta un salto corto: con dos carteles altos uno al lado del
+            // otro serían 200 px, y es preferible que se queden rozando.
+            if (Math.abs(dx + v.px) < W && Math.abs(dy + v.py) < H && H - ay <= SALTO) v.py = (dy < 0 ? -1 : 1) * (H - ay);
+            // 2) En cadena: lo que se le echan encima los que ya se movieron.
+            // Apartarse de uno puede echarlo encima de otro o del del ratón:
+            // unas vueltas hasta que no toque a ninguno.
+            for (let vuelta = 0; vuelta < 4; vuelta++) {
+              let otra = false;
+              // Sin segunda fila, solo se apartan los que tocan al del ratón.
+              for (const m of SEGUNDA_FILA ? hechos : []) {
+                const [exceso, kx, ky] = deMas(m, v);
+                if (exceso > 0.5) { v.px += kx * exceso; v.py += ky * exceso; otra = true; }
+              }
+              const nx = dx + v.px, ny = dy + v.py, sr = solape(nx, ny, W, H);
+              if (sr > 0.5) { const nd = Math.hypot(nx, ny) || 1; v.px += nx / nd * sr; v.py += ny / nd * sr; otra = true; }
+              if (!otra) break;
+            }
+            const largo = Math.hypot(v.px, v.py);
+            if (largo > TOPE) { v.px *= TOPE / largo; v.py *= TOPE / largo; }
+            lados(v);
+            if (Math.hypot(v.px, v.py) >= 0.5) hechos.push(v);
+          }
+          // 3) De vuelta, del más lejano al más cercano: si uno no ha podido
+          // apartarse lo bastante (el borde o el tope), el que lo empujaba
+          // retrocede, siempre que no vuelva a tocar al del ratón.
+          for (let i = SEGUNDA_FILA ? hechos.length - 1 : -1; i >= 0; i--) {
+            const v = hechos[i];
+            for (let j = i + 1; j < hechos.length; j++) {
+              const [exceso, kx, ky] = deMas(v, hechos[j]);
+              if (exceso <= 0) continue;
+              const antes = [v.px, v.py];
+              v.px -= kx * exceso; v.py -= ky * exceso;
+              lados(v);
+              if (tocaAlDelRaton(v)) [v.px, v.py] = antes;
+            }
+          }
+          for (const v of hechos) {
+            // Cantidad (--fuerza): por debajo de 1 se quedan pisándose un poco.
+            const { o, ox, oy, nw, nh, cerca } = v, px = v.px * FUERZA, py = v.py * FUERZA;
+            if (Math.hypot(px, py) < 0.5) continue;
+            // Retardo: el aire tarda en llegar; a los de lejos, hasta el doble.
+            if (RETARDO > 0) o.style.setProperty('--pd', Math.round(RETARDO * (1 + Math.min(1, Math.max(0, cerca) / 200))) + 'ms');
+            // Ladeo: el empujón entra por donde se tocan, no por el centro, y
+            // eso lo gira un poco, como un papel empujado por una esquina.
+            // Brazo = punto de contacto (el medio de lo que comparten en cada
+            // eje) menos el centro del vecino, en fracción de su media caja; el
+            // ×2 hace que con medio brazo ya llegue al giro máximo (--ladeo).
+            const medio = (a, b, c2, d2) => (Math.max(a, c2) + Math.min(b, d2)) / 2;
+            const bx = (medio(x0 - mw, x0 + mw, ox - nw, ox + nw) - ox) / nw;
+            const by = (medio(y0 - mh, y0 + mh, oy - nh, oy + nh) - oy) / nh;
+            const fuerza = Math.hypot(px, py) || 1;
+            const giro = LADEO * Math.max(-1, Math.min(1, 2 * (bx * py - by * px) / fuerza)) * Math.min(1, fuerza / 24);
+            if (Math.abs(giro) >= 0.05) o.style.setProperty('--pr', giro.toFixed(2) + 'deg');
+            o.style.setProperty('--px', px.toFixed(1) + 'px');
+            o.style.setProperty('--py', py.toFixed(1) + 'px');
+            if (encoge !== 1) o.style.setProperty('--ps', encoge);
+            movidos.push(o);
+          }
+        });
+        rejilla.addEventListener('pointerleave', soltar);
+      } }
     // astro:page-load también dispara en OTRAS páginas tras una navegación
     // suave: los listeners viven en `document` y sobreviven al salto, aunque
     // el script de esta página ya no se vuelva a evaluar. Casi todo lo de
@@ -7410,7 +8149,8 @@ const cifras = {
   // la velocidad punta. El segundo (0.15, 1) es la salida, y dejarlo bajo
   // conserva el frenado largo. Estuvo simétrica en 0.83/0.17 y tardaba
   // demasiado en coger velocidad.
-  const ORDEN_ANIM_EASE = 'cubic-bezier(0.4, 0, 0.15, 1)';
+  // Desde D-392, la curva común de los viajes (era 0.4, 0, 0.15, 1: casi la misma).
+  const ORDEN_ANIM_EASE = FLIP_EASE;
   let animacionOrdenLenta = false;
 
   function ordenActual() {
@@ -7866,6 +8606,18 @@ const cifras = {
         const w = destino.naturalWidth * k, h = destino.naturalHeight * k;
         T = { x: r.left + (r.width - w) / 2, y: r.top + (r.height - h) / 2, w, h };
       }
+      // PRUEBA galería apilada: la tarjeta está girada y ampliada, y `r` es la
+      // caja que la envuelve. Se aterriza con su giro y su tamaño, centrado en
+      // esa caja; si no, llegaba recto y al final saltaba a su inclinación.
+      let giro = 0;
+      const apilada = destino.closest('#gallery-grid.apilada .gallery-item');
+      if (apilada) {
+        const cs = getComputedStyle(apilada);
+        giro = parseFloat(cs.rotate) || 0;
+        const s = parseFloat(cs.scale) || 1;
+        const w = destino.offsetWidth * s, h = destino.offsetHeight * s;
+        T = { x: r.left + (r.width - w) / 2, y: r.top + (r.height - h) / 2, w, h };
+      }
       // La foto de la transición es la caja ENTERA de la imagen de la ficha;
       // se escala para que el cartel de dentro (P) caiga justo sobre T.
       const k = T.w / v.P.w;
@@ -7883,9 +8635,9 @@ const cifras = {
         // navegador dependía de que lo informara bien (Safari) y de que nada lo
         // hubiera tocado antes.
         const vuelo = raiz.animate([
-          { transform: `matrix(1, 0, 0, 1, ${v.E.x}, ${v.E.y})`, width: `${v.E.w}px`, height: `${v.E.h}px` },
+          { transform: `matrix(1, 0, 0, 1, ${v.E.x}, ${v.E.y}) rotate(0deg)`, width: `${v.E.w}px`, height: `${v.E.h}px` },
           {
-            transform: `matrix(1, 0, 0, 1, ${T.x - v.P.x * k}, ${T.y - v.P.y * k})`,
+            transform: `matrix(1, 0, 0, 1, ${T.x - v.P.x * k}, ${T.y - v.P.y * k}) rotate(${giro}deg)`,
             width: `${v.E.w * k}px`,
             height: `${v.E.h * k}px`,
           },

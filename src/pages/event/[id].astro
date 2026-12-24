@@ -297,7 +297,9 @@ const imagenCompartir = urlCompartir ? {
 import Icon from '../../components/Icon.astro';
 ---
 <Layout title={eventData.title} description={descripcionCompartir || undefined} imagen={imagenCompartir}>
-  <!-- El compás del morphing del cartel: 0,5 s y esta curva. Va con `set:html` porque el nombre
+  <!-- El compás del morphing del cartel: 0,5 s y la curva común de los viajes
+       (`--mel-curva-viaje`, D-392; hasta entonces 0.76, 0, 0.24, 1, simétrica y de
+       arranque muy lento, que no casaba con la galería). Va con `set:html` porque el nombre
        lleva el id del evento: hasta D-310 estaba escrito como `{eventData.idMel}`
        dentro de un `<style is:inline>`, donde Astro NO sustituye nada, así que la
        regla no casaba con ningún cartel y el vuelo duraba los 250 ms de serie del
@@ -309,7 +311,7 @@ import Icon from '../../components/Icon.astro';
   <style is:inline set:html={`
     ::view-transition-group(flyer-img-${eventData.idMel}) {
       animation-duration: 0.5s !important;
-      animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1) !important;
+      animation-timing-function: var(--mel-curva-viaje) !important;
     }
     ::view-transition-new(flyer-img-${eventData.idMel}) {
       animation: none !important;
