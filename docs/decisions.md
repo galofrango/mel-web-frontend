@@ -9157,3 +9157,23 @@ pese mucho más la página, sin apilar con reducir movimiento, sí».
   antes de apilarse; en la primera visita lo tapa la entrada.
 - Si pesara: la idea del propietario de que al mover el slider solo se vayan los de ese año y la
   galería se desplace sola (roadmap, «Galería apilada»).
+
+
+## D-394 · El deslizador espera a que los carteles aterricen
+
+**Propietario** (24/12/2026): al mover el tirador izquierdo hacia la derecha más de un año seguido,
+los carteles que entraban por abajo «se quedan quietos antes de llegar a su lugar y empiezan a
+desvanecerse, dejando la pantalla en blanco a veces».
+
+- **Causa**: al alargar los viajes (D-392 y las vueltas 13.ª y 15.ª de la apilada) pasaron de 350 ms
+  a un máximo de ~1,2 s, pero el arrastre seguía refiltrando cada 580 ms y los que se iban se
+  apagaban a los 550. Cada pasada cortaba el viaje anterior y volvía a empezarlo despacio.
+- **Arreglo**: el siguiente filtrado espera al 80 % del viaje más largo de los que acaban EN
+  PANTALLA (`finVueloGaleria`), y los que se van aguantan debajo lo que dure ese viaje. Soltar
+  tampoco lo corta: la pasada pendiente remata. Velocidades y curva de los viajes, sin tocar.
+- **A cambio**: en un arrastre rápido se saltan más años intermedios, y tras soltar el resultado
+  final puede tardar hasta ~1 s en arrancar.
+- **Medido** (`herramientas-medicion/cobertura-slider.mjs`, parte de la pantalla tapada por
+  carteles; en reposo, 72 % en móvil y 92 % en escritorio): el mínimo durante el arrastre pasa de
+  **0 a 44 %** en móvil y de **1 a 53 %** en escritorio. Motor de Safari a 375 px: 46 %.
+- De paso, aire de arriba de la apilada en el tramo 1 (< 640 px): 32 → 24 px.

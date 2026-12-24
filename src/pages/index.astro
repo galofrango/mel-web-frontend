@@ -895,7 +895,7 @@ const cifras = {
      alrededor son los MISMOS para todos los tramos (propietario, 23/12/2026):
      van aquí una vez, y los tramos solo cambian el reposo. */
   #gallery-grid.apilada {
-    --hueco-x: 8px; --hueco-y: 24; --margen: 8px; --arriba: 32px; --giro: 6.5deg; --desp: 8px; --e: 1.16;
+    --hueco-x: 8px; --hueco-y: 24; --margen: 8px; --arriba: 24px; --giro: 6.5deg; --desp: 8px; --e: 1.16;
     --crece: 30; --crece-max: 1.29; --sombra: 0.4; --pastilla: 0.5; --vel: 1.5;
     --sombra-color: var(--mel-primitive-le-800); --sombra-geo: 1; --sombra-alto: 20; --sombra-luz: 40; --sombra-dir: 0;
     --sombra-difu: 0.6; --sombra-incl: 1; --sombra-tam: -2; --sombra-mult: 1; --sombra-trama: 0; --trama-tam: 2.5; --trama-ang: 45;
@@ -2377,6 +2377,13 @@ const cifras = {
   // cero — un cruce que las pilla a medio vuelo las redirige desde donde
   // estén.
   let vuelosGaleria = [];
+  // Relevo del deslizador (D-394): los que se van aguantan debajo hasta que los
+  // que llegan a la PANTALLA han aterrizado, y el siguiente filtrado espera a
+  // eso mismo (`finVueloGaleria`, en el reloj de performance.now()). Con tiempos
+  // sueltos, el arrastre relanzaba cada 580 ms viajes de hasta 1,2 s: no
+  // llegaban nunca, los viejos ya se habían apagado y la galería quedaba en blanco.
+  let finVueloGaleria = 0;
+  let despedidasDePasada = [];
   let despedidasEnCurso = 0;   // fantasmas de la galería en marcha (z -1, ver la despedida)
   // Deriva (apilada, propietario, 24/12/2026): como un cartel que resbala por
   // el suelo, algunos de los que viajan giran un poco mientras se mueven y
@@ -2402,6 +2409,11 @@ const cifras = {
     const apilada = grid.classList.contains('apilada');
     vuelosGaleria.forEach(a => { try { a.cancel(); } catch (e) {} });
     vuelosGaleria = [];
+    let finEnPantalla = dur;
+    const contarSiSeVe = (el, fin) => {
+      const r = el.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < innerHeight) finEnPantalla = Math.max(finEnPantalla, fin);
+    };
 
     // Misma referencia que la captura: relativa a la rejilla (ver D-252 en
     // el punto de captura — el scroll no debe colarse en los deltas).
@@ -2427,6 +2439,7 @@ const cifras = {
       // izquierda empuja carteles 1.400–3.200 px y bajaban como un rayo.
       if (apilada) suDur = Math.round(suDur * (1 + Math.min(0.6, Math.max(0, Math.hypot(dx, dy) - innerHeight / 2) / (2 * innerHeight))));
       const espera = ritmo ? ritmo[1] : apilada ? retrasoLeve() : 0;
+      contarSiSeVe(el, suDur + espera);   // antes de animarlo: aquí aún está en su destino
       // En la apilada el vuelo va en `translate` SUMADO a la postura y no en
       // `transform`: `transform` se aplica DESPUÉS del giro y del aumento del
       // cartel, así que el desplazamiento salía girado y escalado (con 3–5° y
@@ -2463,6 +2476,10 @@ const cifras = {
           : { duration: durEntrada, easing: 'ease-out' }
       ));
     });
+
+    despedidasDePasada.forEach(a => a.effect.updateTiming({ duration: finEnPantalla }));
+    // La cola de la curva casi no se mueve: con el 80 % del tiempo ya están en su sitio.
+    finVueloGaleria = performance.now() + finEnPantalla * 0.8;
   }
 
   // Despedida y llegada de filas de la Lista: hasta D-324 era un plegado con
@@ -2801,12 +2818,10 @@ const cifras = {
     // la exención del ratón de D-086 r6 tenía sentido cuando esto protegía
     // al hilo principal — ahora agrupa cruces para que cada vuelo termine).
     if (!isDragging) {
-      if (sliderTrailingTimer) {
-        // Hay una pasada agrupada pendiente: este disparo es el remate del
-        // arrastre y viaja como él.
-        clearTimeout(sliderTrailingTimer);
-        sliderTrailingTimer = null;
-      }
+      // Hay una pasada agrupada pendiente: ella es el remate del arrastre y lee
+      // el rango vigente. Soltar no la adelanta (D-394): cortaba a medias el
+      // viaje en curso y se veía otro hueco.
+      if (sliderTrailingTimer) return;
       // Sin arrastre (clic en la barra, teclado, remate del soltar) también
       // viaja por FLIP (D-345): la galería ya no usa transición de vista.
       vueloDeSoltado = true;
@@ -2822,18 +2837,17 @@ const cifras = {
     const compas = (vistaGaleria && !vistaGaleria.classList.contains('hidden'))
       ? SLIDER_DRAG_FILTER_THROTTLE_MS : 120;
 
-    const now = performance.now();
-    const elapsed = now - sliderLastFilterAt;
-    if (elapsed >= compas) {
-      sliderLastFilterAt = now;
+    // Y en la galería, además, hasta que los que llegan han aterrizado (D-394).
+    const filtrarCuandoToque = () => {
+      const libre = Math.max(sliderLastFilterAt + compas, compas > 120 ? finVueloGaleria : 0);
+      const falta = libre - performance.now();
+      sliderTrailingTimer = falta > 0 ? setTimeout(filtrarCuandoToque, falta) : null;
+      if (sliderTrailingTimer || !sliderMin.isConnected) return;   // la portada ya no está
+      sliderLastFilterAt = performance.now();
+      vueloDeSoltado = true;   // puede llegar con el dedo ya levantado: vuela igual
       scheduleFilterArchives();
-    } else if (!sliderTrailingTimer) {
-      sliderTrailingTimer = setTimeout(() => {
-        sliderTrailingTimer = null;
-        sliderLastFilterAt = performance.now();
-        scheduleFilterArchives();
-      }, compas - elapsed);
-    }
+    };
+    if (!sliderTrailingTimer) filtrarCuandoToque();
   }
 
   // Bind Slider Events — called from initHomePage()
@@ -4375,6 +4389,7 @@ void main() {
               guarderiaTarjetas.delete(guarderiaTarjetas.keys().next().value);
             }
           };
+          despedidasDePasada = [];
           vivas.forEach((el, id) => {
             if (conservadas.has(id)) return;
             const rectRel = rectsViejosGaleria && rectsViejosGaleria.get(id);
@@ -4429,6 +4444,7 @@ void main() {
                { opacity: 0, transform: v0 + 'scale(0.9)' }],
               { duration: durDespedida, easing: 'ease-in-out' }
             );
+            if (!animacionOrdenLenta) despedidasDePasada.push(despedida);   // su duración final, en reproducirFlipGaleria
             despedida.onfinish = despedida.oncancel = () => {
               if (--despedidasEnCurso <= 0) { despedidasEnCurso = 0; gridContainer.style.isolation = ''; }
               el.remove();
