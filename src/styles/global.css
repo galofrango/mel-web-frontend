@@ -1265,7 +1265,6 @@ html.mel-ida #bloque-cabecera,
 html.mel-ida #franja-slider,
 html.mel-ida #boton-orden,
 html.mel-ida #whisper,
-html.mel-ida #pagination-controls-desktop,
 html.mel-ida #map-side-panel,
 html.mel-ida #slider-track-wrapper,
 html.mel-vuelta .gallery-item,
@@ -1273,7 +1272,6 @@ html.mel-vuelta #bloque-cabecera,
 html.mel-vuelta #franja-slider,
 html.mel-vuelta #boton-orden,
 html.mel-vuelta #whisper,
-html.mel-vuelta #pagination-controls-desktop,
 html.mel-vuelta #map-side-panel,
 html.mel-vuelta #slider-track-wrapper {
   view-transition-name: none !important;
@@ -1339,7 +1337,6 @@ html.mel-vuelta::view-transition-old(mel-vuelo) {
   animation: mel-vuelta-desvanecer 700ms ease 120ms both;
 }
 
-html::view-transition-group(mel-pagination),
 html::view-transition-group(mel-slider) {
   z-index: 100;
 }

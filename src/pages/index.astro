@@ -578,7 +578,7 @@ const cifras = {
              sm:px-12) en todo el rango en que esta lista es visible: las filas
              ya traen su propio padding lateral, así que sin esto quedaban CON
              DOBLE margen hasta el borde de pantalla. -->
-        <div id="list-mobile-cards" class="block min-[440px]:hidden -mx-6 sm:-mx-12 flex-1 overflow-y-auto relative">
+        <div id="list-mobile-cards" class="block min-[440px]:hidden -mx-6 sm:-mx-12 flex-1 overflow-y-auto relative [overflow-anchor:none]">
           <!-- `-mt-4` come 16px de scroll de partida, no acerca el componente.
                El hueco hasta el selector de vista eran 32px: 16 del hueco de la
                página más los 16 del `py-[16px]` de la primera fila, que en la
@@ -590,27 +590,9 @@ const cifras = {
                contenedor conserva su sitio y su alto, así que dónde se corta el
                contenido por abajo no cambia. -->
           <div id="list-mobile-cards-items" class="-mt-4"></div>
-          <div id="pagination-controls-mobile" class="pagination-controls-container hidden gap-4 items-center justify-center pt-6 pb-10 relative left-0 right-0 w-full select-none shrink-0 bg-mel-surface-close">
-            <IconButton
-              icon="chevron-left"
-              size={40}
-              type="phantom"
-              aria-label="Página anterior"
-              instantaneo
-              class="btn-prev-page invisible disabled:opacity-0 disabled:pointer-events-none transition-opacity duration-200"
-            />
-            <div class="pagination-numbers flex gap-4 items-center relative"></div>
-            <IconButton
-              icon="chevron-right"
-              size={40}
-              type="phantom"
-              aria-label="Página siguiente"
-              instantaneo
-              class="btn-next-page invisible disabled:opacity-0 disabled:pointer-events-none transition-opacity duration-200"
-            />
-          </div>
+          <div class="h-10 shrink-0"></div>
         </div>
-        <div id="list-table-wrapper" class="hidden min-[440px]:block overflow-x-auto w-full flex-1 overflow-y-auto">
+        <div id="list-table-wrapper" class="hidden min-[440px]:block overflow-x-auto w-full flex-1 overflow-y-auto [overflow-anchor:none]">
           <table class="w-full text-left text-sm border-collapse border-t border-b border-mel-border-default min-w-[816px]" style="table-layout:fixed;">
             <!-- Evento gets 2 "shares" of the space, Lugar/Localidad/Organiza/Diseño get 1 share
                  each (6 shares total), Fecha gets just enough for a date. calc() inside <col>
@@ -635,7 +617,7 @@ const cifras = {
               <col style="width:16.75%;" />
               <col style="width:16.75%;" />
             </colgroup>
-            <thead class="sticky top-[-1px] z-[2] bg-mel-surface-mid isolate">
+            <thead class="sticky top-[-1px] z-[3] bg-mel-surface-mid isolate">
               <tr class="h-[40px]">
                 <th class="sort-header bg-mel-surface-mid border-t border-b border-l border-r border-mel-border-default pl-4 pr-2 py-2 typo-overline-bold text-mel-text-default cursor-pointer select-none min-w-[136px]" data-col="evento">
                   <div class="flex items-center justify-between gap-1">
@@ -690,27 +672,10 @@ const cifras = {
             <tbody id="list-table-body">
               <!-- Dynamically populated -->
             </tbody>
+            <tbody id="list-table-resto" aria-hidden="true"></tbody>
           </table>
 
-          <div id="pagination-controls-desktop" class="pagination-controls-container hidden gap-4 items-center justify-center pt-6 pb-10 relative sticky left-0 right-0 w-full select-none shrink-0 bg-mel-surface-close" style="view-transition-name: mel-pagination;">
-            <IconButton
-              icon="chevron-left"
-              size={40}
-              type="phantom"
-              aria-label="Página anterior"
-              instantaneo
-              class="btn-prev-page invisible disabled:opacity-0 disabled:pointer-events-none transition-opacity duration-200"
-            />
-            <div class="pagination-numbers flex gap-4 items-center relative"></div>
-            <IconButton
-              icon="chevron-right"
-              size={40}
-              type="phantom"
-              aria-label="Página siguiente"
-              instantaneo
-              class="btn-next-page invisible disabled:opacity-0 disabled:pointer-events-none transition-opacity duration-200"
-            />
-          </div>
+          <div class="h-10 shrink-0"></div>
         </div>
       </div>
 
@@ -735,7 +700,7 @@ const cifras = {
      botón de ordenación incluidos, que por eso volvían a quedarse debajo).
      Astro no toca un selector que ya empieza por `html`. */
   /* MOVIDO A global.css (D-260): todo el apilamiento de las view transitions
-     entre páginas (z-index de mel-header/mel-toolbar/mel-pagination/
+     entre páginas (z-index de mel-header/mel-toolbar/
      mel-bloque-fijo/mel-slider a 100, mel-side-panel a 101, mel-boton-orden y
      mel-whisper a 102, mel-bloque-cabecera a 99 con su new a 0s, y el slider
      fuera del crossfade). Aquí estas reglas estaban medio muertas: en una
@@ -1141,9 +1106,9 @@ const cifras = {
     background: var(--brillo-fondo, none);
     mix-blend-mode: screen;
     filter: blur(20px);
-    transition: opacity 700ms ease;
+    transition: opacity 600ms ease;
   }
-  .gallery-item.inclinando .brillo-3d { transition: none; opacity: 0.24; }
+  .gallery-item.inclinando .brillo-3d { transition-duration: 450ms; opacity: 0.24; }
 
   /* La sombra se recalcula en cada fotograma, así que su transición de 300ms
      la haría arrastrarse por detrás del ratón. Se retira mientras se inclina;
@@ -1217,19 +1182,6 @@ const cifras = {
       transform: scale(1) translateY(0);
     }
   }
-
-  /* List view: rows genuinely new to the visible page (not just reordered)
-     fade in — the FLIP reorder itself is driven inline via style.transform,
-     see performDOMUpdates(). */
-  @keyframes list-row-intro {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  .list-row-intro {
-    animation: list-row-intro 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-
-
 
   @keyframes marker-fade-out {
     from {
@@ -1598,6 +1550,12 @@ const cifras = {
     cursor: pointer;
     transition: background-color 0.2s ease, color 0.2s ease;
   }
+  /* Safari pinta los bordes compartidos de la tabla por debajo del fondo de la
+     cabecera pegajosa y no se veían las líneas entre columnas. Esta cae justo
+     encima de la de Chrome. */
+  .sort-header + .sort-header {
+    box-shadow: -1px 0 0 var(--mel-border-default);
+  }
   .sort-header:hover {
     background-color: var(--mel-surface-mid);
     color: var(--mel-text-red) !important;
@@ -1824,7 +1782,6 @@ const cifras = {
       maxYear: rangoAnios.max,
       searchQuery: "",
       activeSidePanelKey: null,
-      currentPage: 1,
       currentSortCol: __melSavedSort ? __melSavedSort.col : null,
       currentSortDir: __melSavedSort ? __melSavedSort.dir : 'asc',
       ABSOLUTE_MIN_YEAR: rangoAnios.min,
@@ -1886,7 +1843,6 @@ const cifras = {
   let maxYear              = _s.maxYear;
   let searchQuery          = _s.searchQuery;
   let activeSidePanelKey   = _s.activeSidePanelKey;
-  let currentPage          = _s.currentPage;
   const PAGE_SIZE          = 32;
   let currentSortCol       = _s.currentSortCol;
   let currentSortDir       = _s.currentSortDir;
@@ -1898,14 +1854,13 @@ const cifras = {
     _s.archives = archives; _s.filtered = filtered;
     _s.minYear = minYear; _s.maxYear = maxYear;
     _s.searchQuery = searchQuery; _s.activeSidePanelKey = activeSidePanelKey;
-    _s.currentPage = currentPage; _s.currentSortCol = currentSortCol;
+    _s.currentSortCol = currentSortCol;
     _s.currentSortDir = currentSortDir;
     _s.ABSOLUTE_MIN_YEAR = ABSOLUTE_MIN_YEAR; _s.ABSOLUTE_MAX_YEAR = ABSOLUTE_MAX_YEAR;
   }
 
   // DOM Element refs — re-assigned in initHomePage()
   let sliderMin, sliderMax, minHandle, maxHandle, minVal, maxVal, activeFill;
-  let btnPrevPage, btnNextPage, paginationNumbers;
 
   // Set false at the top of initHomePage() and flipped true once the initial
   // load's synchronous cascade of filterArchives() calls (slider init, the
@@ -2221,6 +2176,7 @@ const cifras = {
     card.dataset.ratio = String(ratio);
     if (card.dataset.id) ratiosMedidos.set(card.dataset.id, ratio);
     sizeGalleryCard(card);
+    replanificarSitio(true);
   }
   window.__melMeasureFlyer = measureFlyerImg;
 
@@ -2482,6 +2438,507 @@ const cifras = {
     finVueloGaleria = performance.now() + finEnPantalla * 0.8;
   }
 
+  // ---- Galería «en el sitio» (D-395; `?filtro=normal` da la de antes) ----
+  // Idea del propietario (24/12/2026): al mover los años ningún cartel cambia de
+  // sitio; los de fuera del rango se van y el scroll viaja solo hasta el año del
+  // tirador que se mueve. Al BUSCAR sí se recolocan y cierran huecos. Solo tiene
+  // sentido por fecha: con la Lista ordenada por otra columna sigue lo de siempre.
+  //
+  // El sitio de cada cartel se CALCULA (`planificar`: la misma cuenta que hace
+  // el navegador con la rejilla) y solo se montan los cercanos a la pantalla:
+  // el coste no crece con el archivo.
+  //
+  // `base` = filas que quedan por encima del rango. En reposo la rejilla empieza
+  // en su primer cartel y acaba en el último (el visitante no puede salirse);
+  // durante el viaje, base 0 y toda la altura.
+  const sitio = {
+    grid: null, clave: '', plan: [], filas: 0, ancho: 0, hueco: 0, base: 0, rango: [0, 0],
+    montadas: new Map(), saliendo: new Map(), guardadas: new Map(),
+    raf: 0, pos: 0, vel: 0, objetivo: 0, ultimoMontaje: NaN,
+    nuevos: new Set(), aparte: new Set(), ultimoCambio: 0, deprisa: false,
+  };
+  const FILA_SITIO = 4;      // `auto-rows-[4px]`
+  const SITIO_BRIO = 12;     // muelle sin rebote: más alto, llega antes (~6/BRIO segundos)
+  const SITIO_ARRANQUE = 0.35; // segundos que tarda el muelle en tirar con toda su fuerza: arranca sin tirón
+  // Más deprisa que esto (años por segundo), los carteles de en medio no se
+  // mueven: solo se evaporan (propietario, 24/12/2026).
+  const SITIO_DEPRISA = 5;
+  const sinMovimiento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const usaSitio = () => sessionStorage.getItem('mel-filtro') !== 'normal';
+  const vistaSitio = () => document.getElementById('view-galería');
+
+  function secuenciaEnSitio() {
+    if (!usaSitio()) return null;
+    const consulta = normalizarParaBuscar(searchQuery);
+    const items = archives.filter(x => getYear(x.fecha) !== null && coincideConLaBusqueda(x, consulta));
+    const anios = items.map(x => getYear(x.fecha));
+    const asc = anios.every((a, i) => !i || a >= anios[i - 1]);
+    return asc || anios.every((a, i) => !i || a <= anios[i - 1]) ? { items, asc } : null;
+  }
+
+  // Dónde cae cada cartel. Réplica de la colocación automática de CSS Grid (por
+  // filas, sin `dense`): el primer hueco libre desde el último colocado. Tiene
+  // que dar LO MISMO que el navegador, que es quien coloca los del servidor.
+  function planificar(items) {
+    const g = sitio.grid, anchos = getComputedStyle(g).gridTemplateColumns.split(' ').map(parseFloat);
+    if (!g.offsetHeight || !(anchos[0] > 0)) return false;
+    sitio.ancho = Math.round(anchos[0]);   // como `clientWidth`, que usa el resto
+    sitio.hueco = window.__melHuecoY;
+    const alto = anchos.map(() => 0);
+    let fila = 0, col = -1;
+    sitio.plan = items.map((item, i) => {
+      const ratio = item.ratio || ratiosMedidos.get(item.idMel) || 0.707;   // sin medir: un A; se rehace al cargar
+      const span = window.__melSpanTarjeta(sitio.ancho, ratio);
+      let mejor = null;
+      alto.forEach((h, c) => {
+        const f = h > fila ? h : c > col ? fila : fila + 1;
+        if (!mejor || f < mejor[0]) mejor = [f, c];
+      });
+      [fila, col] = mejor;
+      alto[col] = fila + span;
+      return { i, item, id: item.idMel, anio: getYear(item.fecha), ratio, fila, col, span };
+    });
+    sitio.filas = Math.max(...alto);
+    return true;
+  }
+  function extremosSitio() {
+    let ini = Infinity, fin = 0;
+    sitio.plan.forEach(p => { if (enRango(p, sitio.rango)) { ini = Math.min(ini, p.fila); fin = Math.max(fin, p.fila + p.span); } });
+    return ini === Infinity ? null : { ini, fin };
+  }
+  const enRango = (p, [a, b]) => p.anio >= a && p.anio <= b;
+
+  function colocarEnSitio(el) {
+    const p = el._p;
+    // Los que se van cuelgan de la fila 1 con un margen: su fila puede quedar por
+    // encima de la primera, y una fila negativa cuenta desde el final.
+    if (el._sale) { el.style.gridRowStart = 1; el.style.marginTop = (p.fila - sitio.base) * FILA_SITIO + el._sale + 'px'; }
+    else { el.style.gridRowStart = p.fila - sitio.base + 1; el.style.marginTop = ''; }
+    el.style.gridColumnStart = p.col + 1;
+    el.style.gridRowEnd = 'span ' + p.span;
+  }
+  // Cambia el origen y la altura de la rejilla sin que nada se mueva en pantalla.
+  function encuadrarSitio(plegar) {
+    const g = sitio.grid, v = vistaSitio(), e = extremosSitio();
+    if (!e) return;
+    const y = v.scrollTop + sitio.base * FILA_SITIO;
+    const est = getComputedStyle(g), aire = parseFloat(est.paddingTop) + parseFloat(est.paddingBottom);
+    sitio.base = plegar ? e.ini : 0;
+    g.style.height = aire + (plegar ? (e.fin - e.ini) * FILA_SITIO : sitio.filas * FILA_SITIO + v.clientHeight * 3) + 'px';
+    sitio.montadas.forEach(colocarEnSitio);
+    sitio.saliendo.forEach(colocarEnSitio);
+    v.scrollTop = Math.max(0, y - sitio.base * FILA_SITIO);
+  }
+
+  function guardarDeSitio(id, el) {
+    el.remove();
+    el.dataset.id = id;
+    el.style.viewTransitionName = `flyer-img-${id}`;
+    el.style.pointerEvents = el.style.zIndex = el.style.marginTop = '';
+    el._sale = 0; el._dePaso = false;
+    sitio.guardadas.delete(id);
+    sitio.guardadas.set(id, el);
+    if (sitio.guardadas.size > GUARDERIA_MAX) sitio.guardadas.delete(sitio.guardadas.keys().next().value);
+  }
+  const cancelarVuelos = (el) => { (el._vuelos || []).forEach(a => { a.onfinish = null; a.cancel(); }); el._vuelos = []; };
+  function finDeSalida(id, el) {
+    sitio.saliendo.delete(id);
+    if (!sitio.saliendo.size && sitio.grid) sitio.grid.style.isolation = '';
+  }
+
+  // Entran desde el lado hacia el que se viaja, pequeños y girados, cada uno a su
+  // ritmo; se van al revés. Opacidad corta: lo que se ve es el tamaño y el
+  // movimiento (propietario, 24/12/2026).
+  const azar = (a, b) => a + Math.random() * (b - a);
+  const lado = () => (Math.random() < 0.5 ? -1 : 1);
+  // Lo que se apartan al llegar e irse, a la medida del cartel: en el móvil, con
+  // tarjetas de la mitad de ancho, los mismos píxeles se veían el doble de bruscos.
+  const aMedida = () => Math.min(1, sitio.ancho / 280);
+  function entrarEnSitio(el, dir) {
+    cancelarVuelos(el);
+    if (sitio.deprisa) return;   // llega con la tira, sin más
+    const k = aMedida(), delay = azar(0, 90), duration = azar(600, 950), op = { delay, duration, easing: 'cubic-bezier(0.2, 0, 0, 1)', fill: 'backwards' };
+    el._vuelos = [
+      el.animate([{ translate: `${k * azar(-30, 30)}px ${k * dir * azar(20, 70)}px` }, { translate: '0px 0px' }], { ...op, composite: 'add' }),
+      el.animate([{ transform: `rotate(${lado() * azar(6, 14)}deg) scale(0.55)` }, { transform: 'rotate(0deg) scale(1)' }], op),
+      el.animate([{ opacity: 0 }, { opacity: 1 }], { delay, duration: 160, fill: 'backwards' }),
+    ];
+  }
+  // Lo saca de la secuencia pero lo deja en pantalla, donde se le ve.
+  function soltarDeSitio(id, el, arribaAntes) {
+    // Deprisa, el mismo cartel puede irse otra vez antes de haber acabado la anterior.
+    if (sitio.saliendo.has(id)) retirarDeSitio(id, sitio.saliendo.get(id));
+    sitio.montadas.delete(id);
+    delete el.dataset.id;
+    el.style.viewTransitionName = 'none';   // si vuelve a entrar mientras se va, no puede haber dos con el mismo nombre
+    el.style.pointerEvents = 'none';
+    el.style.zIndex = '-1';                 // por debajo de los que llegan
+    sitio.grid.style.isolation = 'isolate';
+    el._sale = 0.001;
+    colocarEnSitio(el);
+    if (arribaAntes !== undefined) { el._sale += arribaAntes - el.getBoundingClientRect().top; colocarEnSitio(el); }
+    sitio.saliendo.set(id, el);
+  }
+  function salirDeEnSitio(id, el, dir, arribaAntes) {
+    const parado = getComputedStyle(el), t0 = parado.transform === 'none' ? '' : parado.transform + ' ';
+    const mov = parado.translate, op0 = parado.opacity;
+    // Con las animaciones en marcha todavía: el salto se mide de lo mismo a lo mismo.
+    soltarDeSitio(id, el, arribaAntes);
+    cancelarVuelos(el);
+    if (sitio.deprisa) {
+      el._vuelos = [el.animate([{ opacity: op0, transform: t0 + 'scale(1)' }, { opacity: 0, transform: t0 + 'scale(1)' }], { delay: 130, duration: 130, fill: 'both' })];
+    } else {
+      // Encoge y se va; el fundido, solo en los últimos ~100 ms: sin cola.
+      const k = aMedida(), op = { duration: azar(250, 330), easing: 'cubic-bezier(0.4, 0, 0.8, 0.7)', fill: 'both' };
+      el._vuelos = [
+        el.animate([{ translate: mov === 'none' ? '0px 0px' : mov }, { translate: `${k * azar(-30, 30)}px ${k * -dir * azar(50, 110)}px` }], op),
+        el.animate([{ transform: t0 + 'rotate(0deg) scale(1)' }, { transform: t0 + `rotate(${lado() * azar(6, 14)}deg) scale(0.55)` }], op),
+        el.animate([{ opacity: op0 }, { opacity: op0, offset: 0.65 }, { opacity: 0 }], { ...op, easing: 'linear' }),
+      ];
+    }
+    el._vuelos.at(-1).onfinish = () => { retirarDeSitio(id, el); if (!sitio.raf && sitio.grid) montarSitio(); };
+  }
+  function retirarDeSitio(id, el) {
+    finDeSalida(id, el);
+    cancelarVuelos(el);
+    guardarDeSitio(id, el);
+  }
+
+  // Monta los que tocan y retira los demás. `dir`: con vida (0 = sin animar).
+  function montarSitio(dir = 0) {
+    const g = sitio.grid, v = vistaSitio(), vh = v.clientHeight, y = v.scrollTop;
+    if (!g || !sitio.plan.length || !vh) return;
+    sitio.ultimoMontaje = y;
+    const margen = Math.max(1000, vh * 1.5);
+    const tocan = sitio.plan.filter(p => {
+      const a = arribaSitio(p), b = a + p.span * FILA_SITIO;
+      if (!enRango(p, sitio.rango) || b <= y - margen || a >= y + vh + margen) return false;
+      const seVe = b > y && a < y + vh;
+      if (sitio.aparte.has(p.id)) return false;
+      // Si aún se le está viendo irse en otro sitio, que no aparezca dos veces.
+      return seVe || !sitio.saliendo.has(p.id);
+    });
+    const ids = new Set(tocan.map(p => p.id));
+    [...sitio.montadas].forEach(([id, el]) => {
+      if (ids.has(id)) return;
+      if (dir && seVeEnSitio(el._p, y, vh)) { salirDeEnSitio(id, el, dir); return; }
+      sitio.montadas.delete(id);
+      cancelarVuelos(el);
+      guardarDeSitio(id, el);
+    });
+    let siguiente = null;   // de atrás adelante: así cada uno sabe delante de quién va
+    for (let k = tocan.length - 1; k >= 0; k--) {
+      const p = tocan[k];
+      let el = sitio.montadas.get(p.id);
+      if (!el) {
+        el = sitio.deprisa ? null : sitio.saliendo.get(p.id);   // deprisa, uno se evapora mientras otro aparece
+        const caja = el && el.getBoundingClientRect();   // se estaba yendo y vuelve: desde donde esté
+        if (el) retirarDeSitio(p.id, el);
+        el = sitio.guardadas.get(p.id) || buildGalleryCard(p.item, p.i);
+        sitio.guardadas.delete(p.id);
+        prepararEnSitio(el, p);
+        g.insertBefore(el, siguiente);
+        sitio.montadas.set(p.id, el);
+        if (dir && seVeEnSitio(p, y, vh)) {
+          sitio.nuevos.delete(p.id);
+          if (caja) volverASitio(el, caja); else entrarEnSitio(el, dir);
+        }
+      }
+      siguiente = el;
+    }
+  }
+  const arribaSitio = p => (p.fila - sitio.base) * FILA_SITIO;
+  const seVeEnSitio = (p, y, vh) => arribaSitio(p) + p.span * FILA_SITIO > y && arribaSitio(p) < y + vh;
+  function volverASitio(el, caja) {
+    const r = el.getBoundingClientRect();
+    const dx = caja.left + caja.width / 2 - r.left - r.width / 2, dy = caja.top + caja.height / 2 - r.top - r.height / 2;
+    el._vuelos = [el.animate([{ translate: `${dx}px ${dy}px` }, { translate: '0px 0px' }],
+      { duration: 350, easing: FLIP_EASE, composite: 'add' })];
+  }
+  // Los que se añaden entran al asomar por el borde, y no cuando se montan: si
+  // no, solo se veía entrar a los más cercanos y los demás ya estaban ahí.
+  function asomarNuevos(dir) {
+    if (!sitio.nuevos.size) return;
+    const v = vistaSitio(), y = v.scrollTop, vh = v.clientHeight;
+    sitio.montadas.forEach((el, id) => {
+      if (sitio.nuevos.has(id) && seVeEnSitio(el._p, y, vh)) { sitio.nuevos.delete(id); entrarEnSitio(el, dir); }
+    });
+  }
+  function prepararEnSitio(el, p) {
+    el._p = p;
+    const [r, fx, fy] = POSTURAS[p.i % POSTURAS.length];
+    el.style.setProperty('--r', r); el.style.setProperty('--fx', fx); el.style.setProperty('--fy', fy);
+    if (el.dataset.ratio) el.classList.remove('unsized');
+    const img = el.querySelector('img');
+    // Su tamaño desde el principio: sin la foto cargada medía 6–20 px y un
+    // arrastre rápido, que adelanta a la red, pasaba por huecos vacíos.
+    if (img) {
+      img.loading = 'eager'; img.style.aspectRatio = `auto ${p.ratio}`;
+      const mini = miniaturaSitio(p.item);
+      if (mini && !img.complete) {
+        img.style.background = `center / cover url("${mini}")`;
+        img.addEventListener('load', () => { img.style.background = ''; }, { once: true });   // un PNG con transparencia la dejaría ver
+      }
+    }
+    colocarEnSitio(el);
+  }
+
+  // Al saltar, un cartel puede entrar antes que su foto: mientras llega se ve una
+  // miniatura diminuta y no una hoja en blanco. Se piden todas la primera vez que
+  // se toca el deslizador (~1 KB cada una).
+  // ponytail: como mucho 400; con más, pedir solo las primeras de cada año.
+  const miniaturaSitio = (item) => extractDriveImage(item.carruselItems[0]?.urlDrive, 48);
+  function adelantarMiniaturas() {
+    if (sitio.miniaturas || !sitio.items) return;
+    sitio.miniaturas = sitio.items.slice(0, 400).map(item => {
+      const im = new Image(); im.referrerPolicy = 'no-referrer'; im.src = miniaturaSitio(item) || ''; return im;
+    });
+  }
+
+  const cajasSitio = () => new Map([...sitio.montadas].map(([id, el]) => [id, el.getBoundingClientRect()]));
+
+  // Una sola tira: lo que se ve se queda quieto en la pantalla y lo que se verá al
+  // llegar se arrima justo detrás, columna a columna. Así nunca se pisan, por
+  // lejos que esté el año y por deprisa que vaya el tirador.
+  function acortarViaje(v) {
+    const y = v.scrollTop, vh = v.clientHeight, meta = sitio.objetivo, dir = Math.sign(meta - y);
+    const alto = p => p.span * FILA_SITIO, sale = el => el._sale || 0;
+    // Los que ya han salido, fuera del todo: al cambiar de sentido volverían.
+    [...sitio.saliendo].forEach(([id, el]) => {
+      const a = arribaSitio(el._p) + sale(el) - y;
+      if (a + alto(el._p) <= 0 || a >= vh) retirarDeSitio(id, el);
+    });
+    const enPantalla = [...sitio.montadas, ...sitio.saliendo].map(([, el]) => ({ suelto: Math.abs(sale(el)) > 1, sigue: enRango(el._p, sitio.rango), c: el._p.col, a: arribaSitio(el._p) + sale(el) - y, b: arribaSitio(el._p) + sale(el) + alto(el._p) - y }))
+      .filter(k => k.b > 0 && k.a < vh);
+    const final = sitio.plan.filter(p => enRango(p, sitio.rango) && seVeEnSitio(p, meta, vh));
+    final.forEach(p => sitio.aparte.delete(p.id));
+    if (!dir || !final.length) return;
+    // Lo justo para que ninguno asome antes de tiempo ni pise al último de su columna.
+    const tramo = Math.max(...final.map(p => {
+      const a = arribaSitio(p) - meta, col = enPantalla.filter(k => k.c === p.col);
+      return dir > 0 ? Math.max(vh, ...col.map(k => k.b)) - a : a + alto(p) - Math.min(0, ...col.map(k => k.a));
+    }), ...enPantalla.filter(k => k.sigue).map(k => (dir > 0 ? k.b : vh - k.a)));   // y que los que siguen en el rango salgan del todo
+    // Aunque esté cerca: si alguno que aún se ve suelto pisaría a uno de los finales, también.
+    const pisa = enPantalla.some(k => k.suelto && final.some(p => p.col === k.c && arribaSitio(p) - y < k.b && arribaSitio(p) + alto(p) - y > k.a));
+    if (Math.abs(meta - y) <= tramo && !pisa) return;
+    const antes = [...sitio.montadas].filter(([, el]) => seVeEnSitio(el._p, y, vh)).map(([id, el]) => [id, el, el.getBoundingClientRect().top]);
+    v.scrollTop = Math.max(0, Math.round(meta - dir * tramo));
+    const salto = v.scrollTop - y;
+    sitio.pos = v.scrollTop;
+    sitio.saliendo.forEach(el => { el._sale += salto; colocarEnSitio(el); });   // los que ya se iban, también quietos
+    antes.forEach(([id, el, arriba]) => {
+      if (!enRango(el._p, sitio.rango)) salirDeEnSitio(id, el, dir, arriba);
+      else { soltarDeSitio(id, el, arriba); el._dePaso = true; }
+    });
+    // Los descartados que esperaban fuera de la vista se retiran ya: con el salto
+    // caerían dentro y harían su salida por detrás de los demás.
+    [...sitio.montadas].forEach(([id, el]) => {
+      if (enRango(el._p, sitio.rango)) return;
+      sitio.montadas.delete(id); cancelarVuelos(el); guardarDeSitio(id, el);
+    });
+    // Los intermedios que caerían sobre los que aún se ven, no salen.
+    const metas = new Set(final.map(p => p.id));
+    sitio.aparte.clear();
+    sitio.plan.forEach(p => {
+      if (metas.has(p.id) || !enRango(p, sitio.rango)) return;
+      const a = arribaSitio(p) - sitio.pos, b = a + alto(p);
+      if ((b > 0 && a < vh) || enPantalla.some(k => k.c === p.col && k.b > a && k.a < b)) sitio.aparte.add(p.id);
+    });
+  }
+  // Ha llegado: fuera los que solo iban de paso y a la rejilla todo lo que falte.
+  function asentarSitio() {
+    sitio.saliendo.forEach((el, id) => { if (el._dePaso) retirarDeSitio(id, el); });
+    sitio.aparte.clear();
+  }
+  // Con la galería deslizándose aún por el impulso del dedo, el navegador seguía
+  // moviendo el scroll a la vez que el viaje. Quitarle el scroll lo frena en seco;
+  // se devuelve al llegar. Con barra de scroll visible no: el ancho daría un salto.
+  function frenarInercia(v, si) {
+    if (si && v.offsetWidth !== v.clientWidth) return;
+    v.style.overflowY = si ? 'hidden' : '';
+    if (si) void v.scrollTop;
+  }
+  function acabarViaje() {
+    if (!sitio.raf) return;
+    frenarInercia(vistaSitio(), false);
+    cancelAnimationFrame(sitio.raf);
+    sitio.raf = 0; sitio.vel = 0;
+    asentarSitio();
+    encuadrarSitio(true);
+    montarSitio(1);
+    asomarNuevos(1);
+    sitio.nuevos.clear();
+  }
+  function viajarEnSitio(v) {
+    let antes = performance.now(), dir = 1, tiron = 0;
+    sitio.pos = v.scrollTop; sitio.vel = 0;
+    const paso = (t) => {
+      if (!sitio.grid || !sitio.grid.isConnected) { sitio.raf = 0; return; }
+      sitio.raf = requestAnimationFrame(paso);
+      const dt = Math.min(0.033, Math.max(0, t - antes) / 1000); antes = t;
+      const falta = sitio.objetivo - sitio.pos;
+      if (Math.abs(falta) > 1) dir = Math.sign(falta);
+      if (performance.now() - sitio.ultimoCambio > 1000 / SITIO_DEPRISA) sitio.deprisa = false;   // el tirador se ha parado: los que quedan, con todo su efecto
+      // Deprisa los que se van se evaporan enseguida: el scroll tiene que salir antes o se ve el fondo.
+      tiron = Math.min(1, tiron + dt / SITIO_ARRANQUE * (sitio.deprisa ? 3 : 1));
+      const brio = SITIO_BRIO * tiron * tiron * (3 - 2 * tiron);
+      sitio.vel += (falta * brio * brio - 2 * brio * sitio.vel) * dt;
+      sitio.pos += sitio.vel * dt;
+      const llego = Math.abs(falta) < 0.5 && Math.abs(sitio.vel) < 8;
+      if (llego) { sitio.pos = sitio.objetivo; sitio.vel = 0; tiron = 0; }
+      v.scrollTop = sitio.pos;
+      if (Math.abs(sitio.pos - sitio.ultimoMontaje) > 200) {
+        sitio.saliendo.forEach((el, id) => {
+          const y = arribaSitio(el._p) + el._sale;
+          if (el._dePaso && (y + el._p.span * FILA_SITIO < sitio.pos - 100 || y > sitio.pos + v.clientHeight + 100)) retirarDeSitio(id, el);
+        });
+        montarSitio(dir);
+      }
+      asomarNuevos(dir);
+      if (!llego) return;
+      if (!document.getElementById('slider-track-wrapper')?.classList.contains('dragging')) acabarViaje();
+      else if (sitio.aparte.size) { asentarSitio(); montarSitio(dir); }
+    };
+    sitio.raf = requestAnimationFrame(paso);
+  }
+
+  // El viaje al año de un tirador: al moverlo (`aplicarSitio`) o con una
+  // pulsación sin arrastrar (`mel:tirador`, de TimeSlider).
+  function irAlTirador(cual) {
+    const g = sitio.grid, v = vistaSitio();
+    if (!g || !g.isConnected || !g.offsetHeight || !sitio.plan.some(p => enRango(p, sitio.rango))) return;
+    if (!sitio.raf) { frenarInercia(v, true); encuadrarSitio(false); }
+    const { ini, fin } = extremosSitio(), arriba = ini * FILA_SITIO;
+    const abajo = g.offsetTop + parseFloat(getComputedStyle(g).paddingTop) + fin * FILA_SITIO + 24 - v.clientHeight;
+    sitio.objetivo = (cual === 'min') === sitio.asc ? arriba : Math.max(arriba, abajo);
+    if (sinMovimiento()) { v.scrollTop = sitio.objetivo; frenarInercia(v, false); encuadrarSitio(true); montarSitio(); return; }
+    const dir = Math.sign(sitio.objetivo - v.scrollTop) || 1;
+    acortarViaje(v);
+    montarSitio(dir);
+    if (!sitio.raf) viajarEnSitio(v);
+  }
+
+  function vaciarSitio() {
+    cancelAnimationFrame(sitio.raf);
+    const v = vistaSitio();
+    if (v) frenarInercia(v, false);
+    [...sitio.saliendo, ...sitio.montadas].forEach(([id, el]) => { cancelarVuelos(el); guardarDeSitio(id, el); });
+    sitio.montadas.clear(); sitio.saliendo.clear(); sitio.nuevos.clear(); sitio.aparte.clear();
+    Object.assign(sitio, { raf: 0, vel: 0, clave: '', plan: [], base: 0 });
+    if (sitio.grid) sitio.grid.style.isolation = sitio.grid.style.height = '';
+  }
+  function salirDeSitio(grid) {
+    if (!grid || !grid.classList.contains('en-sitio')) return;
+    vaciarSitio();
+    grid.classList.remove('en-sitio');
+    sitio.grid = null;
+  }
+  // Cambia el ancho, el hueco o se mide un cartel nuevo: mismo sitio en pantalla.
+  function replanificarSitio(aLaFuerza) {
+    const g = sitio.grid, v = vistaSitio();
+    if (!g || !g.isConnected || !sitio.items || sitio.raf || !g.offsetHeight) return;
+    const w = Math.round(parseFloat(getComputedStyle(g).gridTemplateColumns));
+    if (!aLaFuerza && sitio.plan.length && w === sitio.ancho && sitio.hueco === window.__melHuecoY) { montarSitio(); return; }
+    const cv = v.getBoundingClientRect().top;
+    const ancla = [...cajasSitio()].filter(([, r]) => r.bottom > cv).sort((a, b) => a[1].top - b[1].top)[0];
+    const y0 = v.scrollTop;
+    if (!planificar(sitio.items)) return;
+    const porId = new Map(sitio.plan.map(p => [p.id, p]));
+    sitio.montadas.forEach((el, id) => { el._p = porId.get(id) || el._p; });
+    encuadrarSitio(true);
+    v.scrollTop = ancla && y0 > 0 ? v.scrollTop + sitio.montadas.get(ancla[0]).getBoundingClientRect().top - ancla[1].top : 0;
+    montarSitio();
+  }
+
+  function aplicarSitio(grid, { items, asc }) {
+    const v = vistaSitio(), nueva = sitio.grid !== grid;
+    if (nueva) {
+      sitio.grid = null; sitio.montadas.clear(); sitio.saliendo.clear(); sitio.guardadas.clear();
+      vaciarSitio();
+      sitio.grid = grid;
+      grid.classList.add('en-sitio');
+      v.style.overflowAnchor = 'none';   // el ajuste de scroll lo hace encuadrarSitio
+      [...grid.children].forEach(el => { if (el.dataset?.id) sitio.guardadas.set(el.dataset.id, el); });   // los del servidor
+      if (!grid.dataset.sitio) {
+        grid.dataset.sitio = '1';
+        // El visitante manda: si toca o usa la rueda, el viaje se para donde esté.
+        // La rueda, no mientras se arrastra el tirador: es la inercia del trackpad.
+        ['wheel', 'touchstart', 'pointerdown'].forEach(e => v.addEventListener(e, () => {
+          if (e === 'wheel' && document.getElementById('slider-track-wrapper')?.classList.contains('dragging')) return;
+          acabarViaje();
+        }, { passive: true }));
+        v.addEventListener('scroll', () => {
+          if (sitio.grid === grid && !sitio.raf && Math.abs(v.scrollTop - sitio.ultimoMontaje) > 200) montarSitio();
+        }, { passive: true });
+        ['pointerenter', 'pointerdown'].forEach(e => document.getElementById('slider-track-wrapper')?.addEventListener(e, adelantarMiniaturas, { passive: true }));
+        document.getElementById('slider-track-wrapper')?.addEventListener('mel:tirador', (e) => {
+          if (sitio.grid !== grid || !grid.offsetHeight) return;
+          sitio.deprisa = false;
+          irAlTirador(e.detail);
+        });
+        new ResizeObserver(() => { if (sitio.grid === grid) replanificarSitio(); }).observe(v);
+      }
+    }
+    const vacia = !sitio.montadas.size;
+    const clave = `${normalizarParaBuscar(searchQuery)}|${asc}|${items.length}`;
+    const otros = clave !== sitio.clave;
+    const antes = sitio.rango;
+    sitio.items = items;
+    sitio.asc = asc;
+    sitio.rango = [minYear, maxYear];
+    const tirador = nueva || vacia || otros ? null : minYear !== antes[0] ? 'min' : maxYear !== antes[1] ? 'max' : null;
+    const quieto = nueva || restaurandoVuelta() || !grid.offsetHeight || sinMovimiento();
+
+    if (tirador && !quieto) {
+      const ahora = performance.now(), anios = Math.abs(minYear - antes[0]) + Math.abs(maxYear - antes[1]);
+      sitio.deprisa = !!sitio.raf && anios * 1000 / (ahora - sitio.ultimoCambio) > SITIO_DEPRISA;
+      sitio.ultimoCambio = ahora;
+      sitio.plan.forEach(p => {
+        if (!enRango(p, sitio.rango)) sitio.nuevos.delete(p.id);
+        else if (!enRango(p, antes) && !sitio.montadas.has(p.id)) sitio.nuevos.add(p.id);
+      });
+      irAlTirador(tirador);
+      return;
+    }
+    if (!otros && !vacia && !tirador) return;   // mismo resultado: nada que hacer
+
+    // Resultado nuevo (buscar, primera vez, vuelta de una ficha): se recoloca todo.
+    cancelAnimationFrame(sitio.raf); sitio.raf = 0; sitio.vel = 0; sitio.deprisa = false;
+    frenarInercia(v, false);
+    asentarSitio(); sitio.nuevos.clear();
+    const cajas = quieto ? new Map() : cajasSitio();
+    if (!planificar(items)) { sitio.clave = ''; sitio.plan = []; return; }   // oculta: lo hará el ResizeObserver
+    sitio.clave = clave;
+    const porId = new Map(sitio.plan.map(p => [p.id, p]));
+    const cv = v.getBoundingClientRect(), visible = r => r.bottom > cv.top && r.top < cv.bottom;
+    const seVan = [...sitio.montadas].filter(([id]) => !porId.has(id) || !enRango(porId.get(id), sitio.rango));
+    sitio.montadas.forEach((el, id) => { if (porId.has(id)) prepararEnSitio(el, porId.get(id)); });
+    encuadrarSitio(true);
+    const flyer = restaurandoVuelta() && porId.get(_s.pendingReturn.flyer);
+    v.scrollTop = flyer ? Math.max(0, (flyer.fila - sitio.base) * FILA_SITIO - (_s.pendingReturn.flyerTop ?? v.clientHeight / 3)) : tirador === 'max' && asc ? v.scrollHeight : 0;
+    seVan.forEach(([id, el]) => {
+      const r = cajas.get(id);
+      if (r && visible(r)) salirDeEnSitio(id, el, 1, r.top);
+      else { sitio.montadas.delete(id); cancelarVuelos(el); guardarDeSitio(id, el); }
+    });
+    const seguian = new Set(sitio.montadas.keys());
+    montarSitio(quieto ? 0 : 1);
+    // Si venían del servidor y no tocan (fuera del margen), fuera de la rejilla.
+    if (nueva) [...grid.children].forEach(el => { if (el.dataset?.id && sitio.montadas.get(el.dataset.id) !== el) el.remove(); });
+    // Los que siguen viajan de su sitio viejo al nuevo.
+    sitio.montadas.forEach((el, id) => {
+      const viejo = seguian.has(id) && cajas.get(id);
+      if (!viejo) return;
+      cancelarVuelos(el);
+      const r = el.getBoundingClientRect();
+      if (!visible(r) && !visible(viejo)) return;
+      const dx = viejo.left + viejo.width / 2 - r.left - r.width / 2, dy = viejo.top + viejo.height / 2 - r.top - r.height / 2;
+      if (Math.hypot(dx, dy) < 1) return;
+      el._vuelos = [el.animate([{ translate: `${dx}px ${dy}px` }, { translate: '0px 0px' }],
+        { duration: FLIP_DUR * azar(0.85, 1.25), delay: retrasoLeve(), easing: FLIP_EASE, fill: 'backwards', composite: 'add' })];
+    });
+  }
+
   // Despedida y llegada de filas de la Lista: hasta D-324 era un plegado con
   // fundido (D-255, `plegarYRetirar`/`desplegarFila`, retiradas). WAAPI y no
   // clases CSS por lo de siempre (D-253): la mitad de este marcado lo fabrica
@@ -2490,7 +2947,8 @@ const cifras = {
   // Petición del propietario: «menos fundido y más tarjetas moviéndose de
   // verdad hasta su posición». Al reordenar o filtrar, la página de 32 cambia
   // casi entera, y lo que no tenía de dónde venir se fundía. Ahora todo viaja:
-  //  · al ORDENAR o pasar de página (el mismo conjunto en otro orden), cada fila
+  //  · al ORDENAR (24/12/2026), nada se cruza: ver `reordenarLista`;
+  //  · al PASAR DE PÁGINA (el mismo conjunto en otro orden), cada fila
   //    va de su sitio viejo a su sitio nuevo; si uno de los dos cae fuera de la
   //    página, se coloca justo pasado el borde de ese lado (D-362,
   //    `colocarFuera`). Pasar de página sale solo como una tira, y al ordenar
@@ -2507,17 +2965,8 @@ const cifras = {
   // Los vuelos en curso de las filas vivas: la pasada siguiente los corta después
   // de apuntar dónde iban, para medir los sitios nuevos sin su desplazamiento.
   let vuelosLista = [];
-  // Pasar de página dura algo más que un filtrado: la fila cruza la vista entera.
-  const PAGINA_DUR = 550;
-  // Al ordenar, las que se van y las que llegan se cruzan. Con la misma curva
-  // para las dos la tabla se quedaba vacía a mitad de camino: las que llegan
-  // (y las que siguen) entran pronto, por encima, y las que se van aguantan y
-  // arrancan despacio.
-  const ORDEN_EASE_LLEGAN = 'cubic-bezier(0.15, 0.75, 0.2, 1)';
-  const ORDEN_EASE_SE_VAN = 'cubic-bezier(0.8, 0, 0.95, 0.5)';
-  // Lo pone `handlePaginationNav`; lo consume el pintado de la Lista.
-  let cambioDePagina = false;
-  let ordenListaPrevio = null;   // { pos: Map(id → índice), inicio } del pintado anterior
+  let listaPrevia = null;   // cómo era la Lista en el pintado anterior, si se veía
+  let consultaLista = null;   // la última búsqueda con la que se vio
   const listaSinMovimiento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // La parte del panel que de verdad se ve: en la tabla, la fila de títulos
@@ -2528,19 +2977,6 @@ const cifras = {
     const titulos = scroller.querySelector('thead');
     const tope = titulos ? Math.max(r.top, titulos.getBoundingClientRect().bottom) : r.top;
     return { top: tope, bottom: r.bottom };
-  }
-
-  // Sitio de las filas que no caben en la vista (D-362): pegadas al borde por el
-  // que quedan y en su orden, una detrás de otra. `i` = índice de la fila en el
-  // orden donde está fuera (el nuevo si se va, el viejo si llega); `inicio` =
-  // dónde empezaba la página en ese orden. Rellena `y`, el borde de arriba.
-  // Hasta D-362 las que llegaban entraban por el borde CONTRARIO al suyo para
-  // hacer una tira con las que salían: al ordenar, todo bajaba en bloque.
-  function colocarFuera(filas, sr, inicio) {
-    let y = sr.top;
-    filas.filter((f) => f.i < inicio).sort((a, b) => b.i - a.i).forEach((f) => { y -= f.r.height; f.y = y; });
-    y = sr.bottom;
-    filas.filter((f) => f.i >= inicio).sort((a, b) => a.i - b.i).forEach((f) => { f.y = y; y += f.r.height; });
   }
 
   // Las filas que pasan «por debajo de la de encima» (D-334) llevan z-index
@@ -2583,66 +3019,384 @@ const cifras = {
     return fila;
   }
 
-  // Saca los fantasmas y los retira al terminar. Dos maneras (D-334):
-  //  · con `i` (al ordenar o pasar de página): a su sitio nuevo, pasado el
-  //    borde (`colocarFuera`; `inicio` = el de la página NUEVA);
-  //  · sin `i` (al buscar o mover los años: el conjunto cambia): sube hasta
-  //    quedar escondida debajo de la fila que se queda justo encima (`borde`,
-  //    el de abajo de esa fila ya en su sitio nuevo; sin ninguna, el de arriba
-  //    de la zona visible), mientras las que siguen cierran el hueco. Una
-  //    racha de varias seguidas se recoge como un abanico, cada una por debajo
-  //    de la anterior. Se apaga en el último 30 %.
-  function sacarFantasmas(fantasmas, scroller, dur, ease, inicio) {
-    if (!fantasmas.length) return;
+  // Las que se van. Las que siguen en el resultado pero caen lejos (`hasta`) y
+  // todas cuando la Lista sigue al slider (`arrastre`) viajan con la tira; las
+  // demás se meten por debajo de la fila de encima (`borde`, su borde de abajo ya
+  // en su sitio nuevo; sin ninguna, el de la zona visible) mientras las que siguen
+  // cierran el hueco (D-334). Varias seguidas se recogen como un abanico.
+  function sacarFantasmas(fantasmas, scroller, arrastre) {
     const sr = zonaVisible(scroller);
-    const viajan = fantasmas.filter((f) => f.i !== undefined).map((f) => ({ ...f, r: f.fila.getBoundingClientRect() }));
-    colocarFuera(viajan, sr, inicio);
-    viajan.forEach(({ fila, r, y }) => {
-      const a = fila.animate([{ transform: 'none' }, { transform: `translateY(${y - r.top}px)` }], { duration: dur, easing: ease, fill: 'forwards' });
-      a.onfinish = a.oncancel = () => fila.remove();
-    });
-    fantasmas.filter((f) => f.i === undefined).forEach(({ fila, borde }, i) => {
-      aislarCapas(fila);
+    fantasmas.forEach(({ fila, borde, hasta }, i) => {
+      const viaja = hasta !== undefined || arrastre;
       fila.style.zIndex = String(-1 - i);
-      const hasta = (borde ?? sr.top) - fila.getBoundingClientRect().bottom;
-      const a = fila.animate([{ transform: 'none' }, { transform: `translateY(${Math.min(0, hasta)}px)` }], { duration: dur, easing: ease, fill: 'forwards' });
+      const dy = viaja ? hasta ?? arrastre : Math.min(0, (borde ?? sr.top) - fila.getBoundingClientRect().bottom);
+      const a = fila.animate([{ transform: 'none' }, { transform: `translateY(${dy}px)` }], { duration: FLIP_DUR, easing: FLIP_EASE, fill: 'forwards' });
       // El fundido, solo al final: opacas mientras pasan unas por debajo de
       // otras (a medio fundir se transparentaban y el texto se amontonaba).
-      fila.animate([{ opacity: 1 }, { opacity: 0 }], { duration: dur * 0.3, delay: dur * 0.7, easing: 'ease-in', fill: 'forwards' });
+      if (hasta === undefined) fila.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FLIP_DUR * 0.3, delay: FLIP_DUR * 0.7, easing: 'ease-in', fill: 'forwards' });
       a.onfinish = a.oncancel = () => fila.remove();
     });
   }
 
-  // Las que llegan, ya en su sitio final, arrancan desde fuera y viajan: con
-  // `i`, desde su sitio viejo pasado el borde (`inicio` = el de la página
-  // VIEJA); sin él, desde
-  // debajo de la fila de encima que ya estaba (la primera hacia
-  // arriba que no es nueva; sin ninguna, el borde de arriba de la zona
-  // visible), encendiéndose en el primer cuarto. Una racha de varias se abre
-  // como un abanico, cada una por debajo de la anterior.
-  function meterLlegadas(llegadas, scroller, dur, ease, viejos, inicio) {
-    if (!llegadas.length || !scroller || listaSinMovimiento()) return;
-    const sr = zonaVisible(scroller);
-    const aLaVista = llegadas
-      .map(({ fila, i }) => ({ fila, i, r: fila.getBoundingClientRect() }))
-      .filter((x) => x.r.bottom > sr.top && x.r.top < sr.bottom);   // las que acaban a la vista
-    const viajan = aLaVista.filter((x) => x.i !== undefined);
-    colocarFuera(viajan, sr, inicio);
-    viajan.forEach(({ fila, r, y }) => {
-      vuelosLista.push(fila.animate([{ transform: `translateY(${y - r.top}px)` }, { transform: 'none' }], { duration: dur, easing: ease, fill: 'backwards' }));
+  // Al ordenar (24/12/2026). Antes cada fila viajaba a su sitio y, al cruzarse con
+  // su fondo opaco, unas cortaban a otras: medias letras y medias miniaturas que
+  // aparecían y desaparecían. Ahora el marco de la tabla no se mueve y cambia lo
+  // de dentro, de arriba abajo: se apaga lo viejo y se enciende lo nuevo. Solo
+  // viajan las que siguen a la vista, van cerca y no se cruzan entre ellas.
+  const piezasDeFila = (fila) => (fila.tagName !== 'TR' ? [fila] : [...fila.children].flatMap((td) => {
+    if (!td.children.length) td.innerHTML = `<span class="inline-block">${td.innerHTML.trim()}</span>`;   // la fecha es texto suelto
+    return [...td.children];
+  }));
+  // Lo encendida que está cada fila, para que ordenar otra vez a medias no dé un golpe.
+  const brilloDeFila = (fila) => +getComputedStyle(piezasDeFila(fila)[0]).opacity;
+  function reordenarLista(cont, salientes, viejos, brillos, scroller) {
+    const sr = zonaVisible(scroller), arriba = cont.getBoundingClientRect().top;
+    const aLaVista = (y, alto) => arriba + y + alto > sr.top && arriba + y < sr.bottom;
+    // Primero, las que se van, fuera del flujo: ocupando sitio, las nuevas se
+    // medían más abajo de donde acaban.
+    const seVan = [];
+    const apartar = (fila, id) => { const f = hacerFantasmaFila(fila, viejos.get(id), scroller); if (f) { f.dataset.fantasma = '1'; seVan.push([f, id]); } };
+    salientes.forEach(([fila, id]) => apartar(fila, id));
+    const filas = [...cont.children].filter((el) => el.dataset.id).map((el) => {
+      const r = el.getBoundingClientRect(), y = r.top - arriba, viejo = viejos.get(el.dataset.id);
+      return { el, y, alto: r.height, viejo, dy: viejo ? viejo.top - y : NaN };
     });
-    aLaVista.filter((x) => x.i === undefined).forEach(({ fila, r }, i) => {
+    // Las que viajan: la racha más larga de cercanas que conserva su orden.
+    const cerca = filas.filter((f) => Math.abs(f.dy) <= f.alto * 1.2);
+    let racha = [];
+    cerca.forEach((f, i) => {
+      f.racha = [f];
+      for (let j = 0; j < i; j++) if (cerca[j].viejo.top < f.viejo.top && cerca[j].racha.length >= f.racha.length) f.racha = [...cerca[j].racha, f];
+      if (f.racha.length > racha.length) racha = f.racha;
+    });
+    const viajan = new Set(racha);
+    const paso = (y) => Math.max(0, (arriba + y - sr.top) / (filas[0]?.alto || 64)) * 22;
+    const cambian = filas.filter((f) => !viajan.has(f) && !(Math.abs(f.dy) <= 1));
+    // Lo viejo, por encima y quieto, se apaga. Las que siguen pero cambian de
+    // sitio dejan una copia en el que tenían.
+    cambian.forEach((f) => {
+      if (!f.viejo || !aLaVista(f.viejo.top, f.viejo.height)) return;
+      const copia = f.el.cloneNode(true);
+      delete copia.dataset.id;
+      copia.querySelectorAll('img').forEach((img) => { img.loading = 'eager'; img.decoding = 'sync'; });
+      cont.appendChild(copia);
+      apartar(copia, f.el.dataset.id);
+    });
+    seVan.forEach(([fantasma, id]) => {
+      fantasma.style.zIndex = '1';
+      const op = { duration: 140, delay: paso(viejos.get(id).top), easing: 'ease-in', fill: 'both' };
+      const vuelos = piezasDeFila(fantasma).map((el) => el.animate([{ opacity: brillos.get(id) ?? 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-5px)' }], op));
+      vuelos[0].onfinish = vuelos[0].oncancel = () => fantasma.remove();
+    });
+    cambian.forEach((f) => {
+      if (!aLaVista(f.y, f.alto)) return;
+      const op = { duration: 280, delay: paso(f.y) + 120, easing: 'cubic-bezier(0.2, 0, 0, 1)', fill: 'backwards' };
+      piezasDeFila(f.el).forEach((el) => vuelosLista.push(el.animate([{ opacity: 0, transform: 'translateY(7px)' }, { opacity: 1, transform: 'none' }], op)));
+    });
+    viajan.forEach((f) => {
+      if (Math.abs(f.dy) <= 1) return;
+      f.el.style.position = 'relative';
+      f.el.style.zIndex = '2';
+      const a = f.el.animate([{ transform: `translateY(${f.dy}px)` }, { transform: 'none' }], { duration: 420, delay: paso(Math.min(f.y, f.viejo.top)) + 110, easing: FLIP_EASE, fill: 'backwards' });
+      a.onfinish = a.oncancel = () => { f.el.style.position = ''; f.el.style.zIndex = ''; };
+      vuelosLista.push(a);
+    });
+  }
+
+  // Las que llegan nuevas al resultado: con la tira si la Lista sigue al slider; si
+  // no, desde debajo de la fila de encima que ya estaba, encendiéndose (D-334).
+  function meterLlegadas(filas, scroller, viejos, arrastre) {
+    const sr = zonaVisible(scroller);
+    filas.map((fila) => ({ fila, r: fila.getBoundingClientRect() })).filter((x) => x.r.bottom > sr.top && x.r.top < sr.bottom).forEach(({ fila, r }, i) => {
       let encima = fila.previousElementSibling;
-      while (encima && !(encima.dataset && encima.dataset.id && viejos && viejos.has(encima.dataset.id))) encima = encima.previousElementSibling;
-      const borde = encima ? encima.getBoundingClientRect().bottom : sr.top;
+      while (encima && !viejos.has(encima.dataset.id)) encima = encima.previousElementSibling;
+      const desde = arrastre ? -arrastre : Math.min(0, (encima ? encima.getBoundingClientRect().bottom : sr.top) - r.bottom);
       aislarCapas(fila);
       fila.style.position = 'relative';
       fila.style.zIndex = String(-1 - i);
-      const desde = Math.min(0, borde - r.bottom);
-      const a = fila.animate([{ transform: `translateY(${desde}px)` }, { transform: 'none' }], { duration: dur, easing: ease, fill: 'backwards' });
+      const a = fila.animate([{ transform: `translateY(${desde}px)` }, { transform: 'none' }], { duration: FLIP_DUR, easing: FLIP_EASE, fill: 'backwards' });
       vuelosLista.push(a);
-      fila.animate([{ opacity: 0 }, { opacity: 1 }], { duration: dur * 0.25, easing: 'ease-out', fill: 'backwards' });
+      if (!arrastre) fila.animate([{ opacity: 0 }, { opacity: 1 }], { duration: FLIP_DUR * 0.25, easing: 'ease-out', fill: 'backwards' });
       a.onfinish = a.oncancel = () => { fila.style.position = ''; fila.style.zIndex = ''; };
+    });
+  }
+
+  // ── La Lista continua (24/12/2026) ──────────────────────────────────────────
+  // Una sola tira sin páginas. Todas las filas miden lo mismo, así que el sitio de
+  // cada una sale de su índice y solo se montan las cercanas a la vista (una vista
+  // por encima y otra por debajo); el resto es un hueco del alto justo. Da igual
+  // que haya 143 eventos o 2.000. Se pinta solo la que se ve, tabla o tarjetas.
+  function filaDeTabla(item) {
+    const tr = document.createElement('tr');
+    tr.className = 'hover:bg-mel-surface-mid transition-colors';
+    tr.dataset.id = item.idMel;
+    
+    // Format date nicely to DD/MM/YYYY
+    const formattedDate = formatFechaDMY(item.fecha);
+
+    // Get first image for preview thumbnail via extractDriveImage
+    let firstImg = '';
+    if (item.carruselItems && item.carruselItems.length > 0) {
+      firstImg = extractDriveImage(item.carruselItems[0].urlDrive, ANCHO_MINIATURA);
+    }
+
+    tr.innerHTML = `
+      <td class="border-l border-r border-mel-border-default bg-mel-surface-close p-2 min-w-[136px]">
+        <div class="flex gap-[12px] h-[48px] items-center min-w-0">
+          <div class="bg-mel-surface-mid w-[40px] h-full overflow-clip flex items-center justify-center shrink-0">
+            ${firstImg ? `<img alt="" class="list-img-link object-contain w-full h-full cursor-pointer hover:brightness-110 transition-all duration-200" data-id="${item.idMel}" src="${firstImg}" loading="lazy" decoding="async" referrerpolicy="no-referrer" />` : ''}
+          </div>
+          <!-- La caja que se recorta y se mide (\`marquee-cell\`) lleva SOLO el
+               texto (D-371). Llevaba también una flecha, que la medición contaba
+               como sitio para el texto: los títulos que se pasaban por menos de
+               20 px se cortaban sin deslizarse. La flecha se quitó (D-371). -->
+          <span class="typo-body-bold text-mel-text-subtle hover:text-mel-text-red-hover active:text-mel-text-subtle transition-colors duration-200 cursor-pointer event-title-link flex-1 min-w-0" data-id="${item.idMel}">
+            <span class="marquee-cell min-w-0"><span class="marquee-inner">${escHtml(item.evento)}<span class="table-link-underline"></span></span></span>
+          </span>
+        </div>
+      </td>
+      <!-- Sin marquee ni elipsis: la fecha es el dato de referencia de
+           la fila y tiene que leerse SIEMPRE entera. Su columna está
+           dimensionada para que quepa (ver el colgroup). -->
+      <td class="border-l border-r border-mel-border-default bg-mel-surface-close px-4 py-2 typo-body-medium text-mel-text-soft-brown whitespace-nowrap">
+        ${escHtml(formattedDate)}
+      </td>
+      <td class="border-l border-r border-mel-border-default bg-mel-surface-close px-4 py-2 typo-body-medium text-mel-text-subtle marquee-cell min-w-[136px]">
+        ${(() => { const sd = celdaSinDato(item.lugar); return sd
+          ? `<a href="${AYUDA_HREF}" class="marquee-inner search-cell-link cell-ayuda">${AYUDA_TEXTO}<span class="table-link-underline"></span></a>`
+          : !parseCoords(item.coordenadas)
+          // Sin pin no hay a dónde llevar (D-355): «Streaming», o una
+          // «Localización Secreta» sin dirección, van como texto.
+          ? `<span class="marquee-inner">${escHtml(item.lugar)}</span>`
+          : `<span class="marquee-inner search-cell-link location-cell-link" data-location="${escHtml(item.lugar)}">${escHtml(item.lugar)}<span class="table-link-underline"></span></span>`; })()}
+      </td>
+      <td class="border-l border-r border-mel-border-default bg-mel-surface-close px-4 py-2 typo-body-medium text-mel-text-subtle marquee-cell min-w-[136px]">
+        ${(() => { const sd = celdaSinDato(item.localidad); return sd
+          ? `<a href="${AYUDA_HREF}" class="marquee-inner search-cell-link cell-ayuda">${AYUDA_TEXTO}<span class="table-link-underline"></span></a>`
+          : `<span class="marquee-inner search-cell-link" data-search="${escHtml(item.localidad)}">${escHtml(item.localidad)}<span class="table-link-underline"></span></span>`; })()}
+      </td>
+      <td class="border-l border-r border-mel-border-default bg-mel-surface-close px-4 py-2 typo-body-medium text-mel-text-subtle marquee-cell min-w-[136px]">
+        ${celdaPromotores(item.organiza)}
+      </td>
+      <td class="border-l border-r border-mel-border-default bg-mel-surface-close px-4 py-2 typo-body-medium text-mel-text-subtle marquee-cell min-w-[136px]">
+        ${(() => { const sd = celdaSinDato(item.disenador); return sd
+          ? `<a href="${AYUDA_HREF}" class="marquee-inner search-cell-link cell-ayuda">${AYUDA_TEXTO}<span class="table-link-underline"></span></a>`
+          : `<span class="marquee-inner search-cell-link" data-search="${escHtml(item.disenador)}">${escHtml(item.disenador)}<span class="table-link-underline"></span></span>`; })()}
+      </td>
+    `;
+    return tr;
+  }
+
+  function tarjetaDeLista(item) {
+    const row = buildEventCardList(item, { showDivider: true, extraClass: 'mobile-event-card-list' });
+    row.dataset.id = item.idMel;
+    // `touchstart` además de `pointerenter`: en un móvil no hay puntero que entre
+    // en nada, y posar el dedo adelanta la ficha unos cientos de milisegundos.
+    // El clic lo atiende el delegado de la Lista (D-299).
+    ['pointerenter', 'touchstart'].forEach((evento) => row.addEventListener(evento, () => {
+      prefetchEventUrl(item.idMel, { search: searchQuery });
+    }, { passive: true }));
+    return row;
+  }
+
+  // La tabla o las tarjetas: la que tenga caja. Null si la Lista no está a la vista.
+  function listaALaVista() {
+    const tabla = document.getElementById('list-table-wrapper'), tarjetas = document.getElementById('list-mobile-cards');
+    if (tabla?.offsetHeight) return { scroller: tabla, cont: document.getElementById('list-table-body'), crear: filaDeTabla };
+    if (tarjetas?.offsetHeight) return { scroller: tarjetas, cont: document.getElementById('list-mobile-cards-items'), crear: tarjetaDeLista };
+    return null;
+  }
+
+  // La primera de la tabla mide medio píxel más, por el borde de la cabecera.
+  const altoDeFila = ({ cont, scroller }) => {
+    const filas = [...cont.children].filter((el) => el.dataset.id && el.style.position !== 'absolute').slice(0, 2);
+    return Math.min(...filas.map((f) => f.getBoundingClientRect().height || Infinity), scroller.id === 'list-table-wrapper' ? 64 : 88);
+  };
+
+  // El hueco de las filas sin montar. En la tabla son filas vacías con sus
+  // bordes, para que las líneas entre columnas no se corten.
+  function ponerHuecos({ cont }, arriba, abajo) {
+    if (cont.tagName !== 'TBODY') { cont.style.paddingTop = arriba + 'px'; cont.style.paddingBottom = abajo + 'px'; return; }
+    [[cont, arriba], [document.getElementById('list-table-resto'), abajo]].forEach(([donde, alto]) => {
+      let h = donde.querySelector('[data-hueco]');
+      if (!h) {
+        h = document.createElement('tr');
+        h.dataset.hueco = '1';
+        h.setAttribute('aria-hidden', 'true');
+        h.innerHTML = '<td class="p-0 border-l border-r border-mel-border-default"></td>'.repeat(6);
+        donde.prepend(h);
+      }
+      h.style.display = alto ? '' : 'none';
+      h.style.height = alto + 'px';
+    });
+  }
+
+  // Deja montadas las filas cercanas a `y`. Reutiliza las vivas y las guardadas
+  // (una <img> recreada parpadea, D-249). Devuelve las que sobran, sin quitarlas.
+  function colocarFilas(L, y) {
+    const { cont, scroller, crear } = L, alto = altoDeFila(L), vista = scroller.clientHeight;
+    const guardadas = cont._guardadas ??= new Map();
+    const fin = Math.min(filtered.length, Math.ceil((y + vista * 2) / alto));
+    const ini = Math.max(0, Math.min(fin, Math.floor((y - vista) / alto)));
+    const quieren = filtered.slice(ini, fin), ids = new Set(quieren.map((x) => x.idMel));
+    const vivas = new Map([...cont.children].filter((f) => f.dataset.id).map((f) => [f.dataset.id, f]));
+    const nuevas = [];
+    let cursor = null;
+    quieren.forEach((item, i) => {
+      let fila = vivas.get(item.idMel);
+      if (!fila) {
+        fila = guardadas.get(item.idMel) || crear(item);
+        guardadas.delete(item.idMel);
+        nuevas.push(fila);
+      }
+      // Las que se están yendo y el hueco se saltan (D-256).
+      let sig = cursor ? cursor.nextSibling : cont.firstChild;
+      while (sig && sig !== fila && !ids.has(sig.dataset?.id)) sig = sig.nextSibling;
+      if (sig !== fila) cont.insertBefore(fila, sig);
+      cursor = fila;
+      if (cont.tagName !== 'TBODY') fila.lastElementChild.classList.toggle('hidden', ini + i === filtered.length - 1);
+    });
+    ponerHuecos(L, ini * alto, (filtered.length - fin) * alto);
+    cont._montado = { filtered, y };
+    if (cont.tagName === 'TBODY') nuevas.forEach(medirMarquee);
+    return [...vivas].filter(([id]) => !ids.has(id));
+  }
+
+  function apuntarLista({ cont }, consulta) {
+    consultaLista = consulta;
+    listaPrevia = { cont, consulta, min: minYear, max: maxYear, pos: new Map(filtered.map((x, i) => [x.idMel, i])) };
+  }
+
+  // Al hacer scroll, al mostrarse la Lista y al cambiar de tamaño: sin animar.
+  function montarLista() {
+    const L = listaALaVista();
+    if (!L || !filtered.length) return;
+    if (!listaPrevia || listaPrevia.cont !== L.cont) {   // acaba de aparecer
+      const consulta = normalizarParaBuscar(searchQuery);
+      if (consultaLista !== null && consulta !== consultaLista) L.scroller.scrollTop = 0;   // se buscó desde otra vista
+      apuntarLista(L, consulta);
+    }
+    colocarFilas(L, L.scroller.scrollTop).forEach(([id, fila]) => {
+      fila.remove();
+      fila.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+      const g = L.cont._guardadas;
+      g.set(id, fila);
+      if (g.size > 300) g.delete(g.keys().next().value);
+    });
+  }
+
+  // Si la Lista va por años, el extremo que toca a cada tirador: 'min' o 'max'
+  // está arriba o abajo según el sentido. Null si va por otro orden.
+  function extremoDeLista(tirador) {
+    const anios = filtered.map((x) => getYear(x.fecha)).filter((a) => a !== null);
+    const sube = anios.every((a, i) => !i || a >= anios[i - 1]);
+    if (!sube && !anios.every((a, i) => !i || a <= anios[i - 1])) return null;
+    return (tirador === 'min') === sube ? 0 : Infinity;
+  }
+
+  // Cambia el resultado (años, búsqueda, orden): se recoloca y se anima.
+  function pintarLista() {
+    const consulta = normalizarParaBuscar(searchQuery), previa = listaPrevia, L = listaALaVista();
+    listaPrevia = null;
+    document.querySelectorAll('#view-lista [data-fantasma]').forEach((f) => f.remove());
+    if (!filtered.length) {
+      ['list-table-body', 'list-mobile-cards-items'].forEach((id) => document.getElementById(id)?.replaceChildren());
+      return;
+    }
+    if (!L) return;
+    const { cont, scroller } = L;
+    if (!previa || previa.cont !== cont || restaurandoVuelta()) { montarLista(); return; }
+    apuntarLista(L, consulta);
+    const pos = listaPrevia.pos;
+
+    // Dónde se está viendo cada fila, a mitad de vuelo si lo hay; las que no
+    // están montadas, donde les tocaba.
+    const alto = altoDeFila(L), base = cont.getBoundingClientRect().top;
+    const viejos = new Map([...previa.pos].map(([id, i]) => [id, { top: i * alto, height: alto }]));
+    const vivas = [...cont.children].filter((f) => f.dataset.id);
+    vivas.forEach((f) => { const r = f.getBoundingClientRect(); viejos.set(f.dataset.id, { top: r.top - base, left: r.left - cont.getBoundingClientRect().left, width: r.width, height: r.height }); });
+    const brillos = new Map(vuelosLista.some((a) => a.playState === 'running') ? vivas.map((f) => [f.dataset.id, brilloDeFila(f)]) : []);
+    // Lo que limpia cada vuelo al acabar, AHORA y no en su aviso de cancelado, que
+    // llega después: a una fila recién llegada a la que ya le tocaba irse le
+    // quitaba el `absolute` de la despedida y empujaba a las demás.
+    vuelosLista.forEach((a) => { const limpiar = a.onfinish; a.onfinish = a.oncancel = null; a.cancel(); if (limpiar) limpiar(); });
+    vuelosLista = [];
+
+    // Adónde va el scroll, en el mismo gesto (D-362). Al ordenar o buscar, arriba.
+    // Al mover los años, al extremo de ese tirador si la Lista va por fechas. Si
+    // no, lo que se ve se queda quieto: manda la primera fila visible que sigue.
+    const antes = scroller.scrollTop, zona = zonaVisible(scroller);
+    const tirador = minYear !== previa.min ? 'min' : maxYear !== previa.max ? 'max' : null;
+    const extremo = tirador ? extremoDeLista(tirador) : null;
+    let y = antes;
+    if (animacionOrdenLenta || consulta !== previa.consulta) y = 0;
+    else if (extremo !== null) y = extremo;
+    else {
+      const ancla = vivas.find((f) => pos.has(f.dataset.id) && base + viejos.get(f.dataset.id).top + alto > zona.top);
+      if (ancla && antes) y += pos.get(ancla.dataset.id) * alto - viejos.get(ancla.dataset.id).top;
+    }
+    const cromo = base - scroller.getBoundingClientRect().top + antes + 40;   // cabecera y aire del final (`h-10`)
+    y = Math.max(0, Math.min(y, cromo + filtered.length * alto - scroller.clientHeight));
+
+    const sobran = colocarFilas(L, y);
+    sobran.forEach(([, f]) => { f.style.display = 'none'; });   // si contaran para el alto, el salto llegaría al retirarlas
+    scroller.scrollTop = y;
+    const dif = antes - scroller.scrollTop;
+    if (dif) {
+      viejos.forEach((r) => { r.top -= dif; });
+      // Las que aún se estaban yendo de la pasada anterior, también quietas.
+      [...cont.children].forEach((f) => { if (f.style.position === 'absolute') f.style.top = parseFloat(f.style.top) - dif + 'px'; });
+    }
+    if (listaSinMovimiento()) { sobran.forEach(([, f]) => f.remove()); return; }
+
+    const mismas = previa.pos.size === pos.size && [...pos.keys()].every((id) => previa.pos.has(id));
+    if (animacionOrdenLenta && mismas) {
+      sobran.forEach(([, f]) => { f.style.display = ''; delete f.dataset.id; });
+      reordenarLista(cont, sobran.map(([id, f]) => [f, id]), viejos, brillos, scroller);
+      return;
+    }
+    // Más de una vista de viaje no se sigue con los ojos, solo se ve un latigazo.
+    // La vista y una fila más: así la que se va acaba fuera del todo.
+    const tope = zona.bottom - zona.top + alto, acortar = (dy) => Math.max(-tope, Math.min(tope, dy));
+    const arrastre = extremo !== null ? acortar(dif) : 0;
+    const arriba = cont.getBoundingClientRect().top;
+    const quedan = [...cont.children].filter((f) => f.dataset.id && !sobran.some(([, g]) => g === f));
+    const fantasmas = sobran.map(([id, f]) => {
+      let encima = f.previousElementSibling;
+      while (encima && !quedan.includes(encima)) encima = encima.previousElementSibling;
+      return { id, f, encima };
+    }).map(({ id, f, encima }) => {
+      f.style.display = '';
+      delete f.dataset.id;   // que nadie la confunda con una viva
+      const fila = hacerFantasmaFila(f, viejos.get(id), scroller);
+      return fila && { fila, borde: encima?.getBoundingClientRect().bottom, hasta: pos.has(id) ? acortar(pos.get(id) * alto - viejos.get(id).top) : undefined };
+    }).filter(Boolean);
+    sacarFantasmas(fantasmas, scroller, arrastre);
+    meterLlegadas(quedan.filter((f) => !viejos.has(f.dataset.id)), scroller, viejos, arrastre);
+    quedan.filter((f) => viejos.has(f.dataset.id)).forEach((f) => {
+      const viejo = viejos.get(f.dataset.id).top, dy = viejo - pos.get(f.dataset.id) * alto;
+      if (Math.abs(dy) <= 1) return;
+      const seVeia = arriba + viejo + alto > zona.top && arriba + viejo < zona.bottom, lejos = Math.abs(dy) > tope;
+      // La que sale de la vista se va una vista más allá; la que entra viene de una antes.
+      const desde = lejos && !seVeia ? acortar(dy) : dy, hasta = lejos && seVeia ? dy - acortar(dy) : 0;
+      vuelosLista.push(f.animate([{ transform: `translateY(${desde}px)` }, { transform: `translateY(${hasta}px)` }], { duration: FLIP_DUR, easing: FLIP_EASE }));
+    });
+  }
+
+  // El scroll y la pulsación de un tirador. Los elementos son nuevos en cada
+  // visita a la portada, así que sus oyentes se van con ellos.
+  function vigilarLista() {
+    listaPrevia = consultaLista = null;
+    ['list-table-wrapper', 'list-mobile-cards'].forEach((id) => {
+      const sc = document.getElementById(id);
+      sc?.addEventListener('scroll', () => {
+        const L = listaALaVista(), m = L && L.scroller === sc && L.cont._montado;
+        if (m && (m.filtered !== filtered || Math.abs(sc.scrollTop - m.y) > 200)) montarLista();
+      }, { passive: true });
+    });
+    document.getElementById('slider-track-wrapper')?.addEventListener('mel:tirador', (e) => {
+      const L = listaALaVista(), y = L && extremoDeLista(e.detail);
+      if (L && y !== null) L.scroller.scrollTo({ top: y ? L.scroller.scrollHeight : 0, behavior: listaSinMovimiento() ? 'auto' : 'smooth' });
     });
   }
 
@@ -2654,6 +3408,7 @@ const cifras = {
     const gridContainer = document.getElementById('gallery-grid');
     const galleryViewEl = document.getElementById('view-galería');
     if (!gridContainer || !galleryViewEl || galleryViewEl.classList.contains('hidden')) return;
+    if (usaSitio()) return;   // ahí monta y desmonta `montarSitio()`
     // De dónde sigue el lote lo dice el DOM, no el contador. Son dos formas de
     // anotar el mismo hecho —cuántas tarjetas hay pintadas— y se escriben en
     // horarios distintos: el contador, de forma síncrona y desde cuatro sitios
@@ -2834,7 +3589,7 @@ const cifras = {
     // es mejor reproducir todos los años; allí queda el throttle corto de
     // siempre (120ms, D-086 r4), que protege el hilo principal sin agrupar.
     const vistaGaleria = document.getElementById('view-galería');
-    const compas = (vistaGaleria && !vistaGaleria.classList.contains('hidden'))
+    const compas = (vistaGaleria && !vistaGaleria.classList.contains('hidden') && !document.querySelector('#gallery-grid.en-sitio'))
       ? SLIDER_DRAG_FILTER_THROTTLE_MS : 120;
 
     // Y en la galería, además, hasta que los que llegan han aterrizado (D-394).
@@ -2902,7 +3657,6 @@ const cifras = {
       const view = document.querySelector('.view-panel:not(.hidden)')?.id?.replace('view-', '') || 'galería';
       const state = {
         view,
-        page: currentPage,
         galleryVisibleCount,
         sortCol: currentSortCol,
         sortDir: currentSortDir,
@@ -2917,6 +3671,7 @@ const cifras = {
         // siempre acertase con el flyer de origen. El identificador sigue
         // siendo verdad aunque el alto cambie.
         flyer: _s.ultimoFlyerAbierto || null,
+        flyerTop: usaSitio() ? alturaEnVista(document.querySelector(`#gallery-grid [data-id="${_s.ultimoFlyerAbierto}"]`)) : null,   // dónde estaba en la pantalla
         scroll: {
           galeria: document.getElementById('view-galería')?.scrollTop || 0,
           listaTable: document.getElementById('list-table-wrapper')?.scrollTop || 0,
@@ -2937,7 +3692,7 @@ const cifras = {
   // por cualquier otra vía arranca limpia.
   //
   // Va en dos fases porque el arranque de initHomePage() pisa parte de lo que
-  // queremos restaurar: updateSlider() resetea currentPage y galleryVisibleCount
+  // queremos restaurar: updateSlider() resetea galleryVisibleCount
   // y manda la galería arriba del todo, así que el rango de años tiene que
   // aplicarse ANTES (para que el primer render ya salga filtrado) y la posición
   // dentro de ese resultado DESPUÉS.
@@ -3050,7 +3805,13 @@ const cifras = {
   // para una imagen que no llegue nunca (ver el criterio de parada más abajo).
   // Por eso es holgado. Reafirmar no cuesta nada —cuando la tarjeta ya está
   // colocada no se escribe— y al primer gesto del visitante se abandona.
+  // Lo que dista del borde de arriba de la galería, sin contar giros ni hover.
+  function alturaEnVista(tarjeta) {
+    const v = document.getElementById('view-galería');
+    return tarjeta && v ? tarjeta.parentElement.getBoundingClientRect().top + tarjeta.offsetTop - v.getBoundingClientRect().top : null;
+  }
   function volverAlFlyer(idMel, timeoutMs = 10000) {
+    const dejado = usaSitio() ? _s.pendingReturn?.flyerTop ?? null : null;
     const cont = document.getElementById('view-galería');
     if (!cont || !idMel) return false;
 
@@ -3109,7 +3870,9 @@ const cifras = {
       if (tarjeta) {
         const arriba = tarjeta.getBoundingClientRect().top - cont.getBoundingClientRect().top + cont.scrollTop;
         const hueco = cont.clientHeight - tarjeta.offsetHeight;
-        const objetivo = enMovil ? arriba : arriba - Math.max(0, hueco / 2);
+        const objetivo = dejado !== null
+          ? Math.min(Math.max(0, cont.scrollTop + alturaEnVista(tarjeta) - dejado), cont.scrollHeight - cont.clientHeight)
+          : enMovil ? arriba : arriba - Math.max(0, hueco / 2);
         if (Math.abs(cont.scrollTop - objetivo) > 2) cont.scrollTop = objetivo;
         // Se relee DESPUÉS de asignar, no antes: si el destino cae más allá del
         // tope el navegador lo recorta, la diferencia sigue siendo grande y no
@@ -3172,7 +3935,7 @@ const cifras = {
     // encogido y el objetivo ya no existe (si no, esperaría oculta el plazo
     // entero para nada).
     const timer = setInterval(() => {
-      if (Math.abs(el.scrollTop - target) > 2) el.scrollTop = target;
+      if (Math.abs(el.scrollTop - target) > 2) { el.scrollTop = target; montarLista(); }
       if (el.scrollTop === ultimo) estables++; else { estables = 0; ultimo = el.scrollTop; }
       if (estables >= 3 || Date.now() >= deadline) stop();
     }, 50);
@@ -3227,14 +3990,12 @@ const cifras = {
   //
   // Los tres reseteos van JUNTOS y detrás de un solo guard a propósito. Estuvieron
   // copiados en los dos sitios que filtran (el slider de años y el buscador) y en
-  // los dos se protegió `galleryVisibleCount` pero no `currentPage`. Como la
+  // los dos se protegió `galleryVisibleCount` pero no la página de la Lista. Como la
   // galería no usa paginación, el descuido no se veía: el único síntoma era volver
   // de una ficha a la Lista estando en la página 2 y aterrizar en la 1. Un guard
   // por copia vuelve a divergir; este no puede.
   function reiniciarPosicion() {
     if (restaurandoVuelta()) return;
-    currentPage = 1;
-    _s.currentPage = 1;
     galleryVisibleCount = PAGE_SIZE;
     const galleryScroller = document.getElementById('view-galería');
     if (galleryScroller) galleryScroller.scrollTop = 0;
@@ -3245,7 +4006,6 @@ const cifras = {
     if (!st) return;
 
     // Fase 2 — posición dentro del resultado ya filtrado.
-    currentPage = st.page || 1;
     galleryVisibleCount = Math.max(PAGE_SIZE, st.galleryVisibleCount || PAGE_SIZE);
     syncState();
     filterArchives();
@@ -3263,6 +4023,7 @@ const cifras = {
     if (!st.flyer || !volverAlFlyer(st.flyer)) restoreScroll('view-galería', s.galeria);
     restoreScroll('list-table-wrapper', s.listaTable);
     restoreScroll('list-mobile-cards', s.listaCards);
+    montarLista();
 
     // Aquí se restauraba la cámara del mapa guardada en el estado de vuelta.
     // Desde D-300 sobra: o el mapa es el reutilizado, que no se ha movido de
@@ -3878,7 +4639,7 @@ void main() {
       c.classList.remove('inclinando');
       c.style.removeProperty('--giro-x');
       c.style.removeProperty('--giro-y');
-      c.style.removeProperty('--brillo-fondo');
+      // `--brillo-fondo` se queda: si se borra aquí, no hay nada que fundir y se apaga de golpe.
       c.style.removeProperty('--sombra-x');
       c.style.removeProperty('--sombra-y');
       sombraApilada?.quitar();
@@ -4015,18 +4776,6 @@ void main() {
     cifra.querySelector('.cifra-nombre').textContent = n === 1 ? cifra.dataset.uno : cifra.dataset.varios;
   }
 
-  // Pagination lives INSIDE whichever list scroll container is currently
-  // active (mobile cards vs desktop table, D-057's min-[440px] breakpoint)
-  // — not as an always-visible footer that permanently eats into the
-  // list's own viewport height. It only becomes visible once the user
-  // actually scrolls to the end of the list (D-066 — reverts the
-  // "always-visible sibling" shape from D-064/D-065, which the
-  // propietario flagged as wrong: "no esté siempre visible sino que
-  // aparezca al final del scroll"). Shared by filterArchives()'s own
-  // repopulate AND switchView()'s tab-click toggle (D-067 — switchView()
-  // had its OWN separate classList.remove('hidden') that showed
-
-
   // La búsqueda perdona tildes, diéresis y puntuación.
   //
   // Sin esto, escribir "leon" no encontraba "León", ni "mucrovision" a
@@ -4119,86 +4868,18 @@ void main() {
     for (const [categoria, n] of Object.entries(stats)) ponerCifra('home-highlights-tags', categoria, n, true);
 
     const performDOMUpdates = () => {
-      // 2. Paginate filtered dataset
-      const totalPages = Math.ceil(filtered.length / PAGE_SIZE) || 1;
-      if (currentPage > totalPages) currentPage = totalPages;
-      if (currentPage < 1) currentPage = 1;
-      
       // Galería y Lista comparten SIEMPRE la misma secuencia (`filtered`): la
       // de la sesión mientras no se ordene nada, o la columna elegida en Lista
-      // en cuanto se ordene. Filtrar/buscar solo oculta, nunca reordena — antes
-      // la Lista saltaba a orden aleatorio en cuanto había una búsqueda activa
-      // y volvía a cronológico al borrarla.
-      const paginated = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
-
-      // La galería va por libre (D-015): ignora la paginación (scroll
-      // infinito por lotes). Su orden es aleatorio estable por sesión —
+      // en cuanto se ordene. Filtrar/buscar solo oculta, nunca reordena.
+      // La galería crece por lotes al hacer scroll (D-015). Su orden es aleatorio estable por sesión —
       // EXCEPTO si el visitante ha elegido explícitamente un orden en Lista
       // (currentSortCol), en cuyo caso la Galería adopta ese mismo orden
       // (y los mismos filtros, ya aplicados en `filtered` por igual para
-      // ambas vistas) en vez del aleatorio. `paginated` sigue siendo el
-      // corte de la lista.
-      galleryOrderedCache = [...filtered];
+      // ambas vistas) en vez del aleatorio.
+      const enSitio = secuenciaEnSitio();   // D-395: todos, y los años solo apagan
+      galleryOrderedCache = enSitio ? enSitio.items : [...filtered];
       if (galleryVisibleCount < PAGE_SIZE) galleryVisibleCount = PAGE_SIZE;
       const galleryShown = galleryOrderedCache.slice(0, galleryVisibleCount);
-
-      // Update pagination UI controls across desktop and mobile containers
-      document.querySelectorAll('.pagination-controls-container').forEach(pagControls => {
-        const pagNumbers = pagControls.querySelector('.pagination-numbers');
-        const btnPrev = pagControls.querySelector('.btn-prev-page');
-        const btnNext = pagControls.querySelector('.btn-next-page');
-
-        if (pagNumbers) {
-          pagNumbers.innerHTML = '';
-          for (let p = 1; p <= totalPages; p++) {
-            const btn = document.createElement('button');
-            // «Pagination Number V2» de Figma (1780:138199, D-374): Body Medium,
-            // ya sin la romana. Colores de D-361: reposo Text/Subtle; hover
-            // Text/Red/Hover con subrayado; activa Text/Red con subrayado. El subrayado es una línea de 1px
-            // del ancho del número, Border/Red, al pie de su línea de texto.
-            const raya = (siempre) => `<span class="absolute left-0 right-0 bottom-0 h-px bg-mel-border-red ${siempre ? '' : 'hidden group-hover:block'}"></span>`;
-            if (p === currentPage) {
-              btn.className = "relative shrink-0 w-8 h-8 flex items-center justify-center bg-transparent border-none cursor-pointer typo-body-medium text-mel-text-red";
-              btn.innerHTML = `<span class="relative">${p}${raya(true)}</span>`;
-            } else {
-              btn.className = "group relative shrink-0 w-8 h-8 flex items-center justify-center bg-transparent border-none cursor-pointer typo-body-medium text-mel-text-subtle hover:text-mel-text-red-hover transition-colors duration-200";
-              btn.innerHTML = `<span class="relative">${p}${raya(false)}</span>`;
-              btn.addEventListener('click', () => {
-                handlePaginationNav(p);
-              });
-            }
-            pagNumbers.appendChild(btn);
-          }
-        }
-        
-        if (btnPrev) {
-          if (currentPage === 1) {
-            btnPrev.setAttribute('disabled', 'true');
-          } else {
-            btnPrev.removeAttribute('disabled');
-          }
-          if (!btnPrev._hasListener) {
-            btnPrev._hasListener = true;
-            btnPrev.addEventListener('click', () => {
-              if (currentPage > 1) handlePaginationNav(currentPage - 1);
-            });
-          }
-        }
-        
-        if (btnNext) {
-          if (currentPage === totalPages) {
-            btnNext.setAttribute('disabled', 'true');
-          } else {
-            btnNext.removeAttribute('disabled');
-          }
-          if (!btnNext._hasListener) {
-            btnNext._hasListener = true;
-            btnNext.addEventListener('click', () => {
-              if (currentPage < totalPages) handlePaginationNav(currentPage + 1);
-            });
-          }
-        }
-      });
 
       // 3. Populate Gallery Grid View
       const gridContainer = document.getElementById('gallery-grid');
@@ -4219,6 +4900,7 @@ void main() {
         filtered.length === 0 && !archives.some(item => coincideConLaBusqueda(item, consulta)));
 
       if (filtered.length === 0) {
+        if (gridContainer?.classList.contains('en-sitio')) vaciarSitio();
         if (gridContainer) gridContainer.innerHTML = '';
         if (viewsEmptyState) {
           viewsEmptyState.classList.remove('hidden');
@@ -4273,7 +4955,10 @@ void main() {
         const targetIds = galleryShown.map(x => x.idMel);
         const ssrMatchesTarget = ssrIds.length === targetIds.length
           && ssrIds.every((id, i) => id === targetIds[i]);
-        if (isFirstDOMUpdate && gridContainer.children.length > 0 && ssrMatchesTarget) {
+        if (!enSitio) salirDeSitio(gridContainer);
+        if (enSitio) {
+          // De la rejilla se encarga `aplicarSitio()`, más abajo.
+        } else if (isFirstDOMUpdate && gridContainer.children.length > 0 && ssrMatchesTarget) {
           gridContainer.querySelectorAll('img').forEach(img => {
             if (img.complete) measureFlyerImg(img);
           });
@@ -4462,9 +5147,9 @@ void main() {
         // cartel se midió antes reclaman aquí su altura, sin esperar al onload.
         // Si esto se hace después, la foto sale de una cuadrícula de placeholders
         // y la animación anima el sitio equivocado.
-        ponerPosturas(gridContainer, !!(rectsViejosGaleria && rectsViejosGaleria.size),
+        if (!enSitio) ponerPosturas(gridContainer, !!(rectsViejosGaleria && rectsViejosGaleria.size),
           gridContainer.classList.contains('apilada') ? (animacionOrdenLenta ? duracionOrden : FLIP_DUR) : 0);
-        dimensionarConocidas(gridContainer);
+        if (!enSitio) dimensionarConocidas(gridContainer);
         // El vuelo del arrastre (D-251): con el layout ya asentado, cada
         // superviviente viaja de su posición visual capturada a la nueva y
         // las entrantes funden. Solo hay rects si esto vino de un arrastre.
@@ -4477,6 +5162,7 @@ void main() {
             animacionOrdenLenta ? ORDEN_ANIM_EASE : FLIP_EASE
           );
         }
+        if (enSitio) aplicarSitio(gridContainer, enSitio);
         // Ordenando desde el botón, el scroll vuelve arriba. Ya NO se renombran
         // las tarjetas por hueco aquí (D-255): eso era coreografía de la view
         // transition por huecos, y en el camino FLIP habría dejado los
@@ -4492,389 +5178,8 @@ void main() {
       }
       isFirstDOMUpdate = false;
 
-      // 4. Populate List view (matching the paginated dataset of size 32)
-      const listBody = document.getElementById('list-table-body');
-      const listTable = listBody ? listBody.closest('table') : null;
-      if (listBody) {
-        // FLIP reorder animation: record each row's current position (keyed
-        // by event id) before wiping the table, so we can slide rows from
-        // their old spot to their new one after rebuilding. This uses plain
-        // `transform`, not view-transition-name, specifically so it stays
-        // contained by the table's own overflow clipping instead of
-        // escaping it via the browser's top layer (see the NOTE below on
-        // why rows don't carry a view-transition-name).
-        const listViewEl = document.getElementById('view-lista');
-        const isListVisible = listViewEl && !listViewEl.classList.contains('hidden');
-        // Se apuntan las posiciones de las filas de la TABLA y también las de
-        // las TARJETAS de móvil. Antes solo se miraba la tabla, así que por
-        // debajo de 440px —donde la lista son tarjetas y donde vive el botón de
-        // ordenación— no se animaba absolutamente nada: no es que la animación
-        // se viera poco, es que no existía.
-        const tarjetasLista = document.getElementById('list-mobile-cards-items')
-          || document.getElementById('list-mobile-cards');
-        // OJO con este mapa (D-252, el "siempre bajan" que veía el
-        // propietario): la tabla y las tarjetas móviles comparten los MISMOS
-        // idMel y vuelcan aquí juntas — y el contenedor oculto (tabla en
-        // móvil, tarjetas en escritorio) devolvía rects de tamaño CERO que
-        // machacaban los buenos según el orden de captura. Un delta contra
-        // (0,0) hacía que TODA fila pareciera venir de arriba y bajara,
-        // quitaras los años que quitaras. Sin caja no hay posición: se salta.
-        // Y en RELATIVO a su contenedor, como la galería: un recorte de
-        // scroll no debe colarse en los deltas como movimiento de filas.
-        const oldRowRects = new Map();
-        const capturarFilas = (cont) => {
-          if (!cont) return;
-          const base = cont.getBoundingClientRect();
-          Array.from(cont.children).forEach(fila => {
-            if (!fila.dataset || !fila.dataset.id) return;
-            const r = fila.getBoundingClientRect();
-            if (!r.height) return;
-            oldRowRects.set(fila.dataset.id, { top: r.top - base.top, left: r.left - base.left, width: r.width, height: r.height });
-          });
-        };
-        if (isListVisible) {
-          capturarFilas(listBody);
-          capturarFilas(tarjetasLista);
-          vuelosLista.forEach((a) => a.cancel());
-          vuelosLista = [];
-        }
-        // Para el movimiento de las que se van y llegan (D-324): el sitio de
-        // cada evento en el orden nuevo, la página que se va a ver y el compás.
-        const posNuevaLista = new Map(filtered.map((x, i) => [x.idMel, i]));
-        const inicioPagina = (currentPage - 1) * PAGE_SIZE;
-        const finPagina = inicioPagina + PAGE_SIZE;
-        const durLista = animacionOrdenLenta ? duracionOrden : cambioDePagina ? PAGINA_DUR : FLIP_DUR;
-        const easeLista = animacionOrdenLenta ? ORDEN_EASE_LLEGAN : FLIP_EASE;
-        const easeSeVan = animacionOrdenLenta ? ORDEN_EASE_SE_VAN : FLIP_EASE;
-        // Dos movimientos según lo que haya pasado (D-334): si es el MISMO
-        // conjunto de eventos en otro orden (ordenar, pasar de página), cada
-        // fila viaja de su sitio viejo al nuevo (D-362); si el conjunto ha cambiado (buscar, mover los años),
-        // las que se van se meten por debajo de la de encima y las que llegan
-        // salen de debajo de ella.
-        const mismoConjunto = !!ordenListaPrevio && ordenListaPrevio.pos.size === posNuevaLista.size
-          && [...posNuevaLista.keys()].every((id) => ordenListaPrevio.pos.has(id));
-        const salidaDe = (id) => (mismoConjunto ? posNuevaLista.get(id) : undefined);
-        const entradaDe = (id) => (mismoConjunto ? ordenListaPrevio.pos.get(id) : undefined);
-        const inicioPrevio = ordenListaPrevio ? ordenListaPrevio.inicio : 0;
-
-        // Al ordenar o pasar de página se vuelve arriba, y se hace AQUÍ: después
-        // de apuntar las posiciones viejas y antes de medir las nuevas. Lo que
-        // sube el scroll se descuenta de las viejas, así que cada fila arranca
-        // del punto de la pantalla donde se la estaba viendo. Hecho después del
-        // pintado (como estaba al pasar de página), lo que se animaba quedaba
-        // fuera de la vista y solo se veía un corte (D-362).
-        if (animacionOrdenLenta || cambioDePagina) {
-          let subido = 0;
-          ['list-table-wrapper', 'list-mobile-cards'].forEach((id) => {
-            const sc = document.getElementById(id);
-            if (!sc || !sc.scrollTop) return;
-            subido += sc.scrollTop;
-            sc.scrollTop = 0;
-          });
-          oldRowRects.forEach((r) => { r.top -= subido; });
-        }
-        cambioDePagina = false;
-
-        // El FLIP se reproduce por separado para la tabla y para las tarjetas de
-        // móvil, y cada uno JUSTO DESPUÉS de que su contenedor se haya
-        // reconstruido. Estuvo escrito de un tirón para los dos, ejecutándose
-        // donde se rehace la tabla — que es ANTES de que se rehagan las tarjetas
-        // (más abajo, `mobileListItems.innerHTML = ''`). Así que en móvil medía y
-        // animaba los nodos VIEJOS, que treinta líneas después se tiraban a la
-        // basura. Los transforms se aplicaban de verdad; simplemente no llegaban
-        // vivos al siguiente fotograma. Si vuelves a juntar las dos llamadas,
-        // vuelve el bug.
-        const reproducirFlip = (nodos) => {
-          const toPlay = [];
-          const aEntrar = [];
-          const scrollerLista = nodos.length ? nodos[0].closest('#list-table-wrapper, #list-mobile-cards') : null;
-          // Misma referencia que la captura: relativa al contenedor (D-252).
-          const baseNueva = nodos.length && nodos[0].parentElement
-            ? nodos[0].parentElement.getBoundingClientRect() : { top: 0 };
-          nodos.forEach((el) => {
-            if (!el.dataset || !el.dataset.id) return;
-            const oldRect = oldRowRects.get(el.dataset.id);
-            if (oldRect) {
-              const deltaY = oldRect.top - (el.getBoundingClientRect().top - baseNueva.top);
-              if (Math.abs(deltaY) > 1) {
-                toPlay.push([el, deltaY]);
-              }
-            } else if (oldRowRects.size > 0) {
-              // Solo se tratan como "nuevas" cuando hay un render anterior con
-              // el que comparar; si no, el primer pintado de la lista repetiría
-              // la entrada de todas las filas sin motivo. La entrada es el
-              // ESPEJO de la despedida (despliegue + fundido, D-255) — antes
-              // era la clase `list-row-intro`, un fundido corto que al lado
-              // del pliegue de salida se leía "del tirón".
-              aEntrar.push(el);
-            }
-          });
-
-          // Las que llegan entran deslizándose: desde su sitio viejo al ordenar
-          // o pasar de página, desde debajo de la de encima al buscar (D-334, D-362).
-          if (aEntrar.length > 0) {
-            meterLlegadas(aEntrar.map((el) => ({ fila: el, i: entradaDe(el.dataset.id) })), scrollerLista, durLista, easeLista, oldRowRects, inicioPrevio);
-          }
-
-          if (listaSinMovimiento()) return;
-          // Viniendo del botón de ordenación o de una cabecera se alarga, igual
-          // que en la galería: allí el movimiento ES el contenido.
-          toPlay.forEach(([el, dy]) => {
-            vuelosLista.push(el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: durLista, easing: easeLista }));
-          });
-        };
-
-        // Reconciliación por idMel en vez de `innerHTML = ''` (D-249, mismo
-        // motivo que la galería: una <img> recreada llega sin descodificar a
-        // la foto de la transición — miniaturas en blanco en Chrome móvil).
-        // Las filas no llevan listeners propios (la tabla delega en
-        // document, ver el registro más abajo), así que mover un <tr> es
-        // gratis. El FLIP no se entera: sus rectángulos viejos se capturaron
-        // antes de llegar aquí y compara por id.
-        const filasVivas = new Map();
-        Array.from(listBody.children).forEach(tr => {
-          if (tr.dataset && tr.dataset.id) filasVivas.set(tr.dataset.id, tr);
-        });
-        const filasConservadas = new Set();
-
-        if (paginated.length > 0) {
-          listTable.style.height = '';
-          // Colocación solo-si-hace-falta, como en la galería (D-254): mover
-          // filas que ya están en su sitio repinta sus miniaturas gratis.
-          // Los ESTORBOS (moribundas de esta pasada o de una anterior, aún
-          // plegándose) se saltan al buscar el siguiente (D-256): sin esto,
-          // cada fila viva se insertaba DELANTE de una moribunda de arriba y
-          // la iba empujando al fondo de la tabla — la moribunda acababa
-          // colapsando en el sitio equivocado o fuera de la vista, que es
-          // exactamente "las de arriba desaparecen sin animación" que veía
-          // el propietario, mientras las del final (sin nada que las
-          // empujara) se plegaban de maravilla.
-          const idsPaginados = new Set(paginated.map(x => x.idMel));
-          const esEstorboFila = n => !n.dataset || !n.dataset.id || !idsPaginados.has(n.dataset.id);
-          let cursorFila = null;
-          const colocarFila = (nodo) => {
-            let siguiente = cursorFila ? cursorFila.nextSibling : listBody.firstChild;
-            while (siguiente && siguiente !== nodo && esEstorboFila(siguiente)) siguiente = siguiente.nextSibling;
-            if (siguiente !== nodo) listBody.insertBefore(nodo, siguiente);
-            cursorFila = nodo;
-          };
-          paginated.forEach(item => {
-            const filaViva = filasVivas.get(item.idMel);
-            if (filaViva) {
-              filasConservadas.add(item.idMel);
-              // Mover un nodo reinicia sus animaciones CSS: si conserva la
-              // clase de entrada de cuando fue nueva, el parpadeo se repetiría.
-              filaViva.classList.remove('list-row-intro');
-              colocarFila(filaViva);
-              return;
-            }
-            const tr = document.createElement('tr');
-            tr.className = 'hover:bg-mel-surface-mid transition-colors';
-            tr.dataset.id = item.idMel;
-            
-            // Format date nicely to DD/MM/YYYY
-            const formattedDate = formatFechaDMY(item.fecha);
-
-            // Get first image for preview thumbnail via extractDriveImage
-            let firstImg = '';
-            if (item.carruselItems && item.carruselItems.length > 0) {
-              firstImg = extractDriveImage(item.carruselItems[0].urlDrive, ANCHO_MINIATURA);
-            }
-
-            tr.innerHTML = `
-              <td class="border-l border-r border-mel-border-default bg-mel-surface-close p-2 min-w-[136px]">
-                <div class="flex gap-[12px] h-[48px] items-center min-w-0">
-                  <div class="bg-mel-surface-mid w-[40px] h-full overflow-clip flex items-center justify-center shrink-0">
-                    ${firstImg ? `<img alt="" class="list-img-link object-contain w-full h-full cursor-pointer hover:brightness-110 transition-all duration-200" data-id="${item.idMel}" src="${firstImg}" loading="lazy" decoding="async" referrerpolicy="no-referrer" />` : ''}
-                  </div>
-                  <!-- La caja que se recorta y se mide (\`marquee-cell\`) lleva SOLO el
-                       texto (D-371). Llevaba también una flecha, que la medición contaba
-                       como sitio para el texto: los títulos que se pasaban por menos de
-                       20 px se cortaban sin deslizarse. La flecha se quitó (D-371). -->
-                  <span class="typo-body-bold text-mel-text-subtle hover:text-mel-text-red-hover active:text-mel-text-subtle transition-colors duration-200 cursor-pointer event-title-link flex-1 min-w-0" data-id="${item.idMel}">
-                    <span class="marquee-cell min-w-0"><span class="marquee-inner">${escHtml(item.evento)}<span class="table-link-underline"></span></span></span>
-                  </span>
-                </div>
-              </td>
-              <!-- Sin marquee ni elipsis: la fecha es el dato de referencia de
-                   la fila y tiene que leerse SIEMPRE entera. Su columna está
-                   dimensionada para que quepa (ver el colgroup). -->
-              <td class="border-l border-r border-mel-border-default bg-mel-surface-close px-4 py-2 typo-body-medium text-mel-text-soft-brown whitespace-nowrap">
-                ${escHtml(formattedDate)}
-              </td>
-              <td class="border-l border-r border-mel-border-default bg-mel-surface-close px-4 py-2 typo-body-medium text-mel-text-subtle marquee-cell min-w-[136px]">
-                ${(() => { const sd = celdaSinDato(item.lugar); return sd
-                  ? `<a href="${AYUDA_HREF}" class="marquee-inner search-cell-link cell-ayuda">${AYUDA_TEXTO}<span class="table-link-underline"></span></a>`
-                  : !parseCoords(item.coordenadas)
-                  // Sin pin no hay a dónde llevar (D-355): «Streaming», o una
-                  // «Localización Secreta» sin dirección, van como texto.
-                  ? `<span class="marquee-inner">${escHtml(item.lugar)}</span>`
-                  : `<span class="marquee-inner search-cell-link location-cell-link" data-location="${escHtml(item.lugar)}">${escHtml(item.lugar)}<span class="table-link-underline"></span></span>`; })()}
-              </td>
-              <td class="border-l border-r border-mel-border-default bg-mel-surface-close px-4 py-2 typo-body-medium text-mel-text-subtle marquee-cell min-w-[136px]">
-                ${(() => { const sd = celdaSinDato(item.localidad); return sd
-                  ? `<a href="${AYUDA_HREF}" class="marquee-inner search-cell-link cell-ayuda">${AYUDA_TEXTO}<span class="table-link-underline"></span></a>`
-                  : `<span class="marquee-inner search-cell-link" data-search="${escHtml(item.localidad)}">${escHtml(item.localidad)}<span class="table-link-underline"></span></span>`; })()}
-              </td>
-              <td class="border-l border-r border-mel-border-default bg-mel-surface-close px-4 py-2 typo-body-medium text-mel-text-subtle marquee-cell min-w-[136px]">
-                ${celdaPromotores(item.organiza)}
-              </td>
-              <td class="border-l border-r border-mel-border-default bg-mel-surface-close px-4 py-2 typo-body-medium text-mel-text-subtle marquee-cell min-w-[136px]">
-                ${(() => { const sd = celdaSinDato(item.disenador); return sd
-                  ? `<a href="${AYUDA_HREF}" class="marquee-inner search-cell-link cell-ayuda">${AYUDA_TEXTO}<span class="table-link-underline"></span></a>`
-                  : `<span class="marquee-inner search-cell-link" data-search="${escHtml(item.disenador)}">${escHtml(item.disenador)}<span class="table-link-underline"></span></span>`; })()}
-              </td>
-            `;
-            colocarFila(tr);
-          });
-          // Fuera las filas que ya no están en la página del resultado — con
-          // la MISMA despedida que las tarjetas móviles (D-255): pliegue +
-          // fundido a la vez, y las vecinas se deslizan solas por el reflujo
-          // del colapso. Pierden el data-id durante la agonía, como en
-          // móvil, para que pasadas siguientes no las resuciten; el
-          // reproducirFlip de abajo tampoco las ve. (El primer intento aquí
-          // fue fundido → vuelo en dos tiempos, D-254; el propietario pidió
-          // igualarlo al continuo del móvil.)
-          // Las que se van, deslizándose en bloque por el borde hacia su sitio
-          // nuevo (D-324).
-          const scrollerTabla = document.getElementById('list-table-wrapper');
-          const fantasmasTabla = [];
-          // `encima`: la última fila que se queda, en el orden VIEJO, por
-          // encima de cada una que se va. Debajo de ella se mete (D-334).
-          let encimaTabla = null;
-          filasVivas.forEach((tr, id) => {
-            if (filasConservadas.has(id)) { encimaTabla = tr; return; }
-            delete tr.dataset.id;
-            const f = hacerFantasmaFila(tr, oldRowRects.get(id), scrollerTabla);
-            if (f) fantasmasTabla.push({ fila: f, i: salidaDe(id), borde: encimaTabla ? encimaTabla.getBoundingClientRect().bottom : null });
-          });
-          sacarFantasmas(fantasmasTabla, scrollerTabla, durLista, easeSeVan, inicioPagina);
-
-          // FLIP "play" step: rows that existed before (matched by id) get
-          // slid from their old position to the new one; rows that are
-          // genuinely new to the visible page (revealed by a search/sort/
-          // filter change) get a small fade-in instead, since they have no
-          // "old" position to animate from.
-          if (isListVisible) reproducirFlip(Array.from(listBody.children));
-
-
-          // Setup marquee overflow detection. Force a synchronous layout
-          // flush first — without it, cell.clientWidth below can read a
-          // stale value (observed as 0) from before these rows existed,
-          // making scrollWidth > clientWidth true for every cell regardless
-          // of whether its text actually overflows, which is what made even
-          // short values like a date or "desconocido" get the hover-scroll
-          // treatment.
-          void listBody.offsetHeight;
-          medirMarquee(listBody);
-        } else {
-          // Sin resultados no hay reconciliación: se vacía, como hacía el
-          // `innerHTML = ''` de antes.
-          filasVivas.forEach(tr => tr.remove());
-        }
-
-        // Móvil: mismo dataset paginado, tarjetas EventCardList compactas
-        // (Figma 439:142691) en vez de la tabla ancha de escritorio.
-        const mobileListContainer = document.getElementById('list-mobile-cards');
-        const mobileListItems = document.getElementById('list-mobile-cards-items') || mobileListContainer;
-        if (mobileListItems && paginated.length > 0) {
-          // Reconciliación por idMel, como la tabla y la galería (D-249). Las
-          // tarjetas reutilizadas conservan su <img> descodificada y sus
-          // listeners. El divisor ya no se decide al construir (una tarjeta
-          // que era la última puede dejar de serlo al reordenar): todas nacen
-          // con él y aquí se le conmuta `hidden` según la posición.
-          const tarjetasVivas = new Map();
-          Array.from(mobileListItems.children).forEach(f => {
-            if (f.dataset && f.dataset.id) tarjetasVivas.set(f.dataset.id, f);
-          });
-          const tarjetasConservadas = new Set();
-          // Colocación solo-si-hace-falta, como en galería y tabla (D-254),
-          // saltando estorbos (moribundas plegándose) — el mismo empujón al
-          // fondo que en la tabla, ver colocarFila (D-256).
-          const idsPaginadosM = new Set(paginated.map(x => x.idMel));
-          const esEstorboTarjeta = n => !n.dataset || !n.dataset.id || !idsPaginadosM.has(n.dataset.id);
-          let cursorTarjeta = null;
-          const colocarTarjeta = (nodo) => {
-            let siguiente = cursorTarjeta ? cursorTarjeta.nextSibling : mobileListItems.firstChild;
-            while (siguiente && siguiente !== nodo && esEstorboTarjeta(siguiente)) siguiente = siguiente.nextSibling;
-            if (siguiente !== nodo) mobileListItems.insertBefore(nodo, siguiente);
-            cursorTarjeta = nodo;
-          };
-          paginated.forEach((item, idx) => {
-            let row = tarjetasVivas.get(item.idMel);
-            if (row) {
-              tarjetasConservadas.add(item.idMel);
-              // Misma limpieza que en la tabla: mover reinicia animaciones.
-              row.classList.remove('list-row-intro');
-              colocarTarjeta(row);
-            } else {
-              row = buildEventCardList(item, {
-                showDivider: true,
-                extraClass: 'mobile-event-card-list',
-              });
-              row.dataset.id = item.idMel;
-              // `pointerenter` no existe en un móvil: no hay puntero que entre en nada,
-              // se toca y ya. La precarga solo llegaba a escritorio, y por eso allí la
-              // ficha aparecía al instante y en el teléfono se notaba la espera.
-              // `touchstart` ocurre al posar el dedo, unos cientos de milisegundos
-              // antes de que se suelte: justo el margen que hace falta para adelantarla.
-              ['pointerenter', 'touchstart'].forEach((evento) => row.addEventListener(evento, () => {
-                prefetchEventUrl(item.idMel, { search: searchQuery });
-              }, { passive: true }));
-              // Sin oyente de clic propio (D-299): el delegado de la Lista
-              // (`_melListClickHandlerBound`, más abajo) ya abre la ficha de
-              // cualquier fila de `#list-mobile-cards`. Con los dos, cada toque
-              // navegaba DOS veces seguidas: la segunda cancelaba la primera
-              // (y su transición) y volvía a pedir la ficha.
-              colocarTarjeta(row);
-            }
-            const divisor = row.querySelector('.border-b.border-mel-border-default');
-            if (divisor) divisor.classList.toggle('hidden', idx === paginated.length - 1);
-          });
-          const scrollerTarjetas = document.getElementById('list-mobile-cards');
-          const fantasmasTarjetas = [];
-          let encimaTarjeta = null;   // como en la tabla (D-334)
-          tarjetasVivas.forEach((f, id) => {
-            if (tarjetasConservadas.has(id)) { encimaTarjeta = f; return; }
-            // Despedida (D-324, antes un plegado con fundido, D-253/D-255).
-            // Pierde el data-id durante la salida para que ni la
-            // reconciliación ni el FLIP de pasadas siguientes la confundan
-            // con una fila viva; si su año vuelve antes de tiempo, se
-            // construye una fresca y listo.
-            delete f.dataset.id;
-            const g = hacerFantasmaFila(f, oldRowRects.get(id), scrollerTarjetas);
-            if (g) fantasmasTarjetas.push({ fila: g, i: salidaDe(id), borde: encimaTarjeta ? encimaTarjeta.getBoundingClientRect().bottom : null });
-          });
-          // Las que se van, deslizándose en bloque por el borde (D-324).
-          sacarFantasmas(fantasmasTarjetas, scrollerTarjetas, durLista, easeSeVan, inicioPagina);
-          // Aquí, y no arriba con la tabla: hasta esta línea las tarjetas nuevas
-          // no existían.
-          if (isListVisible) reproducirFlip(Array.from(mobileListItems.children));
-          // El orden y la página que se acaban de pintar: la próxima pasada
-          // sabrá por qué borde entra cada fila nueva (D-324).
-          ordenListaPrevio = { pos: posNuevaLista, inicio: inicioPagina };
-        }
-      }
-
-      // Pagination only makes sense with more than one page — otherwise, on
-      // a short result set, it used to float below an empty gap since the
-      // table/grid don't stretch to reach it. Hiding it here (on top of
-      // switchView()'s own view-based show/hide) covers that. Desde D-015 la
-      // galería pagina por scroll infinito: el módulo es solo de la lista.
-      const listViewCheck = document.getElementById('view-lista');
-      const isListActive = listViewCheck && !listViewCheck.classList.contains('hidden');
-      // Tres estados, no dos: fuera de Lista desaparece del todo (display:none,
-      // si no ocuparía sitio en Galería/Mapa); dentro de Lista pero con una sola
-      // página se vuelve INVISIBLE en vez de desaparecer, conservando su altura
-      // — así el final de la tabla siempre cae a la misma distancia del borde y
-      // se lee como "aquí se acaba", en vez de terminar a ras y parecer cortada.
-      const hayUnaSolaPagina = isListActive && !(totalPages > 1 && filtered.length > 0);
-      document.querySelectorAll('.pagination-controls-container').forEach(pagControls => {
-        pagControls.classList.toggle('hidden', !isListActive);
-        pagControls.classList.toggle('flex', isListActive);
-        pagControls.classList.toggle('invisible', hayUnaSolaPagina);
-        pagControls.classList.toggle('pointer-events-none', hayUnaSolaPagina);
-      });
+      // 4. Lista: solo las filas cercanas a la vista (`pintarLista`)
+      pintarLista();
 
       updateMapMarkers(shouldFitBounds);
 
@@ -4921,36 +5226,6 @@ void main() {
     animacionOrdenLenta = false;
   }
 
-  function handlePaginationNav(newPage) {
-    currentPage = newPage;
-    cambioDePagina = true;   // sube al principio y mueve las filas en el mismo gesto (D-362)
-    syncState();
-    filterArchives();
-
-    // Smooth scroll page view up to content area
-    const cv = document.getElementById('content-views');
-    if (cv) cv.scrollIntoView({ behavior: 'smooth' });
-  }
-
-  // Pagination click handlers — called from initHomePage()
-  function bindPaginationEvents() {
-    if (btnPrevPage) {
-      btnPrevPage.addEventListener('click', () => {
-        if (currentPage > 1) {
-          handlePaginationNav(currentPage - 1);
-        }
-      });
-    }
-
-    if (btnNextPage) {
-      btnNextPage.addEventListener('click', () => {
-        if (currentPage < totalPages) {
-          handlePaginationNav(currentPage + 1);
-        }
-      });
-    }
-  }
-
   // View Switcher logic
   let viewBtns, viewPanels, activeIndicator;
   let googleMap     = _s.googleMap;
@@ -4994,12 +5269,10 @@ void main() {
           requestAnimationFrame(() => requestAnimationFrame(() => { activeIndicator.style.transition = ''; }));
         }
       }
-      if (viewName === 'galería') {
-        activeIndicator.style.transform = 'translate3d(0, 0, 0)';
-      } else if (viewName === 'mapa') {
-        activeIndicator.style.transform = 'translate3d(100%, 0, 0)';
-      } else if (viewName === 'lista') {
-        activeIndicator.style.transform = 'translate3d(200%, 0, 0)';
+      // La ventana de la pieza activa (ToggleSelector): qué tercio se ve.
+      const tercio = ['galería', 'mapa', 'lista'].indexOf(viewName);
+      if (tercio >= 0) {
+        activeIndicator.style.setProperty('--tercio', tercio);
       }
     }
 
@@ -5015,26 +5288,6 @@ void main() {
       } else {
         btn.classList.remove('toggle-btn-active');
         btn.classList.add('toggle-btn-inactive');
-      }
-
-      const span = btn.querySelector('span');
-      if (span) {
-        // El peso lo pone la clase del DS, no `font-bold`/`font-medium`:
-        // `typo-body-bold` es 700 y `typo-body-medium` 500, y las dos son 17/26 con el
-        // mismo interletrado, así que solo cambia el grosor.
-        //
-        // Ojo con volver a las utilidades: mientras el marcado SSR llevaba la
-        // clase `typo-*` y esto intercambiaba `font-bold`/`font-medium`, GANABA
-        // LA CLASE. Resultado: la pestaña que se apagaba se quedaba en negrita y
-        // la que se encendía no engordaba — exactamente al revés. Las dos cosas
-        // tienen que hablar el mismo idioma (ver ToggleButton.astro).
-        if (isActive) {
-          span.classList.add('typo-body-bold', 'text-mel-text-on-tinted');
-          span.classList.remove('typo-body-medium', 'text-mel-text-subtle');
-        } else {
-          span.classList.remove('typo-body-bold', 'text-mel-text-on-tinted');
-          span.classList.add('typo-body-medium', 'text-mel-text-subtle');
-        }
       }
     });
 
@@ -5079,20 +5332,9 @@ void main() {
     // panel ya estaba visible al construirse). Se remide al mostrarla, en el
     // fotograma siguiente para que el navegador ya le haya dado caja.
     if (viewName === 'lista') {
+      montarLista();   // oculta no se pinta: aquí nacen sus filas
       requestAnimationFrame(() => medirMarquee(document.getElementById('list-table-body')));
     }
-
-    // Solo la lista pagina (la galería usa scroll infinito desde D-015).
-    const totalPages = Math.ceil(filtered.length / PAGE_SIZE) || 1;
-    document.querySelectorAll('.pagination-controls-container').forEach(pagControls => {
-      if (viewName === 'lista' && filtered.length > 0 && totalPages > 1) {
-        pagControls.classList.remove('hidden');
-        pagControls.classList.add('flex');
-      } else {
-        pagControls.classList.add('hidden');
-        pagControls.classList.remove('flex');
-      }
-    });
 
     // Initialize or refresh Google map on switch to 'mapa'. On a soft (Astro
     // SPA) navigation away from and back to this page, mapInitialized/googleMap
@@ -7134,6 +7376,7 @@ void main() {
     // ajustar cada tramo (public/ajustes-apilada.js) y `?ajustes=0` lo cierra.
     { const q = new URLSearchParams(location.search);
       if (q.get('galeria')) sessionStorage.setItem('mel-galeria', q.get('galeria'));
+      if (q.get('filtro')) sessionStorage.setItem('mel-filtro', q.get('filtro'));
       if (q.has('ajustes')) sessionStorage.setItem('mel-ajustes', q.get('ajustes') === '0' ? '' : '1');
       const rejilla = document.getElementById('gallery-grid');
       // Con «reducir movimiento», la galería normal: girar y apartar carteles
@@ -7149,6 +7392,7 @@ void main() {
         const cards = rejilla.querySelectorAll('.gallery-item');
         const w = cards[0]?.clientWidth;
         if (w) cards.forEach(c => sizeGalleryCard(c, w));
+        replanificarSitio();
       };
       if (rejilla && !apilar && window.__melHuecoY !== undefined) medir();
       if (apilar && !rejilla.classList.contains('apilada')) {
@@ -7394,7 +7638,6 @@ void main() {
     maxYear            = _s.maxYear;
     searchQuery        = _s.searchQuery;
     activeSidePanelKey = _s.activeSidePanelKey;
-    currentPage        = _s.currentPage;
     currentSortCol     = _s.currentSortCol;
     currentSortDir     = _s.currentSortDir;
     ABSOLUTE_MIN_YEAR  = _s.ABSOLUTE_MIN_YEAR;
@@ -7417,9 +7660,6 @@ void main() {
     maxVal     = maxHandle ? maxHandle.querySelector('span') : null;
     activeFill = document.getElementById('slider-active-fill');
 
-    btnPrevPage      = document.getElementById('btn-prev-page');
-    btnNextPage      = document.getElementById('btn-next-page');
-    paginationNumbers = document.getElementById('pagination-numbers');
 
     viewBtns      = document.querySelectorAll('.toggle-btn');
     viewPanels    = document.querySelectorAll('.view-panel');
@@ -7506,14 +7746,17 @@ void main() {
     if (envoltorioTabla && typeof ResizeObserver !== 'undefined') {
       if (observadorTabla) observadorTabla.disconnect();
       observadorTabla = new ResizeObserver(() => {
+        montarLista();
         medirMarquee(document.getElementById('list-table-body'));
       });
       observadorTabla.observe(envoltorioTabla);
+      const tarjetas = document.getElementById('list-mobile-cards');
+      if (tarjetas) observadorTabla.observe(tarjetas);
     }
 
     // Bind all event listeners
     bindSliderEvents();
-    bindPaginationEvents();
+    vigilarLista();
 
     // Listen for view switcher from menu items
     window.addEventListener('mel-switch-view', (e) => {
@@ -8133,7 +8376,6 @@ void main() {
     guardarSecuenciaDeLaSesion();
     currentSortCol = null;
     currentSortDir = 'asc';
-    currentPage = 1;
     galleryVisibleCount = PAGE_SIZE;
     try {
       sessionStorage.removeItem('mel-sort-state');
@@ -8277,7 +8519,7 @@ void main() {
     const vista = document.querySelector('.view-panel:not(.hidden)')?.id?.replace('view-', '');
     const vacio = document.getElementById('views-empty-state');
     const hayVacio = vacio && !vacio.classList.contains('hidden');
-    boton.dataset.visible = ((vista === 'galería' || vista === 'lista') && !hayVacio && filtered.length > 1) ? 'true' : 'false';
+    boton.dataset.visible = (!usaSitio() && (vista === 'galería' || vista === 'lista') && !hayVacio && filtered.length > 1) ? 'true' : 'false';
     // Y si el estado vacío aparece con un whisper todavía en pantalla, se retira:
     // anunciar un orden sobre "Sin resultados" no dice nada. Pasa buscando
     // deprisa, antes de que el de contexto haya terminado sus 3 segundos.
@@ -8395,7 +8637,6 @@ void main() {
     // Pero el scroll NO se toca aquí. Se pone a cero DENTRO de performDOMUpdates,
     // que es lo que hace que subir y reordenar sean un solo movimiento en vez de
     // un salto seguido de una animación. El porqué, allí.
-    currentPage = 1;
     galleryVisibleCount = PAGE_SIZE;
 
     pintarBotonOrden();
@@ -8420,10 +8661,9 @@ void main() {
 
     updateSortHeaderIcons();
 
-    // Re-render starting at page 1. Mismo gesto que el botón de ordenar (D-362):
+    // Mismo gesto que el botón de ordenar (D-362):
     // vuelve arriba y con el mismo compás.
     medirDuracionOrden();
-    currentPage = 1;
     animacionOrdenLenta = true;
     filterArchives();
   }

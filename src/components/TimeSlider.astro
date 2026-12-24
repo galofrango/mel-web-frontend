@@ -252,7 +252,13 @@ const { min = 2004, max = 2019 } = Astro.props;
     // píxel, se agarre por donde se agarre.
     let agarreOffsetPx = 0;
 
+    // Una pulsación sin arrastrar no mueve el año: la portada lleva la galería
+    // hasta él (`mel:tirador`). Hasta pasar este margen sigue siendo pulsación,
+    // para que el temblor del dedo no cambie de año.
+    let inicioX = 0, inicioT = 0, arrastrado = false;
+
     const beginDrag = (e, which) => {
+      inicioX = e.clientX; inicioT = performance.now(); arrastrado = false;
       // Si se agarra un tirador a mitad de salto, el salto se corta aquí:
       // con la clase puesta, el arrastre iría con 0.5s de retraso.
       if (saltoTimer) { clearTimeout(saltoTimer); saltoTimer = null; }
@@ -292,6 +298,13 @@ const { min = 2004, max = 2019 } = Astro.props;
     // Window level pointermove for absolute robustness
     window.addEventListener('pointermove', (e) => {
       if (!isDraggingMin && !isDraggingMax) return;
+      if (!arrastrado) {
+        const dx = e.clientX - inicioX;
+        const margen = isTouchDrag ? 6 : 3;
+        if (Math.abs(dx) < margen) return;
+        arrastrado = true;
+        agarreOffsetPx += Math.sign(dx) * margen;   // arranca sin el salto del margen
+      }
       const rect = trackWrapper.getBoundingClientRect();
       // `- agarreOffsetPx`: el cursor manda sobre el ANCLA del tirador
       // conservando la distancia con la que se agarró (ver beginDrag).
@@ -338,7 +351,7 @@ const { min = 2004, max = 2019 } = Astro.props;
     // so pointermove kept moving the handle via JS while the browser had
     // already reclaimed the gesture on its own end — the two visibly
     // fighting is the other half of the "trembling" symptom.
-    const endDrag = () => {
+    const endDrag = (e) => {
       const { MIN_YEAR, RANGE } = getBounds();
       if (!isDraggingMin && !isDraggingMax) return;
       // Los dos se ajustan a su año al soltar: el empujado también se movió.
@@ -352,6 +365,7 @@ const { min = 2004, max = 2019 } = Astro.props;
       sliderMin.value = v1;
       sliderMax.value = v2;
       const soltado = isDraggingMin ? sliderMin : sliderMax;
+      const pulsado = e.type === 'pointerup' && !arrastrado && performance.now() - inicioT < 500 && (isDraggingMin ? 'min' : 'max');
       isDraggingMin = false;
       isDraggingMax = false;
       setDraggingClass(false);
@@ -363,6 +377,8 @@ const { min = 2004, max = 2019 } = Astro.props;
       activePointerId = null;
       activeHandle = null;
       render();
+      if (pulsado && isTouchDrag && navigator.vibrate) navigator.vibrate(8);   // el mismo toque que al cruzar un año
+      if (pulsado) trackWrapper.dispatchEvent(new CustomEvent('mel:tirador', { detail: pulsado }));
       // Reset justFinishedDrag after the click event has had a chance to fire
       requestAnimationFrame(() => { justFinishedDrag = false; });
     };
@@ -435,6 +451,13 @@ const { min = 2004, max = 2019 } = Astro.props;
   #slider-track-wrapper.dragging,
   #slider-track-wrapper.salto-animado {
     view-transition-name: mel-slider;
+  }
+
+  /* La mano cerrada mientras se arrastra, también si el ratón se sale del
+     tirador. Global: los tiradores los pinta SliderHandler. */
+  #slider-track-wrapper.dragging,
+  #slider-track-wrapper.dragging :global(*) {
+    cursor: grabbing;
   }
 
   /* Smooth snapping transitions.
