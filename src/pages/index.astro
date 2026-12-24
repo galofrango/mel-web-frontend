@@ -2372,16 +2372,19 @@ const cifras = {
   // con su cola. Nunca vuelven atrás: el giro cambia la postura (--deriva se
   // suma al `rotate` del CSS) y no regresa. Se queda entre unos ±4,5°: si ya está
   // torcido hacia un lado, el siguiente giro va hacia el otro.
-  function derivar(el, dur) {
+  // Salida un poco tarde para algunos (hasta 100 ms), para que no arranquen
+  // todos a la vez (propietario, 24/12/2026).
+  const retrasoLeve = () => (Math.random() < 0.6 ? Math.round(Math.random() * 100) : 0);
+  function derivar(el, dur, espera = 0) {
     if (Math.random() < 0.3) return;
     const antes = parseFloat(el.style.getPropertyValue('--deriva')) || 0;
     const lado = Math.abs(antes) > 0.5 ? -Math.sign(antes) : (Math.random() < 0.5 ? -1 : 1);
     const giro = lado * (1.5 + Math.random() * 2.5);   // un pelín más (propietario, 24/12/2026)
     const total = Math.round(dur + 300 + Math.random() * 900);
-    el.style.setProperty('--mov-giro', `${total}ms cubic-bezier(0.3, 0.05, 0.1, 1)`);
+    el.style.setProperty('--mov-giro', `${total}ms cubic-bezier(0.3, 0.05, 0.1, 1) ${espera}ms`);
     el.style.setProperty('--deriva', `${(antes + giro).toFixed(2)}deg`);
     clearTimeout(el._finDeriva);
-    el._finDeriva = setTimeout(() => el.style.removeProperty('--mov-giro'), total);
+    el._finDeriva = setTimeout(() => el.style.removeProperty('--mov-giro'), total + espera);
   }
   function reproducirFlipGaleria(grid, rectsViejos, entrantes, dur = FLIP_DUR, ease = FLIP_EASE) {
     const apilada = grid.classList.contains('apilada');
@@ -2400,11 +2403,17 @@ const cifras = {
       const dx = viejo.left + viejo.width / 2 - (nuevo.left - baseNueva.left + nuevo.width / 2);
       const dy = viejo.top + viejo.height / 2 - (nuevo.top - baseNueva.top + nuevo.height / 2);
       if (!(Math.abs(dx) > 1 || Math.abs(dy) > 1)) return;
+      // En la apilada cada cartel viaja a su ritmo (propietario, 24/12/2026),
+      // con la curva común para todos: entre un 15 % menos y un 25 % más de
+      // tiempo y, algunos, una salida hasta 100 ms más tarde (`backwards`:
+      // mientras espera se queda donde estaba).
+      const suDur = apilada ? Math.round(dur * (0.85 + Math.random() * 0.4)) : dur;
+      const espera = apilada ? retrasoLeve() : 0;
       vuelosGaleria.push(el.animate(
         [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0, 0)' }],
-        { duration: dur, easing: ease }
+        { duration: suDur, easing: ease, delay: espera, fill: 'backwards' }
       ));
-      if (apilada) derivar(el, dur);
+      if (apilada) derivar(el, suDur, espera);
     });
 
     // Entradas al ritmo de la pasada (D-256): con el compás del arrastre son
@@ -2425,7 +2434,7 @@ const cifras = {
       vuelosGaleria.push(el.animate(
         [{ opacity: 0, transform: `rotate(${giro.toFixed(2)}deg) scale(0.9)` }, { opacity: 1, transform: 'rotate(0deg) scale(1)' }],
         apilada
-          ? { duration: Math.round(Math.max(600, dur / 2) * (1 + Math.random() * 0.8)), easing: 'cubic-bezier(0.2, 0, 0, 1)' }
+          ? { duration: Math.round(Math.max(600, dur / 2) * (1 + Math.random() * 0.8)), easing: 'cubic-bezier(0.2, 0, 0, 1)', delay: retrasoLeve(), fill: 'backwards' }
           : { duration: durEntrada, easing: 'ease-out' }
       ));
     });
