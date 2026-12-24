@@ -673,6 +673,8 @@ Formato: contexto → decisión → motivo → consecuencias. Añade nuevas entr
 
 ## D-066 · El chevron ausente SÍ era un bug real (overflow:hidden en Link.astro), paginación de Lista incorporada al scroll (no siempre visible), fix de fondo de la cabecera de tabla, bordes de Lista en móvil eliminados
 
+> **Superada por D-396 en lo de la paginación**: la Lista ya no tiene páginas.
+
 - **Contexto**: el propietario, con capturas nuevas, corrigió tres cosas de D-065 y añadió una cuarta: (1) el chevron de los enlaces en los tags horizontales del detalle de evento seguía sin aparecer — pidió explícitamente no dar por bueno un hover a medias; (2) la paginación de Lista "tiene problemas para aparecer al entrar en modo lista" y — aclaración clave — el pedido original NUNCA fue que estuviera siempre visible, sino que apareciera al final del scroll; (3) la tabla seguía sin borde superior visible y además se veía contenido colándose por encima de la cabecera durante el scroll; (4) las líneas horizontales del contenedor de tarjetas en móvil seguían ahí. Cerró con "No me gusta que me engañen" — la sesión, en consecuencia, prioriza verificación real (con el propio servidor de dev funcionando correctamente, ver más abajo) sobre confirmaciones basadas en lecturas de CSS computado sin comprobación visual directa.
 - **Investigación — el chevron (causa real, no un falso negativo)**: `Link.astro`'s `.mel-link-active` (la clase del propio `<a>`) lleva `overflow: hidden; text-overflow: ellipsis; white-space: nowrap` para truncar el texto del enlace. El SVG del chevron es HERMANO del span de texto dentro del MISMO `<a>`, posicionado `absolute left-full` — deliberadamente FUERA de la caja de contenido del enlace, sin ocupar espacio en el layout (comentario propio del componente: "takes NO layout space"). Ese `overflow:hidden` en el `<a>` recorta cualquier cosa posicionada fuera de su propia caja — incluido el chevron, SIEMPRE, en cualquier instancia de `Link.astro` con chevron activo en todo el sitio (no solo en la fila horizontal de tags de esta sesión). Confirmado de forma determinante: forzar estilos de depuración imposibles de no ver (fondo amarillo, borde azul, 40×40px) en el propio SVG seguía sin mostrar nada — hasta reiniciar el servidor de dev (ver nota de infraestructura) y repetir la prueba, momento en el que unas capturas honestas (no falsos positivos) confirmaron el recorte real.
   - **Nota de infraestructura descubierta durante esta investigación**: el servidor de Vite llevaba arrastrando un error real (`Failed to load url astro:server-app.js`, visible en sus logs) tras una sesión muy larga de HMR — esto invalidaba screenshots y lecturas de `window.innerWidth` de forma intermitente e impredecible (confirmado: `document.body.style.background = 'red'` no se reflejaba en la captura). Reiniciar el servidor (`preview_stop` + `preview_start`) lo resolvió. Cualquier verificación de esta sesión hecha ANTES del reinicio debe considerarse no fiable.
@@ -685,6 +687,8 @@ Formato: contexto → decisión → motivo → consecuencias. Añade nuevas entr
 - **Consecuencias**: verificado en navegador tras reiniciar el servidor de dev — chevron visible junto a "Dickens Tavern" al pasar el ratón (capturas reales, no solo CSS computado). `#pagination-controls` confirmado como último hijo de `#list-table-wrapper`/`#list-mobile-cards` según el ancho; invisible en reposo, visible al hacer `scrollTop = scrollHeight`. Tarjetas de Lista en móvil sin bordes de ningún tipo. La cabecera de tabla es visiblemente más sólida que antes, pero el asomo de contenido durante el scroll en puntos concretos NO queda resuelto — comunicado como tal, no como corregido.
 
 ## D-067 · Chevron ausente en TODOS los tags de evento (bug real de layout, no solo el de Link.astro), paginación: bug de carga real + centrado horizontal + espaciado, vistas de inicio subidas 24px en móvil, tabla aparcada
+
+> **Superada por D-396 en lo de la paginación**: la Lista ya no tiene páginas.
 
 - **Contexto**: nueva ronda de revisión del propietario, con capturas: (1) el chevron seguía sin verse en ALGUNOS tags (ej. "S. Andrés del Rabanedo" en Localidad) y, más grave, el texto se desbordaba del propio componente sin truncar con puntos suspensivos — pidió que estuviera "componetizado y funcione siempre igual" en todas las instancias, con la opción explícita de aparcar esto para una auditoría dedicada si resultaba muy grande; (2) la paginación de Lista "sigue teniendo problemas de carga al entrar en Lista por primera vez", además de pedir que se mantenga centrada horizontalmente aunque haya scroll horizontal, y algo más pegada a la tabla arriba con más aire abajo; (3) el asomo de contenido sobre la cabecera sticky de la tabla — aparcado explícitamente por el propietario; (4) subir 24px el contenedor principal de Galería/Mapa/Lista en las vistas de inicio en móvil (imagen con referencias de 32px/24px).
 - **Investigación — el desbordamiento del chevron/texto (causa real, distinta de D-066)**: D-066 arregló que Link.astro clip-eara el chevron con su propio `overflow:hidden`, pero introdujo (o dejó sin cubrir) un problema de layout previo: `.highlight-unit` está capado a `max-width:176px` (D-061), pero el `TagWithLink` que contiene llevaba `shrink-0` en su clase — dentro de un flex container capado, un hijo con `flex-shrink:0` se niega a encogerse por debajo de su ancho de contenido natural, así que el propio `.filter-tag` renderizaba a su ancho de texto completo (178.4px medido para "S. Andrés del Rabanedo") IGNORANDO el cap de 176px del padre — desbordando visualmente hacia la siguiente tag en vez de truncar con elipsis. Confirmado por medición directa (`getBoundingClientRect()`): `tagRect.width` (178.4px) > `unitRect.width` (176px, el cap). El chevron en sí, tras el fix de D-066, SÍ se posicionaba correctamente — el problema real que quedaba era este desbordamiento del propio texto, que además de verse mal probablemente hacía que el chevron cayera fuera del área visible/coherente en algunos casos.
@@ -856,6 +860,8 @@ Formato: contexto → decisión → motivo → consecuencias. Añade nuevas entr
 
 ## D-085 · Paginación al final del scroll e inmutable: Inserción estática en `#list-table-wrapper` y `#list-mobile-cards`
 
+> **Superada por D-396 en lo de la paginación**: la Lista ya no tiene páginas.
+
 - **Contexto**: Los controles de paginación (`#pagination-controls`) sufrían una pérdida de visibilidad y estado desincronizado al navegar hasta Lista, hacer scroll para ver la paginación, cambiar a Galería/Mapa y regresar a Lista. La causa raíz fue la recolocación dinámica por JS (`appendChild()`) de un nodo cuyo cálculo `totalPages > 1` en `switchView()` devolvía `false` al estar la variable `totalPages` desasociada en el ámbito.
 - **Decisión**:
   1. Se ubica de forma estática la barra de paginación al final de la tabla en escritorio (`#pagination-controls-desktop` dentro de `#list-table-wrapper`) y al final de las tarjetas móviles (`#pagination-controls-mobile` dentro de `#list-mobile-cards`).
@@ -999,6 +1005,8 @@ Esta decisión pasó por tres rondas dentro de la misma sesión — se documenta
 - **Consecuencias**: verificado en navegador — a 1280px, las 5 tags miden 157.3px (su ancho real de columna) con exactamente 24px de hueco a la imagen; a 1024px (el punto más estrecho de `lg`), 114.7px de ancho con el mismo hueco de 24px exacto. `npm run build` sin errores, sin errores de consola. El propietario apuntó que este bug podría estar relacionado con la auditoría pendiente de `TagWithLink`/`Link.astro` (D-067, deprioritizada previamente) — en este caso concreto la causa fue una regresión puntual de ancho de columna (D-080), no un problema general del componente, así que la auditoría sigue aparcada salvo que reaparezcan síntomas en otras instancias.
 
 ## D-085 · Paginación de Lista desaparece para siempre en móvil tras el segundo repoblado — causa raíz encontrada
+
+> **Superada por D-396 en lo de la paginación**: la Lista ya no tiene páginas.
 
 - **Contexto**: problema aparcado desde D-067 ("Paginación de Lista con carga inconsistente entre navegadores", `roadmap.md`), reportado de nuevo por el propietario: "aparece cuando le da la gana" — especialmente al volver de un evento a la Lista. Probado primero en escritorio (varias rondas de vuelta desde un evento, con y sin búsqueda activa) sin conseguir reproducirlo — el propietario aclaró que lo estaba viendo en emulación táctil/móvil (Comet e igualmente en Chrome), lo que llevó a repetir las pruebas a 390×844.
 - **Diagnóstico — causa raíz confirmada por medición en navegador**: `#pagination-controls` se reubica (`relocatePaginationControls()`) dentro de `#list-mobile-cards` la primera vez que la Lista se muestra en móvil — se convierte en un HIJO real de ese contenedor. El repoblado de tarjetas en `filterArchives()` (línea ~2299) hace `mobileListContainer.innerHTML = ''` para vaciarlo antes de reconstruir — pero como `#pagination-controls` YA vive dentro en ese momento, ese `innerHTML=''` lo **destruye por completo**, no solo lo desconecta. La llamada posterior a `relocatePaginationControls()` (unas líneas más abajo, en la misma función) hace un `document.getElementById('pagination-controls')` fresco para reinsertarlo — pero como el nodo ya ha sido destruido (no solo movido), esa búsqueda devuelve `null` para siempre; el guard `if (!pagControls...) return;` la descarta en silencio, sin error en consola. A partir de ahí, la paginación no puede volver a aparecer en esa instancia de página bajo ningún concepto, hasta la próxima recarga dura completa. Como la app usa recarga dura entre página y detalle de evento (D-072), cada visita a un evento SÍ recrea `#pagination-controls` fresco al volver — pero cualquier repoblado adicional de la Lista en móvil DESPUÉS de esa primera reubicación (una búsqueda, un cambio de orden, o —confirmado en pruebas— simplemente visitar un segundo evento y volver) la destruye de nuevo. El comportamiento parecía aleatorio porque dependía por completo del número exacto de repoblados ocurridos antes de mirar, no de nada visible para quien lo probaba. Nunca reproducible con una comprobación síncrona inmediata tras el evento disparador — el repoblado real ocurre dentro de `document.startViewTransition()`, asíncrono; hacía falta esperar antes de comprobar.
@@ -9177,3 +9185,47 @@ desvanecerse, dejando la pantalla en blanco a veces».
   carteles; en reposo, 72 % en móvil y 92 % en escritorio): el mínimo durante el arrastre pasa de
   **0 a 44 %** en móvil y de **1 a 53 %** en escritorio. Motor de Safari a 375 px: 46 %.
 - De paso, aire de arriba de la apilada en el tramo 1 (< 640 px): 32 → 24 px.
+
+
+## D-395 · La galería «en el sitio»: los años no mueven los carteles, mueven el scroll
+
+**Propietario** (24/12/2026, tras ocho vueltas de prueba en local): «Toggle y galería están
+perfectos!». Publicada con la v1.28.0.
+
+- **Contexto**: al mover los años, la galería recolocaba toda la rejilla. Con la apilada (D-393) y
+  aun con D-394, seguía siendo mucho movimiento para entender qué se había filtrado.
+- **Decisión**: ningún cartel cambia de sitio al mover los años. Los de fuera del rango se van, los
+  que entran asoman por el borde, y el scroll viaja al extremo del tirador que se mueve. Pulsar un
+  tirador sin arrastrarlo lleva ahí también (`mel:tirador`). Buscar sí recoloca y cierra huecos.
+- **Cómo**: el sitio de cada cartel se calcula (`planificar`) y solo se montan los cercanos a la
+  pantalla, 14–36. Solo vale si el orden va por fechas; con otra columna sigue lo anterior.
+- `?filtro=normal` da la de antes (la pestaña lo recuerda). El código viejo del filtrado se queda por
+  eso y por los órdenes que no van por fechas.
+- **El botón de orden queda oculto** (en la Galería y en las tarjetas de la Lista): el archivo ya se
+  recorre en los dos sentidos. Quitarlo del todo está en el roadmap.
+- Selector de vistas: la pieza se desliza como una ventana sobre una copia ya encendida
+  (`clip-path`), y las letras ya no cambian de peso de golpe. En Android, un toque al pulsar.
+- **Medido** con el build servido en local, v1.27.1 frente a esta (Lighthouse 12.8.2): móvil
+  **75 / 78 / 75** frente a **75 / 75 / 75 / 75 / 75**; escritorio **93 / 93** frente a **91 / 92**.
+  TBT 0 y CLS 0 en todas; 10 KB más de página.
+
+## D-396 · La Lista es una sola tira, sin páginas
+
+**Propietario** (24/12/2026): «Una lista infinita de eventos no carga de más la página? Si no hay
+problema por hacerlo así, lo haría». Sustituye a la paginación (D-066, D-067, D-085, D-362 en lo de
+pasar de página).
+
+- **Motivo**: para pasar de página había que bajar 32 filas; con páginas la Lista no podía seguir al
+  slider; y con seis páginas los números ya no cabían en un móvil de 375 px.
+- **Cómo**: todas las filas miden lo mismo (64 px en la tabla, 88 en las tarjetas), así que el sitio de
+  cada una sale de su índice. Se montan las de una vista por encima y otra por debajo; el resto es un
+  hueco con ese alto. **Si algún día una fila puede ser más alta que otra, esto deja de valer.**
+- Solo se pinta la que se ve, tabla o tarjetas, y nada mientras se está en otra vista.
+- **Medido**: con 2.002 eventos simulados y el procesador frenado ×4, 526 elementos en la Lista frente
+  a 493 con los 143 de hoy, sin fotogramas largos ni huecos en blanco al bajar.
+- **Golpes al mover los años, corregidos de paso**: el aviso de cancelado de un vuelo llega tarde y le
+  quitaba el `absolute` a una fila que ya se estaba yendo; y al acortarse la tabla el navegador
+  recortaba el scroll de golpe. Ahora la limpieza es inmediata y el scroll se ajusta antes de animar.
+- **Conocido**: con los dos tiradores apretados uno contra otro, el que empuja mueve los dos y la Lista
+  puede ir al extremo contrario.
+- Safari no pintaba las líneas entre columnas de la cabecera pegajosa: van con una sombra de 1 px.

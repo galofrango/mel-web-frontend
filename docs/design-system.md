@@ -183,7 +183,7 @@ móvil, donde el alto es el recurso escaso — 16px (`mel-16`) por debajo de `md
 de ahí. Medido en una pantalla de 812px: los controles ocupaban 328px (el 40% de
 la pantalla) y la galería 484; tras apretarlos, **la galería pasa a 524px**.
 - **Grid de Página**: 12 columnas, `gap-6` (24px), ancho máximo `1440px`, padding lateral `px-6 / sm:px-12 / md:px-[108px]`.
-- **Espaciados Verticales en `vh`**: Header `pt-[10vh]`, fondo de página: la franja del slider (D-365), reservas de paginación `6vh` (Lista con números) / 24px (Galería) / `7vh` (Lista). La Intro utiliza valores relativos en `%` del ancho.
+- **Espaciados Verticales en `vh`**: Header `pt-[10vh]`, fondo de página: la franja del slider (D-365), 24px al final de la Galería y 40px al final de la Lista (sin páginas desde el 24/12/2026). La Intro utiliza valores relativos en `%` del ancho.
 
 ---
 

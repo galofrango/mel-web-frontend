@@ -113,7 +113,7 @@ Contiene la vista principal del proyecto:
 - **Pipeline de Filtrado (`filterArchives` → `performDOMUpdates`)**: Filtra datos por texto y rango de años, recalcula estadísticas dinámicas y actualiza la vista activa (Galería, Mapa o Lista).
 - **Vista Galería**: Grid adaptativo con calculador de altura por imagen (`sizeGalleryCard`), orden aleatorio estable por sesión, scroll infinito precargado y animación de entrada al scroll (*IntersectionObserver*). Si el resultado es vacío, inyecta dinámicamente el `EmptyState` variante `no-results`.
 - **Vista Mapa**: Instancia de Google Maps con *clustering* de marcadores por ubicación y panel lateral interactivo por recinto.
-- **Vista Lista**: Tabla HTML `table-layout:fixed` con columnas porcentuales, ordenación por encabezados y celdas con *marquee*. Si no hay resultados, renderiza una fila completa `<tr><td colspan="6">` con el componente `EmptyState`.
+- **Vista Lista**: Tabla HTML `table-layout:fixed` con columnas porcentuales, ordenación por encabezados y celdas con *marquee*; por debajo de 440 px, tarjetas. Es una sola tira sin páginas y solo se montan las filas cercanas a la vista (`pintarLista`, `montarLista`, D-396): **todas las filas tienen que medir lo mismo**.
 - **Overlay SPA de Detalle (`#event-details-overlay`)**: Modal interactivo que simula la página de detalle sin recargar la web. Actualiza la URL a `?detail=MEL-XXXX` para permitir enlaces compartibles.
 
 ### `src/pages/event/[id].astro`
@@ -194,7 +194,8 @@ Las tres cosas muestran siempre el mismo orden. Se materializa en
 | **Sesión nueva** (pestaña nueva, sin `sessionStorage`) | El servidor sirve el archivo en cronológico ascendente (desde D-131 ya no baraja; barajar es una acción del visitante, con el botón). Ese orden servido se congela como secuencia de la sesión en `sessionStorage['mel-session-order']`. Galería y Lista lo muestran por igual. |
 | **Recarga (F5)** | **Arranca en cronológico** (D-259, decisión del propietario del 06-08-2026 que sustituye a la anterior): un F5 sin vuelta pendiente borra secuencia, ciclo del botón y columna de Lista, y la página queda exactamente como la sirve el servidor. La excepción es la vuelta de una ficha (`mel-return-state` presente, venga por el camino suave o por el duro del panel): ahí TODO se conserva — cerrar un evento sigue devolviendo al sitio exacto, que es lo básico. Motivo del cambio: el orden superviviente al F5 era el único caso restante en que el DOM servido no coincidía con la sesión y el primer filtrado reconstruía las 32 tarjetas de golpe. |
 | **Filtrar / buscar / mover el slider de años** | **Solo oculta.** Nada se reordena: el resultado es siempre una subsecuencia del orden vigente, en las tres vistas. Al limpiar el filtro reaparece lo oculto en su sitio. |
-| **Ordenar una columna en Lista** | Ese orden pasa a ser la secuencia activa, y lo adopta también la navegación entre eventos. **La Galería solo lo adopta en el móvil** (por debajo de 440px, donde está el botón de ordenar): en ordenador, entrar en Galería lo devuelve a cronológico de antiguo a nuevo y conserva búsqueda y años (D-363). **Ordenar es acumulativo**: reordena la secuencia vigente en vez de rehacerla desde el archivo, así que **el segundo criterio es siempre la ordenación anterior** — y la primera vez, el barajado de la sesión. Ordenar por fecha y luego por nombre deja el nombre mandando y la fecha decidiendo dentro de cada nombre. La secuencia resultante se persiste en `mel-session-order` (la columna y el sentido, solo para las flechas de las cabeceras, en `mel-sort-state`). |
+| **Mover o pulsar un tirador de los años** | Si el orden va por fechas, la Galería y la Lista llevan el scroll al extremo de ese tirador: al primer evento del rango con el izquierdo, al último con el derecho (al revés si el orden es descendente). Con otro orden de columna, la Lista mantiene quieto lo que se ve (D-395, D-396). El mapa no se mueve. |
+| **Ordenar una columna en Lista** | Ese orden pasa a ser la secuencia activa, y lo adopta también la navegación entre eventos. **La Galería solo lo adopta en el móvil** (por debajo de 440px, donde estaba el botón de ordenar, oculto desde D-395): en ordenador, entrar en Galería lo devuelve a cronológico de antiguo a nuevo y conserva búsqueda y años (D-363). **Ordenar es acumulativo**: reordena la secuencia vigente en vez de rehacerla desde el archivo, así que **el segundo criterio es siempre la ordenación anterior** — y la primera vez, el barajado de la sesión. Ordenar por fecha y luego por nombre deja el nombre mandando y la fecha decidiendo dentro de cada nombre. La secuencia resultante se persiste en `mel-session-order` (la columna y el sentido, solo para las flechas de las cabeceras, en `mel-sort-state`). |
 | **Abrir un evento desde el panel del mapa** | La secuencia se acota a los eventos **de ese local**, en el orden en que se ven en el panel (que ya arrastra rango de años y búsqueda activos). |
 | **Anterior / Siguiente y flechas ←/→** | Recorren la secuencia activa. Lo filtrado no existe para ellas: se salta. |
 | **Acceso directo por URL** (enlace externo, sin sesión) | No hay secuencia guardada: se recae en el orden cronológico que sirve el SSR de `/event/[id]`. |
@@ -211,8 +212,8 @@ Las tres cosas muestran siempre el mismo orden. Se materializa en
 Al abrir un evento se guarda el contexto completo en
 `sessionStorage['mel-return-state']`; al volver se restaura y se consume. La URL
 de vuelta transporta lo compartible (`view`, `search`, `location`); lo que no
-cabe en una URL viaja en ese blob: **rango de años, orden de columna, página de
-Lista, lotes cargados del scroll infinito, posición de scroll de cada vista,
+cabe en una URL viaja en ese blob: **rango de años, orden de columna,
+lotes cargados del scroll infinito, posición de scroll de cada vista,
 cámara del mapa y qué flyer se estaba mirando**.
 
 **El mapa no se reconstruye al volver** (D-300). Se crea una vez por visita y,
@@ -382,7 +383,7 @@ parámetros incluidos, o la precarga no sirve.
 
 1. **Escalabilidad del Volumen de Datos (Proyección a 8.000+ Flyers)**:
    - **Hoja de Google Sheets como CMS**: Google Sheets admite hasta 10.000.000 de celdas por documento. Para un catálogo proyectado de 8.000 flyers (~160.000 celdas), el archivo utiliza apenas el 1,6% de la capacidad total de Google Sheets. El endpoint de consulta `gviz/tq` devuelve el dataset comprimido en milisegundos durante la petición SSR.
-   - **Renderizado Adaptativo y Paginación por Lotes**: La vista Galería utiliza paginación por lotes (`PAGE_SIZE = 30`) con scroll infinito e `IntersectionObserver`, descargando imágenes solo a medida que entran en el viewport. La vista Lista y el Mapa instancian nodos en memoria de forma optimizada. El navegador solo gestiona en DOM los elementos que el usuario visualiza en pantalla, evitando saturación de memoria.
+   - **Renderizado Adaptativo y Paginación por Lotes**: La Galería (D-395) y la Lista (D-396) calculan el sitio de cada evento y solo montan los cercanos a la pantalla. El Mapa instancia nodos en memoria de forma optimizada. El navegador solo gestiona en DOM los elementos que el usuario visualiza en pantalla, evitando saturación de memoria.
    - **Red CDN Global para Imágenes**: Las imágenes alojadas en Google Drive se sirven a través del endpoint directo de imagen de Google (`lh3.googleusercontent.com/d/ID=wANCHO`, D-258), garantizando compresión de ancho de banda, caché de navegador de 24h y velocidad de red sin costes de almacenamiento ni servidor propio.
 
 2. **Independencia de Licencias y Tecnologías de Pago**:
