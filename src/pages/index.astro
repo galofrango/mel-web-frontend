@@ -946,13 +946,15 @@ const cifras = {
   /* PRUEBA (propietario, 24/12/2026): un marco claro por dentro, del color
      del fondo, solo en pantallas pequeñas (tramos 1 a 3, móvil y tablet),
      donde el apilado es más apretado, y solo con el cartel posado. Por
-     encima de la pastilla. Se apaga al apretar el cartel (el aterrizaje,
-     140 ms, D-319) y en el pulsado táctil, así que no viaja a la ficha. */
+     encima de la pastilla. Se apaga al apretar el cartel y en el pulsado
+     táctil, en 300 ms (con 140 se iba casi de golpe, propietario), así que no
+     viaja a la ficha. A la vuelta, el cartel que vuela se funde sobre el de
+     la pila y el marco aparece con él (`volarDeVuelta`). */
   @media (max-width: 1023px) {
     #gallery-grid.apilada .carta-3d::after {
       content: ''; position: absolute; inset: 0; z-index: 25; pointer-events: none;
       box-shadow: inset 0 0 0 var(--marco, 4px) var(--mel-surface-close);
-      transition: opacity 140ms ease-out;
+      transition: opacity 300ms ease-in-out;
     }
     #gallery-grid.apilada .gallery-item.mel-aterrizando .carta-3d::after,
     #gallery-grid.apilada .gallery-item.mel-pulsado .carta-3d::after { opacity: 0; }
@@ -8672,7 +8674,17 @@ void main() {
         tapa.textContent = `#view-galería .gallery-item[data-id="${id}"], #list-mobile-cards [data-id="${id}"] > :first-child, #list-table-body div:has(> img.list-img-link[data-id="${id}"]) { visibility: hidden !important; }`;
         document.body.appendChild(tapa);
         const mostrar = () => tapa.remove();
-        vuelo.finished.then(mostrar, mostrar);
+        // PRUEBA galería apilada: al aterrizar, el cartel de la pila (con su
+        // marco y con los vecinos que le quedan encima) aparece DEBAJO del que
+        // ha volado, y este se funde en 400 ms. Cambiar uno por otro de golpe
+        // era el marco y la pila apareciendo «en seco» (propietario, 24/12/2026).
+        vuelo.finished.then(() => {
+          mostrar();
+          if (!apilada) return;
+          const fundido = raiz.animate([{ opacity: 1 }, { opacity: 0 }],
+            { pseudoElement: GRUPO, duration: 400, easing: 'ease-in-out', fill: 'forwards' });
+          if (v.vt && v.vt.finished) v.vt.finished.finally(() => fundido.cancel());
+        }, mostrar);
         // `fill: forwards` sostiene el cartel en la tarjeta hasta que acaba la
         // transición, pero la animación queda colgada de <html> apuntando a
         // `::view-transition-group(mel-vuelo)`: en la SIGUIENTE vuelta, la
