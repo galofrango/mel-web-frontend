@@ -941,7 +941,7 @@ const cifras = {
      hover, más abajo, lo amplía con la sombra. */
   #gallery-grid.apilada .gallery-item {
     --mov: calc(var(--vel) * 1s) cubic-bezier(0.16, 1, 0.3, 1) var(--pd, 0s);
-    transition: transform .3s cubic-bezier(0.16, 1, 0.3, 1), rotate var(--mov-giro, var(--mov)), scale var(--mov), translate var(--mov) !important;
+    transition: transform .3s cubic-bezier(0.16, 1, 0.3, 1), rotate var(--mov-giro, var(--mov)), scale var(--mov), translate var(--mov-sitio, var(--mov)) !important;
   }
   /* PRUEBA (propietario, 24/12/2026): un marco claro por dentro, del color
      del fondo, solo en pantallas pequeñas (tramos 1 a 3, móvil y tablet),
@@ -988,11 +988,11 @@ const cifras = {
     #gallery-grid.apilada .gallery-item {
       --mov: calc(var(--vel) * 1s) cubic-bezier(0.16, 1, 0.3, 1) var(--pd, 0s);
       transition: transform .3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow calc(var(--vel) * 1s) cubic-bezier(0.16, 1, 0.3, 1),
-                  rotate var(--mov-giro, var(--mov)), scale var(--mov), translate var(--mov) !important;
+                  rotate var(--mov-giro, var(--mov)), scale var(--mov), translate var(--mov-sitio, var(--mov)) !important;
     }
     #gallery-grid.apilada .gallery-item.inclinando {
       transition: transform .3s cubic-bezier(0.16, 1, 0.3, 1),
-                  rotate var(--mov-giro, var(--mov)), scale var(--mov), translate var(--mov) !important;
+                  rotate var(--mov-giro, var(--mov)), scale var(--mov), translate var(--mov-sitio, var(--mov)) !important;
     }
     #gallery-grid.apilada .gallery-item:hover {
       --esc: calc(var(--e) * var(--hs, 1.1) * 1.045);
@@ -2243,11 +2243,21 @@ const cifras = {
   // se pone de golpe. Al volver de una ficha la galería se rehace con el
   // filtro guardado mientras está oculta, y sin esto los carteles aparecían
   // girando hacia su postura nueva (el «clic» al final de la vuelta).
-  function ponerPosturas(grid, suave = false) {
+  // Con vuelo (`dur`), cada cartel recibe aquí su ritmo (`_ritmo`: duración y
+  // espera, ver reproducirFlipGaleria) y su postura viaja con él: tiene que
+  // quedar puesto ANTES de cambiar la postura, o la transición arranca con la
+  // de serie (rápida al principio: el saltito antes de salir).
+  function ponerPosturas(grid, suave = false, dur = 0) {
     let i = 0;
     const cambiadas = [];
     for (const el of grid.children) {
       if (!el.dataset || !el.dataset.id) continue;
+      if (suave && dur) {
+        el._ritmo = [Math.round(dur * (0.85 + Math.random() * 0.4)), retrasoLeve()];
+        el.style.setProperty('--mov-sitio', `${el._ritmo[0]}ms ${FLIP_EASE} ${el._ritmo[1]}ms`);
+        clearTimeout(el._finSitio);
+        el._finSitio = setTimeout(() => el.style.removeProperty('--mov-sitio'), el._ritmo[0] + el._ritmo[1]);
+      }
       const [r, fx, fy] = POSTURAS[i++ % POSTURAS.length];
       if (el.style.getPropertyValue('--r') === String(r)) continue;
       if (!suave) el.style.setProperty('transition', 'none', 'important');
@@ -2409,12 +2419,25 @@ const cifras = {
       // con la curva común para todos: entre un 15 % menos y un 25 % más de
       // tiempo y, algunos, una salida hasta 100 ms más tarde (`backwards`:
       // mientras espera se queda donde estaba).
-      const suDur = apilada ? Math.round(dur * (0.85 + Math.random() * 0.4)) : dur;
-      const espera = apilada ? retrasoLeve() : 0;
-      vuelosGaleria.push(el.animate(
-        [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0, 0)' }],
-        { duration: suDur, easing: ease, delay: espera, fill: 'backwards' }
-      ));
+      const ritmo = apilada && el._ritmo;
+      el._ritmo = null;
+      let suDur = ritmo ? ritmo[0] : apilada ? Math.round(dur * (0.85 + Math.random() * 0.4)) : dur;
+      // Los viajes largos (más de media pantalla) tardan más, hasta un 60 %
+      // más a partir de pantalla y media: en el móvil, meter años por la
+      // izquierda empuja carteles 1.400–3.200 px y bajaban como un rayo.
+      if (apilada) suDur = Math.round(suDur * (1 + Math.min(0.6, Math.max(0, Math.hypot(dx, dy) - innerHeight / 2) / (2 * innerHeight))));
+      const espera = ritmo ? ritmo[1] : apilada ? retrasoLeve() : 0;
+      // En la apilada el vuelo va en `translate` SUMADO a la postura y no en
+      // `transform`: `transform` se aplica DESPUÉS del giro y del aumento del
+      // cartel, así que el desplazamiento salía girado y escalado (con 3–5° y
+      // 1.400 px de viaje, ~70 px fuera; en el móvil, con el aumento, más de
+      // 200): carteles que salían de donde no estaban, con un salto al
+      // relanzarse (propietario, 24/12/2026). `translate` va antes que todo.
+      vuelosGaleria.push(apilada
+        ? el.animate([{ translate: `${dx}px ${dy}px` }, { translate: '0px 0px' }],
+            { duration: suDur, easing: ease, delay: espera, fill: 'backwards', composite: 'add' })
+        : el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0, 0)' }],
+            { duration: suDur, easing: ease }));
       if (apilada) derivar(el, suDur, espera);
     });
 
@@ -4289,6 +4312,15 @@ void main() {
                 // que va por el hueco (nth-child) y cambiaría al moverse los demás.
                 caja: [el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight],
                 postura: ['--r', '--fx', '--fy', '--deriva'].map((v) => [v, est.getPropertyValue(v)]),
+                // Y dónde lo tenía su vuelo (o su entrada) a medio camino: sin
+                // esto, un cartel que se iba en pleno vuelo aparecía en el
+                // destino de ese vuelo y no donde se veía («carteles que no
+                // son», propietario, 24/12/2026).
+                vuelo: est.transform && est.transform !== 'none' ? est.transform + ' ' : '',
+                // En la apilada el vuelo va en `translate` (ver
+                // reproducirFlipGaleria): el fantasma se queda con el que
+                // llevaba, y con su giro de ese instante.
+                pos: [est.translate, est.rotate],
               });
             });
           }
@@ -4336,7 +4368,7 @@ void main() {
           });
           const aGuarderia = (id, el) => {
             ['transform', 'transition', 'opacity', 'position', 'left', 'top',
-             'width', 'height', 'pointerEvents', 'zIndex'].forEach(p => { el.style[p] = ''; });
+             'width', 'height', 'pointerEvents', 'zIndex', 'translate', 'rotate'].forEach(p => { el.style[p] = ''; });
             ['--r', '--fx', '--fy', '--deriva'].forEach(v => el.style.removeProperty(v));   // la postura congelada del fantasma
             guarderiaTarjetas.set(id, el);
             if (guarderiaTarjetas.size > GUARDERIA_MAX) {
@@ -4369,6 +4401,12 @@ void main() {
             el.style.width = cW + 'px';
             el.style.height = cH + 'px';
             rectRel.postura.forEach(([v, x]) => { if (x) el.style.setProperty(v, x); });
+            if (gridContainer.classList.contains('apilada')) {
+              // Sin transición: con ella, el cambio a la posición congelada
+              // arrancaba desde el destino del vuelo anterior (a miles de px).
+              el.style.setProperty('transition', 'none', 'important');
+              [el.style.translate, el.style.rotate] = rectRel.pos;
+            }
             el.style.pointerEvents = 'none';
             // POR DEBAJO de las vivas (24/12/2026): con z 1 el que se iba
             // terminaba de desvanecerse ENCIMA de las que llegaban a su sitio,
@@ -4384,10 +4422,11 @@ void main() {
             // ocupar su sitio. Encoge desde el principio, pero la opacidad
             // aguanta y cae al final, cuando las demás ya casi han llegado.
             const durDespedida = Math.min(800, animacionOrdenLenta ? duracionOrden : FLIP_DUR);
+            const v0 = rectRel.vuelo;
             const despedida = el.animate(
-              [{ opacity: 1, transform: 'scale(1)' },
-               { opacity: 1, transform: 'scale(0.96)', offset: 0.35 },
-               { opacity: 0, transform: 'scale(0.9)' }],
+              [{ opacity: 1, transform: v0 + 'scale(1)' },
+               { opacity: 1, transform: v0 + 'scale(0.96)', offset: 0.35 },
+               { opacity: 0, transform: v0 + 'scale(0.9)' }],
               { duration: durDespedida, easing: 'ease-in-out' }
             );
             despedida.onfinish = despedida.oncancel = () => {
@@ -4407,7 +4446,8 @@ void main() {
         // cartel se midió antes reclaman aquí su altura, sin esperar al onload.
         // Si esto se hace después, la foto sale de una cuadrícula de placeholders
         // y la animación anima el sitio equivocado.
-        ponerPosturas(gridContainer, !!(rectsViejosGaleria && rectsViejosGaleria.size));
+        ponerPosturas(gridContainer, !!(rectsViejosGaleria && rectsViejosGaleria.size),
+          gridContainer.classList.contains('apilada') ? (animacionOrdenLenta ? duracionOrden : FLIP_DUR) : 0);
         dimensionarConocidas(gridContainer);
         // El vuelo del arrastre (D-251): con el layout ya asentado, cada
         // superviviente viaja de su posición visual capturada a la nueva y
