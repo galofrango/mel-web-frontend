@@ -214,7 +214,8 @@ Al abrir un evento se guarda el contexto completo en
 de vuelta transporta lo compartible (`view`, `search`, `location`); lo que no
 cabe en una URL viaja en ese blob: **rango de años, orden de columna,
 lotes cargados del scroll infinito, posición de scroll de cada vista,
-cámara del mapa y qué flyer se estaba mirando**.
+cámara del mapa, qué flyer se estaba mirando y si la interfaz estaba escondida**
+(D-400).
 
 **El mapa no se reconstruye al volver** (D-300). Se crea una vez por visita y,
 al volver de una ficha, el mismo mapa ocupa su sitio con la cámara donde se dejó;

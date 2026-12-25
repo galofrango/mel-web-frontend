@@ -180,6 +180,19 @@ aparato real, en un sentido o en el otro.
 
 ---
 
+## 2026-12-25 · Raquel, sobre la ficha
+
+### La navegación entre eventos no se percibe como navegación
+
+**Fuente:** Raquel, contado por el propietario.
+**Observación:** pasar de un evento a otro desde la ficha «obliga a leer»: a simple
+vista no se percibe que aquello sirva para navegar.
+**Qué se hizo:** de momento nada. Apuntado en el [roadmap](roadmap.md) con la idea
+del propietario: añadir algún icono o darle más visibilidad.
+**Estado:** ABIERTO.
+
+---
+
 ## Lo que este proyecto no puede verificar solo
 
 Recordatorio permanente, porque afecta a cómo se leen todas las entradas de

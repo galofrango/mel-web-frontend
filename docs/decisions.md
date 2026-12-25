@@ -9287,3 +9287,26 @@ resto en miniatura.
 - **Si el ancho cambia durante un viaje** (girar el móvil), se recoloca al terminar.
 - **Medido** a 1500, 1300, 1100, 800, 610, 1300 y 390 px: columnas justas y ningún cartel perdido.
 - **Publicada** con la v1.28.3 (25/12/2026).
+
+## D-400 · La galería y la Lista del móvil, a pantalla completa al bajar
+
+**Propietario** (25/12/2026): al hacer scroll hacia abajo desaparece toda la interfaz y quedan solo los
+carteles; al subir unos píxeles, vuelve por encima.
+
+- **Dónde**: la Galería en todas las pantallas y las tarjetas de la Lista (menos de 440 px). La tabla y
+  el Mapa, no.
+- **Cómo**: la galería ocupa siempre toda la pantalla y la cabecera y el slider flotan encima. Al
+  esconderse solo se desplazan (clase `completa` en `#pantalla-home`): la caja no cambia de tamaño, así
+  que los carteles no se recolocan. El motor descuenta lo que tapan (`window.__melFranjas`, `tapado()`).
+- **Cuándo**: 150 px seguidos bajando la esconden y 60 subiendo la enseñan (`COMPLETA_BAJAR` y
+  `COMPLETA_SUBIR`), en 550 ms con la curva de los viajes (D-392). Solo cuenta el scroll del visitante,
+  no el de los tiradores, el buscador ni la vuelta de una ficha.
+- **Con una búsqueda fijada** se queda la fila del buscador. **Con «reducir movimiento»** no se esconde
+  nada. **Con el teclado**, reaparece cuando el foco entra en ella.
+- **Al volver de una ficha** sigue como se dejó. Al cambiar de vista, o al girar el móvil y pasar a la
+  tabla, aparece.
+- **Trampa**: Astro no repite los scripts en línea ya ejecutados; el que mide las franjas lleva
+  `data-astro-rerun` o al volver de una ficha la galería se queda sin medidas.
+- **Comprobado** con `herramientas-medicion/galeria-completa.mjs` en Chrome y en el motor de Safari a
+  390, 820 y 1440 px: en reposo, carteles y filas donde estaban en la v1.28.3.
+- **Publicada** con la v1.29.0 (25/12/2026).

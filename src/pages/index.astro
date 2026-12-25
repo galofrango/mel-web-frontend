@@ -177,7 +177,7 @@ const cifras = {
     <div
       id="bloque-cabecera"
       style="view-transition-name: mel-bloque-cabecera;"
-      class="flex flex-col gap-mel-24 md:gap-mel-32 shrink-0 bg-mel-surface-close
+      class="relative z-[1] flex flex-col gap-mel-24 md:gap-mel-32 shrink-0 bg-mel-surface-close
              pt-[var(--mel-header-pt-mobile)] lg:pt-[var(--mel-header-pt-desktop)]
              -mx-6 px-6 sm:-mx-12 sm:px-12 lg:-mx-[108px] lg:px-[108px]"
     >
@@ -283,7 +283,7 @@ const cifras = {
     </div><!-- /#bloque-cabecera -->
 
     <!-- Franja del slider de años, al pie de la pantalla (D-365; Figma 1759:103827
-         y 1759:117191). Ocupa su propio sitio, no flota: galería, mapa y lista
+         y 1759:117191). Flota sobre la galería (D-400); mapa y lista
          terminan donde empieza ella, así que no tapa ni el logo de Google ni la
          paginación. El `-mt` anula el `gap` de la página para que las vistas lleguen
          justo hasta su borde.
@@ -296,11 +296,34 @@ const cifras = {
     <div
       id="franja-slider"
       style="view-transition-name: mel-franja-slider;"
-      class="order-last shrink-0 bg-mel-surface-close -mx-6 sm:mx-0 -mt-mel-24 md:-mt-mel-32 py-[22px] lg:py-mel-32"
+      class="relative z-[1] order-last shrink-0 bg-mel-surface-close -mx-6 sm:-mx-12 sm:px-12 lg:-mx-[108px] lg:px-[108px] -mt-mel-24 md:-mt-mel-32 py-[22px] lg:py-mel-32"
       data-node-id="1759:104813"
     >
       <TimeSlider min={rangoAnios.min} max={rangoAnios.max} />
     </div>
+
+    <!-- Cabecera y slider flotan sobre la galería (D-400), que ocupa toda la pantalla
+         y les guarda dentro su hueco. Se mide aquí, antes del primer pintado, y cada
+         vez que cambian (el pliegue de D-339, el ancho, el slider sin resultados).
+         `fila`: lo que asoma con una búsqueda fijada, el buscador y 16 de aire.
+         `data-astro-rerun`: sin él no se repite al volver de una ficha. -->
+    <script is:inline data-astro-rerun>
+      (() => {
+        const home = document.getElementById('pantalla-home');
+        const [cabecera, slider, fila] = ['bloque-cabecera', 'franja-slider', 'home-header'].map((id) => document.getElementById(id));
+        const medir = () => {
+          const f = { arriba: cabecera.getBoundingClientRect().height, abajo: slider.getBoundingClientRect().height, fila: fila.offsetTop + fila.offsetHeight + 16 };
+          window.__melFranjas = f;
+          home.style.setProperty('--alto-cabecera', f.arriba + 'px');
+          home.style.setProperty('--alto-slider', f.abajo + 'px');
+          home.style.setProperty('--recorte', f.arriba - f.fila + 'px');
+        };
+        medir();
+        const ro = new ResizeObserver(medir);
+        ro.observe(cabecera);
+        ro.observe(slider);
+      })();
+    </script>
 
     <!-- Main Visual Space: Galería / Mapa / Lista dynamic views -->
     <!-- El `-mt` anula el `gap` de la página: las vistas empiezan justo donde
@@ -343,8 +366,12 @@ const cifras = {
            so it wouldn't reserve space at the end of the scroll.
            pt-0 en móvil, `md:pt-mel-16` desde tablet: el aire para la inclinación
            de los carteles de la primera fila (ver los huecos de la toolbar).
-           The box ends where the year slider strip begins (D-365). -->
-      <div id="view-galería" class="view-panel active flex-1 w-[calc(100%+88px)] -ml-[44px] overflow-y-auto transition-all duration-500 px-[44px] pt-0 md:pt-mel-16 relative">
+           La caja ocupa toda la pantalla, por debajo de la cabecera y del slider, y les
+           guarda su hueco con el relleno: esconderlos no mueve nada (D-400). -->
+      <div id="view-galería" class="view-panel active absolute z-0 isolate bg-mel-surface-close left-0 w-[calc(100%+88px)] -ml-[44px] overflow-y-auto px-[44px]
+                  top-[calc(-1*var(--alto-cabecera))] bottom-[calc(-1*var(--alto-slider))]
+                  pt-[var(--alto-cabecera)] md:pt-[calc(var(--alto-cabecera)+16px)] pb-[var(--alto-slider)]
+                  scroll-pt-[var(--alto-cabecera)] scroll-pb-[var(--alto-slider)]">
         <!-- Nunca menos de DOS columnas, ni en el móvil más estrecho. A una sola,
              el flyer mediano mide 462px en una ventana de galería de 484: ocupa
              la pantalla entera, no cabe entero casi nunca y no se ve nada más.
@@ -541,7 +568,12 @@ const cifras = {
              sm:px-12) en todo el rango en que esta lista es visible: las filas
              ya traen su propio padding lateral, así que sin esto quedaban CON
              DOBLE margen hasta el borde de pantalla. -->
-        <div id="list-mobile-cards" class="block min-[440px]:hidden -mx-6 sm:-mx-12 flex-1 overflow-y-auto relative [overflow-anchor:none]">
+        <!-- Ocupa toda la pantalla por debajo de la cabecera y del slider, como la
+             galería (D-400). La tabla no: se queda entre los dos. -->
+        <div id="list-mobile-cards" class="block min-[440px]:hidden absolute z-0 isolate bg-mel-surface-close inset-x-0 -mx-6 sm:-mx-12 overflow-y-auto [overflow-anchor:none]
+                    top-[calc(-1*var(--alto-cabecera))] bottom-[calc(-1*var(--alto-slider))]
+                    pt-[var(--alto-cabecera)] pb-[var(--alto-slider)]
+                    scroll-pt-[var(--alto-cabecera)] scroll-pb-[var(--alto-slider)]">
           <!-- `-mt-4` come 16px de scroll de partida, no acerca el componente.
                El hueco hasta el selector de vista eran 32px: 16 del hueco de la
                página más los 16 del `py-[16px]` de la primera fila, que en la
@@ -748,6 +780,33 @@ const cifras = {
      :not(.hidden) keeps the display:none !important hide behaviour intact. */
   #view-galería:not(.hidden) {
     display: block;
+  }
+
+  /* Galería, y Lista en el móvil, a pantalla completa al bajar (D-400). La clase la pone
+     `vigilarInterfaz()`. Con una búsqueda fijada se queda la fila del buscador: lo
+     de debajo se mete tras ella, recortado, como el pliegue de D-339.
+     `clip` y no `hidden`: con `hidden`, el foco en el slider escondido desplazaría
+     la página entera. */
+  #pantalla-home { overflow: clip; }
+  #bloque-cabecera, #franja-slider, #home-toolbar {
+    --mel-telon: 550ms var(--mel-curva-viaje);
+    transition: transform var(--mel-telon), clip-path var(--mel-telon);
+  }
+  /* Al volver de una ficha, colocadas de golpe bajo la ficha que se va. */
+  html.mel-vuelta :is(#bloque-cabecera, #franja-slider, #home-toolbar) { transition: none; }
+  #bloque-cabecera { clip-path: inset(-40px -200px); }
+  /* Por arriba, 4 como en D-339 y no más: con 40 se colaba sobre el buscador al
+     recogerse (en el móvil los separan 24). */
+  #home-toolbar { clip-path: inset(-4px -200px -40px); }
+  #pantalla-home.completa #bloque-cabecera { transform: translateY(-100%); }
+  #pantalla-home.completa #franja-slider { transform: translateY(100%); }
+  #pantalla-home.completa:has(#search-box-container[data-state="filled"]) #bloque-cabecera {
+    transform: none;
+    clip-path: inset(-40px -200px var(--recorte));
+  }
+  #pantalla-home.completa:has(#search-box-container[data-state="filled"]) #home-toolbar {
+    transform: translateY(calc(-1 * var(--recorte)));
+    clip-path: inset(var(--recorte) -200px -40px);
   }
 
   /* Masonry por CSS Grid + row-span (D-015): cada tarjeta reserva tantas
@@ -2220,6 +2279,8 @@ const cifras = {
   const SITIO_DEPRISA = 5;
   const sinMovimiento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const vistaSitio = () => document.getElementById('view-galería');
+  // Lo que se ve de la galería entre la cabecera y el slider, que flotan encima (D-400).
+  const altoSitio = v => Math.max(0, v.clientHeight - window.__melFranjas.arriba - window.__melFranjas.abajo);   // 0 si está oculta
 
   // Del orden servido y no de `archives`, que lleva el de la columna de la Lista.
   function secuenciaEnSitio() {
@@ -2288,10 +2349,11 @@ const cifras = {
     const y = v.scrollTop + sitio.base * FILA_SITIO;
     const est = getComputedStyle(g), aire = parseFloat(est.paddingTop) + parseFloat(est.paddingBottom);
     sitio.base = plegar ? e.ini : 0;
-    g.style.height = aire + (plegar ? (e.fin - e.ini) * FILA_SITIO : sitio.filas * FILA_SITIO + v.clientHeight * 3) + 'px';
+    g.style.height = aire + (plegar ? (e.fin - e.ini) * FILA_SITIO : sitio.filas * FILA_SITIO + altoSitio(v) * 3) + 'px';
     sitio.montadas.forEach(colocarEnSitio);
     sitio.saliendo.forEach(colocarEnSitio);
     v.scrollTop = Math.max(0, y - sitio.base * FILA_SITIO);
+    v._yVisto = v.scrollTop;   // ya contado: no es scroll del visitante
   }
 
   function guardarDeSitio(id, el) {
@@ -2370,7 +2432,7 @@ const cifras = {
 
   // Monta los que tocan y retira los demás. `dir`: con vida (0 = sin animar).
   function montarSitio(dir = 0) {
-    const g = sitio.grid, v = vistaSitio(), vh = v.clientHeight, y = v.scrollTop;
+    const g = sitio.grid, v = vistaSitio(), vh = altoSitio(v), y = v.scrollTop;
     if (!g || !sitio.plan.length || !vh) return;
     sitio.ultimoMontaje = y;
     const margen = Math.max(1000, vh * 1.5);
@@ -2423,7 +2485,7 @@ const cifras = {
   // no, solo se veía entrar a los más cercanos y los demás ya estaban ahí.
   function asomarNuevos(dir) {
     if (!sitio.nuevos.size) return;
-    const v = vistaSitio(), y = v.scrollTop, vh = v.clientHeight;
+    const v = vistaSitio(), y = v.scrollTop, vh = altoSitio(v);
     sitio.montadas.forEach((el, id) => {
       if (sitio.nuevos.has(id) && seVeEnSitio(el._p, y, vh)) { sitio.nuevos.delete(id); entrarEnSitio(el, dir); }
     });
@@ -2465,7 +2527,7 @@ const cifras = {
   // llegar se arrima justo detrás, columna a columna. Así nunca se pisan, por
   // lejos que esté el año y por deprisa que vaya el tirador.
   function acortarViaje(v) {
-    const y = v.scrollTop, vh = v.clientHeight, meta = sitio.objetivo, dir = Math.sign(meta - y);
+    const y = v.scrollTop, vh = altoSitio(v), meta = sitio.objetivo, dir = Math.sign(meta - y);
     const alto = p => p.span * FILA_SITIO, sale = el => el._sale || 0;
     // Los que ya han salido, fuera del todo: al cambiar de sentido volverían.
     [...sitio.saliendo].forEach(([id, el]) => {
@@ -2555,7 +2617,7 @@ const cifras = {
       if (Math.abs(sitio.pos - sitio.ultimoMontaje) > 200) {
         sitio.saliendo.forEach((el, id) => {
           const y = arribaSitio(el._p) + el._sale;
-          if (el._dePaso && (y + el._p.span * FILA_SITIO < sitio.pos - 100 || y > sitio.pos + v.clientHeight + 100)) retirarDeSitio(id, el);
+          if (el._dePaso && (y + el._p.span * FILA_SITIO < sitio.pos - 100 || y > sitio.pos + altoSitio(v) + 100)) retirarDeSitio(id, el);
         });
         montarSitio(dir);
       }
@@ -2574,13 +2636,70 @@ const cifras = {
     if (!g || !g.isConnected || !g.offsetHeight || !sitio.plan.some(p => enRango(p, sitio.rango))) return;
     if (!sitio.raf) { frenarInercia(v, true); encuadrarSitio(false); }
     const { ini, fin } = extremosSitio(), arriba = ini * FILA_SITIO;
-    const abajo = g.offsetTop + parseFloat(getComputedStyle(g).paddingTop) + fin * FILA_SITIO + 24 - v.clientHeight;
+    const abajo = g.offsetTop + parseFloat(getComputedStyle(g).paddingTop) + fin * FILA_SITIO + 24 - altoSitio(v);
     sitio.objetivo = cual === 'min' ? arriba : Math.max(arriba, abajo);
     if (sinMovimiento()) { v.scrollTop = sitio.objetivo; frenarInercia(v, false); encuadrarSitio(true); montarSitio(); return; }
     const dir = Math.sign(sitio.objetivo - v.scrollTop) || 1;
     acortarViaje(v);
     montarSitio(dir);
     if (!sitio.raf) viajarEnSitio(v);
+  }
+
+  // ---- Galería a pantalla completa al bajar (D-400) ----
+  // Píxeles seguidos que hay que bajar para esconder cabecera y slider, y subir
+  // para que vuelvan. Las dos perillas.
+  const COMPLETA_BAJAR = 150, COMPLETA_SUBIR = 60;
+  const pantallaHome = () => document.getElementById('pantalla-home');
+  const interfazEscondida = () => !!pantallaHome()?.classList.contains('completa');
+  const esconderInterfaz = (si) => pantallaHome()?.classList.toggle('completa', si);
+  // Las cajas que pasan por debajo de la cabecera y del slider: la galería y las
+  // tarjetas de la Lista en el móvil. La tabla y el mapa, no.
+  const flotanEncima = (caja) => caja?.id === 'view-galería' || caja?.id === 'list-mobile-cards';
+  // Lo que tapan ahora mismo la cabecera y el slider.
+  function tapado() {
+    const f = window.__melFranjas;
+    if (!interfazEscondida()) return f;
+    return { arriba: document.getElementById('search-box-container')?.dataset.state === 'filled' ? f.fila : 0, abajo: 0 };
+  }
+  // Solo cuenta el scroll del visitante: el que sigue a un gesto suyo (dedo, rueda,
+  // teclado, barra) y su inercia. El de los tiradores, el buscador, el cambio de
+  // ancho o la vuelta de una ficha, no.
+  function vigilarInterfaz(signal) {
+    const cajas = [vistaSitio(), document.getElementById('list-mobile-cards')], franjas = ['bloque-cabecera', 'franja-slider'].map(id => document.getElementById(id));
+    if ([...cajas, ...franjas].includes(null)) return;
+    const oye = { signal, passive: true };
+    let gesto = -Infinity;   // `Infinity`: con el dedo o el botón puestos
+    const marcar = () => { gesto = performance.now(); };
+    document.addEventListener('keydown', marcar, oye);
+    ['pointerup', 'pointercancel'].forEach(e => window.addEventListener(e, () => { if (gesto === Infinity) marcar(); }, oye));
+
+    const enUso = () => sinMovimiento()
+      || ['placeholder', 'filling'].includes(document.getElementById('search-box-container')?.dataset.state)
+      || !!document.getElementById('slider-track-wrapper')?.classList.contains('dragging')
+      || franjas.some(f => f.querySelector(':focus-visible'));
+    cajas.forEach(v => {
+      let cuenta = 0;
+      ['wheel', 'touchmove'].forEach(e => v.addEventListener(e, marcar, oye));
+      v.addEventListener('pointerdown', () => { gesto = Infinity; }, oye);
+      v.addEventListener('scroll', () => {
+        // Recortado a los topes: el rebote del iPhone no cuenta.
+        const y = Math.max(0, Math.min(v.scrollTop, v.scrollHeight - v.clientHeight)), d = y - (v._yVisto || 0);
+        v._yVisto = y;
+        const suyo = !sitio.raf && performance.now() - gesto < 500;
+        if (suyo && gesto !== Infinity) marcar();   // la inercia
+        cuenta = !suyo ? 0 : d * cuenta < 0 ? d : cuenta + d;
+        if (y <= 0 ? suyo || !restaurandoVuelta() : cuenta <= -COMPLETA_SUBIR || (cuenta < 0 && y < window.__melFranjas.arriba)) esconderInterfaz(false);
+        // Nunca antes de que los carteles lleguen arriba: quedaría una franja vacía.
+        else if (cuenta >= COMPLETA_BAJAR && y >= window.__melFranjas.arriba && !enUso()) esconderInterfaz(true);
+      }, oye);
+    });
+    // Al girar el móvil, la Lista pasa de las tarjetas a la tabla, que no la esconde.
+    window.matchMedia('(min-width: 440px)').addEventListener('change', () => { if (!flotanEncima(scrollerActivo())) esconderInterfaz(false); }, oye);
+    franjas.forEach(f => {
+      f.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) esconderInterfaz(false); }, oye);
+      // Al reaparecer bajo el ratón, la rueda se quedaría muerta.
+      f.addEventListener('wheel', (e) => { const v = scrollerActivo(); if (flotanEncima(v)) { marcar(); v.scrollTop += e.deltaY * (e.deltaMode ? 20 : 1); } }, oye);
+    });
   }
 
   function vaciarSitio() {
@@ -2598,7 +2717,7 @@ const cifras = {
     if (!g || !g.isConnected || !sitio.items || sitio.raf || !g.offsetHeight) return;
     const cols = columnasSitio();
     if (!aLaFuerza && sitio.plan.length && cols.length === sitio.columnas && Math.round(cols[0]) === sitio.ancho && sitio.hueco === window.__melHuecoY) { montarSitio(); return; }
-    const cv = v.getBoundingClientRect().top;
+    const cv = v.getBoundingClientRect().top + window.__melFranjas.arriba;
     const ancla = [...cajasSitio()].filter(([, r]) => r.bottom > cv).sort((a, b) => a[1].top - b[1].top)[0];
     const y0 = v.scrollTop;
     if (!planificar(sitio.items)) return;
@@ -2606,6 +2725,7 @@ const cifras = {
     sitio.montadas.forEach((el, id) => { el._p = porId.get(id) || el._p; });
     encuadrarSitio(true);
     v.scrollTop = ancla && y0 > 0 ? v.scrollTop + sitio.montadas.get(ancla[0]).getBoundingClientRect().top - ancla[1].top : 0;
+    v._yVisto = v.scrollTop;   // ya contado: no es scroll del visitante
     montarSitio();
   }
 
@@ -2673,7 +2793,7 @@ const cifras = {
     sitio.montadas.forEach((el, id) => { if (porId.has(id)) prepararEnSitio(el, porId.get(id)); });
     encuadrarSitio(true);
     const flyer = restaurandoVuelta() && porId.get(_s.pendingReturn.flyer);
-    v.scrollTop = flyer ? Math.max(0, (flyer.fila - sitio.base) * FILA_SITIO - (_s.pendingReturn.flyerTop ?? v.clientHeight / 3)) : tirador === 'max' ? v.scrollHeight : 0;
+    v.scrollTop = flyer ? Math.max(0, (flyer.fila - sitio.base) * FILA_SITIO - (_s.pendingReturn.flyerTop ?? altoSitio(v) / 3)) : tirador === 'max' ? v.scrollHeight : 0;
     seVan.forEach(([id, el]) => {
       const r = cajas.get(id);
       if (r && visible(r)) salirDeEnSitio(id, el, 1, r.top);
@@ -2727,14 +2847,16 @@ const cifras = {
   let consultaLista = null;   // la última búsqueda con la que se vio
   const listaSinMovimiento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // La parte del panel que de verdad se ve: en la tabla, la fila de títulos
+  // La parte del panel que de verdad se ve: en las tarjetas, lo que dejan la
+  // cabecera y el slider, que flotan encima (D-400); en la tabla, la fila de títulos
   // es pegajosa y tapa los primeros ~40 px del panel. Sin descontarla, las
   // cuentas de la tira dejaban un hueco de su alto entre los dos bloques.
   function zonaVisible(scroller) {
     const r = scroller.getBoundingClientRect();
     const titulos = scroller.querySelector('thead');
     const tope = titulos ? Math.max(r.top, titulos.getBoundingClientRect().bottom) : r.top;
-    return { top: tope, bottom: r.bottom };
+    const t = flotanEncima(scroller) ? tapado() : { arriba: 0, abajo: 0 };
+    return { top: tope + t.arriba, bottom: r.bottom - t.abajo };
   }
 
   // Las filas que pasan «por debajo de la de encima» (D-334) llevan z-index
@@ -3093,7 +3215,7 @@ const cifras = {
       const ancla = vivas.find((f) => pos.has(f.dataset.id) && base + viejos.get(f.dataset.id).top + alto > zona.top);
       if (ancla && antes) y += pos.get(ancla.dataset.id) * alto - viejos.get(ancla.dataset.id).top;
     }
-    const cromo = base - scroller.getBoundingClientRect().top + antes + 40;   // cabecera y aire del final (`h-10`)
+    const cromo = base - scroller.getBoundingClientRect().top + antes + 40 + parseFloat(getComputedStyle(scroller).paddingBottom);   // cabecera y aire del final (`h-10` y el hueco del slider)
     y = Math.max(0, Math.min(y, cromo + filtered.length * alto - scroller.clientHeight));
 
     const sobran = colocarFilas(L, y);
@@ -3347,6 +3469,7 @@ const cifras = {
         // siendo verdad aunque el alto cambie.
         flyer: _s.ultimoFlyerAbierto || null,
         flyerTop: alturaEnVista(document.querySelector(`#gallery-grid [data-id="${_s.ultimoFlyerAbierto}"]`)),   // dónde estaba en la pantalla
+        completa: interfazEscondida(),
         scroll: {
           galeria: document.getElementById('view-galería')?.scrollTop || 0,
           listaTable: document.getElementById('list-table-wrapper')?.scrollTop || 0,
@@ -3480,10 +3603,10 @@ const cifras = {
   // para una imagen que no llegue nunca (ver el criterio de parada más abajo).
   // Por eso es holgado. Reafirmar no cuesta nada —cuando la tarjeta ya está
   // colocada no se escribe— y al primer gesto del visitante se abandona.
-  // Lo que dista del borde de arriba de la galería, sin contar giros ni hover.
+  // Lo que dista del borde de abajo de la cabecera, sin contar giros ni hover.
   function alturaEnVista(tarjeta) {
     const v = document.getElementById('view-galería');
-    return tarjeta && v ? tarjeta.parentElement.getBoundingClientRect().top + tarjeta.offsetTop - v.getBoundingClientRect().top : null;
+    return tarjeta && v ? tarjeta.parentElement.getBoundingClientRect().top + tarjeta.offsetTop - v.getBoundingClientRect().top - window.__melFranjas.arriba : null;
   }
   function volverAlFlyer(idMel, timeoutMs = 10000) {
     const dejado = _s.pendingReturn?.flyerTop ?? null;
@@ -3520,6 +3643,7 @@ const cifras = {
       // Pase lo que pase —llegada, plazo agotado, o el visitante tocando el
       // scroll— la galería NO puede quedarse invisible.
       revelar();
+      if (cont.offsetHeight && cont.scrollTop < window.__melFranjas.arriba) esconderInterfaz(false);   // se cerró desde otra ficha, de las primeras
     };
     // setInterval y no requestAnimationFrame, igual que restoreScroll(): rAF se
     // congela en pestañas en segundo plano y esto tiene que llegar a su sitio
@@ -3543,8 +3667,8 @@ const cifras = {
     const timer = setInterval(() => {
       const tarjeta = cont.querySelector(`.gallery-item[data-id="${idMel}"]`);
       if (tarjeta) {
-        const arriba = tarjeta.getBoundingClientRect().top - cont.getBoundingClientRect().top + cont.scrollTop;
-        const hueco = cont.clientHeight - tarjeta.offsetHeight;
+        const arriba = tarjeta.getBoundingClientRect().top - cont.getBoundingClientRect().top + cont.scrollTop - window.__melFranjas.arriba;
+        const hueco = altoSitio(cont) - tarjeta.offsetHeight;
         const objetivo = dejado !== null
           ? Math.min(Math.max(0, cont.scrollTop + alturaEnVista(tarjeta) - dejado), cont.scrollHeight - cont.clientHeight)
           : enMovil ? arriba : arriba - Math.max(0, hueco / 2);
@@ -3791,17 +3915,17 @@ const cifras = {
     const cont = caja.closest('#view-galería, #list-mobile-cards, #side-panel-event-list, #list-table-wrapper');
     if (!cont) return;
     const rc = cont.getBoundingClientRect();
-    let arriba = rc.top;
-    // Lo que tapa el contenedor por arriba: la cabecera de la portada y, en la
+    // Lo que tapa el contenedor: la cabecera y el slider en la galería y las tarjetas y, en la
     // tabla, su fila de títulos pegajosa.
-    [document.getElementById('bloque-cabecera'), cont.querySelector('thead')].forEach(el => {
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      if (r.height && r.top <= arriba + 1 && r.bottom > arriba && r.bottom < rc.bottom) arriba = r.bottom;
-    });
+    const { arriba: porArriba, abajo: porAbajo } = flotanEncima(cont) ? tapado() : { arriba: 0, abajo: 0 };
+    let arriba = rc.top + porArriba;
+    const abajo = rc.bottom - porAbajo;
+    const titulos = cont.querySelector('thead')?.getBoundingClientRect();
+    if (titulos?.height && titulos.top <= arriba + 1 && titulos.bottom > arriba && titulos.bottom < abajo) arriba = titulos.bottom;
     const r = caja.getBoundingClientRect();
     if (r.top < arriba) cont.scrollTop -= Math.ceil(arriba - r.top);
-    else if (r.bottom > rc.bottom && r.height <= rc.bottom - arriba) cont.scrollTop += Math.ceil(r.bottom - rc.bottom);
+    else if (r.bottom > abajo && r.height <= abajo - arriba) cont.scrollTop += Math.ceil(r.bottom - abajo);
+    cont._yVisto = cont.scrollTop;   // no es scroll del visitante
   }
 
   // La portada que se va, UNA sola foto salvo el cartel que vuela (D-311, ver
@@ -4676,6 +4800,9 @@ void main() {
         panel.classList.remove('active');
       }
     });
+
+    // Cambiar de vista la enseña; volver de una ficha la deja como estaba (D-400).
+    if (viewName === 'mapa' || !restaurandoVuelta()) esconderInterfaz(false);
 
     // Antes de remedir: puede repintar la galería, ya visible.
     if (viewName === 'galería') galeriaACronologico();
@@ -6878,8 +7005,8 @@ void main() {
           const mw = card.offsetWidth * S / 2, mh = card.offsetHeight * S / 2;
           const cx = card.offsetLeft + card.offsetWidth / 2, cy = card.offsetTop + card.offsetHeight / 2;
           // Bordes visibles de la vista, en coordenadas de la rejilla.
-          const g = rejilla.getBoundingClientRect(), v = vista.getBoundingClientRect();
-          const bIzq = v.left - g.left, bDer = v.right - g.left, bArr = v.top - g.top, bAba = v.bottom - g.top;
+          const g = rejilla.getBoundingClientRect(), v = vista.getBoundingClientRect(), t = tapado();
+          const bIzq = v.left - g.left, bDer = v.right - g.left, bArr = v.top + t.arriba - g.top, bAba = v.bottom - t.abajo - g.top;
           // Tope: lo que crece cada lado al ampliarse.
           const tx = mw - card.offsetWidth / 2, ty = mh - card.offsetHeight / 2;
           const tope = (x, t) => Math.max(-t, Math.min(t, x));
@@ -7082,6 +7209,7 @@ void main() {
     if (window._melAbortCtrl) window._melAbortCtrl.abort();
     window._melAbortCtrl = new AbortController();
     const wSig = window._melAbortCtrl.signal;
+    vigilarInterfaz(wSig);
 
     // Cancel any pending auto-open timeout from a previous init cycle.
     // If initHomePage runs again (e.g. a second astro:page-load during a View
@@ -8162,6 +8290,9 @@ void main() {
       try {
         const crudo = sessionStorage.getItem('mel-return-state');
         if (!crudo) return;
+        // Como se dejó (D-400), y desde antes de la foto: si no, se la vería irse. Solo al
+        // cerrar la ficha: por «Lugar» o por una búsqueda se llega a otra cosa.
+        if (JSON.parse(crudo).completa && new URL(e.to, location.href).searchParams.get('view') !== 'mapa' && new URL(e.to, location.href).searchParams.has('view')) e.newDocument?.getElementById('pantalla-home')?.classList.add('completa');
         // Solo cuando la vuelta va a llevar la galería hasta un flyer: es
         // volverAlFlyer() quien la revela, y sin él no la revelaría nadie.
         if (!JSON.parse(crudo).flyer) return;
