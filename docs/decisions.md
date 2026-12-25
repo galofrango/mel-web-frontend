@@ -9253,3 +9253,24 @@ prod»; el botón, «a parte si es posible, con su nombre bien puesto».
   movimiento», pero con las animaciones. Sin ellas solo se ve activando la opción en el aparato.
 - **Medido**: la portada baja de 476 a 454 KB (de 100 a 94 KB comprimida).
 - **Publicada** con la v1.28.1 (25/12/2026).
+
+## D-398 · El mapa conserva los globos y los marcadores al mover los años
+
+**Propietario** (24 y 25/12/2026): los grupos vibran al mover el deslizador y los marcadores hacen
+«algo raro con la transparencia al empezar a ocultarse». Visto el arreglo: «los veo perfectos ahora».
+
+- **Los grupos vibraban** porque el agrupador rehace todos los globos en cada paso, cambien o no. D-360
+  dejaba el viejo debajo hasta que se pintaba el nuevo: un fotograma con los dos halos al 32 % sumados.
+  Ahora el grupo que sigue clavado en el mismo local **conserva su globo** (`globosPrevios`) y solo
+  rueda la cifra. El relevo de D-360 queda para cuando su local de ancla se va: ahí sí salta de sitio.
+  `onClusterClick: null`, o la librería sumaría un oyente al mismo globo en cada repintado.
+- **Los marcadores parpadeaban al irse**: el agrupador los quitaba y los volvíamos a poner para
+  desvanecerlos, y Google tarda 1 o 2 fotogramas en repintarlos. Ahora no se llegan a quitar
+  (`_melSeVa`). Salen desde la opacidad que tengan (`despedirMarcador`) y no saltan por delante de los
+  demás: antes se les ponía el z-index más alto un fotograma.
+- **Medido** (`herramientas-medicion/marcadores-slider.js`, 2000→2024 y vuelta, fotograma a fotograma):
+  marcadores que desaparecen y vuelven al irse, de 10 a 0; solapes de dos globos, de 93 a 2. En el motor
+  de Safari, 0 y 2.
+- **Ojo al medir**: los marcadores fuera de la vista se quedan con la opacidad a medias hasta que se
+  llega a ellos. No es un fallo; en pantalla salen enteros.
+- **Publicada** con la v1.28.2 (25/12/2026).

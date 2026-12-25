@@ -1140,10 +1140,12 @@ const cifras = {
     }
   }
 
+  /* Sale desde como se le vea (`despedirMarcador`): si aún estaba entrando,
+     empezar en opacidad 1 daba un destello. */
   @keyframes marker-fade-out {
     from {
-      opacity: 1;
-      transform: scale(1) translateY(0);
+      opacity: var(--desde-op, 1);
+      transform: var(--desde-tr, none);
     }
     to {
       opacity: 0;
@@ -4923,8 +4925,9 @@ void main() {
     envoltorios.forEach(w => {
       const marcador = w.closest('gmp-advanced-marker');
       if (!marcador) return;
-      // Relevos y despedidas (D-360) se quedan debajo: no compiten por el orden.
-      if (w.classList.contains('mel-relevo')) return;
+      // Relevos y despedidas (D-360) no compiten por el orden: se van a la altura
+      // que tuvieran.
+      if (w.classList.contains('mel-relevo') || w.classList.contains('exiting')) return;
       // El activo, mientras esté indultado, ni se mide ni se toca: su z lo
       // pone la pasada de `activeEntries` y tiene que sobrevivir a esto, que
       // corre en cada fotograma del gesto.
@@ -5073,6 +5076,7 @@ void main() {
       configurable: true,
       get() { return d.get.call(this); },
       set(v) {
+        if (v === null && this._melSeVa) return;   // se está desvaneciendo: lo quita su despedida (D-398)
         if (v === null && agrupando) { quitarAlAcabar.add(this); return; }
         quitarAlAcabar.delete(this);
         d.set.call(this, v);
@@ -5080,7 +5084,16 @@ void main() {
     });
     marker._melQuitarDeVerdad = () => d.set.call(marker, null);
   }
+  function despedirMarcador(contenido) {
+    const e = getComputedStyle(contenido);
+    contenido.style.setProperty('--desde-op', e.opacity || 1);
+    contenido.style.setProperty('--desde-tr', e.transform || 'none');
+    contenido.classList.add('exiting');
+  }
   let anclasNuevas = new Set();
+  // Globos del repintado anterior, por el local en que se clavan (D-398): el
+  // grupo que sigue se queda con el suyo y solo cambia de cifra.
+  const globosPrevios = new Map();
   const latLngLiteral = (p) => (typeof p.lat === 'function' ? { lat: p.lat(), lng: p.lng() } : p);
   function elegirAncla(markers, centro) {
     const previas = markers.filter(m => anclasPrevias.has(m.melLocKey));
@@ -5093,7 +5106,7 @@ void main() {
       if (d < dMejor) { dMejor = d; mejor = m; }
     });
     anclasNuevas.add(mejor.melLocKey);
-    return latLngLiteral(mejor.position);
+    return mejor;
   }
 
   const clusterRenderer = {
@@ -5102,7 +5115,19 @@ void main() {
       // número de marcadores plegados, y cada marcador es un local. Los
       // eventos de cada local ya los dice su propio marcador al abrirse.
       const cifra = count;
-      const ancla = elegirAncla(markers || [], position);
+      const localAncla = elegirAncla(markers || [], position);
+      const ancla = latLngLiteral(localAncla.position);
+
+      const globo = globosPrevios.get(localAncla.melLocKey);
+      if (globo) {
+        globosPrevios.delete(localAncla.melLocKey);
+        globo._melGrupo = markers;
+        const letra = globo.content.querySelector('.mel-marker-label');
+        if (globo._melCifra !== cifra) animateValue(letra, parseInt(letra.textContent.slice(1)) || cifra, cifra, 250, '+');
+        globo._melCifra = cifra;
+        markers.forEach(m => { if (m.melLocKey) ultimaCifraDeCluster.set(m.melLocKey, cifra); });
+        return globo;
+      }
 
       // ¿Algún miembro venía ya de un grupo visible? Entonces esta burbuja
       // es continuación, no estreno. Con varios candidatos manda el mayor
@@ -5141,8 +5166,12 @@ void main() {
         // su sombra tapaba pines que estaban más abajo en la pantalla.
         zIndex: zIndexPorLatitud(ancla),
       });
+      clusterMarker._melAncla = localAncla.melLocKey;
+      clusterMarker._melGrupo = markers;
+      clusterMarker._melCifra = cifra;
 
       clusterMarker.addListener('click', () => {
+        const markers = clusterMarker._melGrupo;   // los de ahora: el globo dura más que un repintado
         // A cluster can hold many members packed into a small area —
         // forcing them ALL to separate with margin in one step demands
         // a zoom deep enough that, in this map's fairly short viewport,
@@ -5240,6 +5269,9 @@ void main() {
         map: googleMap,
         markers: [],
         renderer: clusterRenderer,
+        // El clic lo lleva el propio globo; sin esto, la librería le engancharía
+        // otro oyente en cada repintado, ahora que el globo se conserva.
+        onClusterClick: null,
         // Default clustering radius (60px) is tuned for small dot markers —
         // ours are wide text-label bubbles (~150-250px), so the library was
         // "declustering" them into individual pins well before they were
@@ -5280,8 +5312,12 @@ void main() {
       googleMapClusterer.addListener('clusteringbegin', () => {
         agrupando = true;
         burbujasAntes = googleMapClusterer.clusters;
+        globosPrevios.clear();
         burbujasAntes.forEach(c => {
-          if (c.markers && c.markers.length > 1 && c.marker) { c._melBurbuja = c.marker; c.marker = null; }
+          if (c.markers && c.markers.length > 1 && c.marker) {
+            c._melBurbuja = c.marker; c.marker = null;
+            globosPrevios.set(c._melBurbuja._melAncla, c._melBurbuja);
+          }
         });
       });
       googleMapClusterer.addListener('clusteringend', () => {
@@ -5299,8 +5335,9 @@ void main() {
           // va por otro motivo (fuera de la vista), se quita ya.
           const estabaALaVista = m.content && !m.content.classList.contains('exiting') && m.content.isConnected;
           if (!plegados.has(m) || !estabaALaVista) { m._melQuitarDeVerdad(); return; }
-          m.content.classList.add('exiting');
+          despedirMarcador(m.content);
           setTimeout(() => {
+            if (m._melSeVa) return;   // entretanto lo ha quitado el filtro
             m.content.classList.remove('exiting');
             // Si en estos 150 ms ha vuelto a salir del cluster, es de la librería.
             const sigue = (googleMapClusterer.clusters || []).some(k => k.markers && k.markers.length > 1 && k.markers.includes(m));
@@ -5328,10 +5365,12 @@ void main() {
           });
         });
         const relevos = [];
+        const siguen = new Set(googleMapClusterer.clusters.map(c => c.marker));
         burbujasAntes.forEach(c => {
           const vieja = c._melBurbuja;
           if (!vieja) return;
           delete c._melBurbuja;
+          if (siguen.has(vieja)) return;   // el mismo globo, en su sitio
           const continua = c.markers.some(m => enBurbuja.has(m.melLocKey));
           if (continua) {
             // RELEVO: quieta y por debajo de todo hasta que la nueva está
@@ -5344,7 +5383,7 @@ void main() {
             // SALIDA: ninguno de sus locales sigue en una burbuja; se desvanece
             // como un local que sale del filtro. Las que se parten al acercar
             // no salen: las continúan sus hijas.
-            vieja.content.classList.add('exiting');
+            despedirMarcador(vieja.content);
             setTimeout(() => { vieja.map = null; }, 150);
           }
         });
@@ -6511,6 +6550,10 @@ void main() {
         // nada durante 150ms justo cuando su grupo perdía la cifra (el
         // "marcador que se va" que veía el propietario, D-250).
         entry.eraVisible = !!entry.marker.map;
+        // Y se queda puesto mientras se desvanece: si el agrupador lo quita y lo
+        // volvemos a poner, Google tarda uno o dos fotogramas en repintarlo y el
+        // marcador desaparecía, volvía entero y se desvanecía (D-398).
+        entry.marker._melSeVa = entry.eraVisible;
         if (entry.inClusterer && googleMapClusterer) toRemoveFromClusterer.push(entry.marker);
         toExit.push(entry);
         locationMarkers.delete(locKey);
@@ -6663,7 +6706,7 @@ void main() {
 
     // Markers whose location no longer matches the filter don't just vanish —
     // removeMarkers() above already pulled them out of the clusterer's index,
-    // but here we place them directly on the map (bypassing the clusterer) so
+    // but `_melSeVa` kept them on the map so
     // their own fade-out animation (the .exiting class) actually gets to play
     // before they're removed from the map for good.
     toExit.forEach(entry => {
@@ -6674,12 +6717,10 @@ void main() {
         entry.marker.map = null;
         return;
       }
-      // Los que se van sí se dejan por encima mientras dura su desvanecido
-      // (150ms): es un estado transitorio, no compite por el orden estable.
-      entry.marker.zIndex = ACTIVE_MARKER_ZINDEX;
-      entry.marker.map = googleMap;
-      entry.marker.content.classList.add('exiting');
+      if (!entry.marker.map) entry.marker.map = googleMap;   // sin `retenerAlAgrupar`
+      despedirMarcador(entry.marker.content);
       setTimeout(() => {
+        entry.marker._melSeVa = false;
         entry.marker.map = null;
       }, 150);
     });
