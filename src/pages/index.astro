@@ -101,8 +101,10 @@ initialArchives.forEach(item => {
     });
   }
   if (item.organiza) {
-    const cleanP = item.organiza.trim().toLowerCase();
-    if (cleanP && cleanP !== 'desconocido' && cleanP !== 'varios') initialPromoters.add(cleanP);
+    item.organiza.split(/,+/).forEach(p => {
+      const cleanP = p.trim().toLowerCase();
+      if (cleanP && cleanP !== 'desconocido' && cleanP !== 'varios') initialPromoters.add(cleanP);
+    });
   }
   if (item.disenador) {
     const cleanD = item.disenador.trim().toLowerCase();
@@ -4636,8 +4638,10 @@ void main() {
         });
       }
       if (item.organiza) {
-        const cleanP = item.organiza.trim().toLowerCase();
-        if (cleanP && cleanP !== 'desconocido' && cleanP !== 'varios') filteredPromoters.add(cleanP);
+        item.organiza.split(/,+/).forEach(p => {
+          const cleanP = p.trim().toLowerCase();
+          if (cleanP && cleanP !== 'desconocido' && cleanP !== 'varios') filteredPromoters.add(cleanP);
+        });
       }
       if (item.disenador) {
         const cleanD = item.disenador.trim().toLowerCase();
@@ -5708,8 +5712,10 @@ void main() {
           if (cleanD && cleanD !== 'desconocido') designersSet.add(cleanD);
         }
         if (evt.organiza) {
-          const cleanP = evt.organiza.trim().toLowerCase();
-          if (cleanP && cleanP !== 'desconocido' && cleanP !== 'varios') promotersSet.add(cleanP);
+          evt.organiza.split(/,+/).forEach(p => {
+            const cleanP = p.trim().toLowerCase();
+            if (cleanP && cleanP !== 'desconocido' && cleanP !== 'varios') promotersSet.add(cleanP);
+          });
         }
       });
 

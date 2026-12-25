@@ -9310,3 +9310,17 @@ carteles; al subir unos píxeles, vuelve por encima.
 - **Comprobado** con `herramientas-medicion/galeria-completa.mjs` en Chrome y en el motor de Safari a
   390, 820 y 1440 px: en reposo, carteles y filas donde estaban en la v1.28.3.
 - **Publicada** con la v1.29.0 (25/12/2026).
+
+## D-401 · Cada promotor cuenta por separado, y los nombres de artistas unificados en la hoja
+
+**Propietario** (25/12/2026): «Klubbers Day, Newrhythmic, Danzoo» son tres promotores diferentes.
+
+- **Causa**: la hoja estaba bien (nombres separados por comas), pero las cifras contaban la celda entera
+  como un promotor. D-218 ya los separaba en los enlaces; faltaban las cifras. Ahora se parten por comas
+  igual que los artistas, en los tres recuentos de `index.astro`: servidor, filtros y panel del local.
+- **Resultado**: de 24 a 26 promotores en todo el archivo.
+- **Artistas**: corregidas las grafías repetidas en 84 filas de la hoja y apuntadas como erratas en el
+  Glosario. De 443 a 413 artistas. «Dj» va sin punto (sustituye al «Dj. Pepo» de D-353).
+- **Alias**: el principal es Don Vilón («Vila aka Don Vilón») y Tas («Smal aka Tas»). Un «aka» sigue
+  contando como artista distinto; que la web lea el Glosario para sumarlos queda por decidir.
+- **Publicada** con la v1.29.1 (25/12/2026). Comprobado en Chromium y en el motor de Safari.
