@@ -1263,14 +1263,12 @@ html::view-transition-group(mel-franja-slider) {
 html.mel-ida .gallery-item:not(.mel-viajando),
 html.mel-ida #bloque-cabecera,
 html.mel-ida #franja-slider,
-html.mel-ida #boton-orden,
 html.mel-ida #whisper,
 html.mel-ida #map-side-panel,
 html.mel-ida #slider-track-wrapper,
 html.mel-vuelta .gallery-item,
 html.mel-vuelta #bloque-cabecera,
 html.mel-vuelta #franja-slider,
-html.mel-vuelta #boton-orden,
 html.mel-vuelta #whisper,
 html.mel-vuelta #map-side-panel,
 html.mel-vuelta #slider-track-wrapper {
@@ -1346,8 +1344,7 @@ html::view-transition-group(mel-side-panel) {
   z-index: 101;
 }
 
-/* Botón de ordenación y whisper, por encima de los carteles (D-131, D-162). */
-html::view-transition-group(mel-boton-orden),
+/* El whisper, por encima de los carteles (D-162). */
 html::view-transition-group(mel-whisper) {
   z-index: 102;
 }

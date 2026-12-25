@@ -95,7 +95,7 @@ Es un **primitivo fijo** (no se sobrescribe en `.dark`): el color de sombra es i
 | --- | --- | --- |
 | `--mel-shadow-sm` / `--mel-shadow-md` / `--mel-shadow-xl` | equivalentes a las utilidades de Tailwind, recoloreados | Tarjeta de galería, miniaturas, botones menores |
 | `--mel-shadow-button` | `0 4px 8px / .32` | Globo de notas y tarjetas de `/panel` (herramienta interna) |
-| `--mel-shadow-tinted` / `--mel-shadow-red` (color) | `-4px 4px 0`, color del dueño al 16 % | Figma `Effects/Shadow/Button Tinted/Red`: botón de ordenar (sin sombra al pulsar) y aviso rojo (`Whisper`), D-361. El resto de botones, sin sombra (D-358). Los marcadores usan el mismo color con su geometría |
+| `--mel-shadow-tinted` / `--mel-shadow-red` (color) | `-4px 4px 0`, color del dueño al 16 % | Figma `Effects/Shadow/Button Tinted/Red`: aviso rojo (`Whisper`, hoy solo en la ficha), D-361; la del botón de ordenar quedó sin uso al retirarlo (D-397). El resto de botones, sin sombra (D-358). Los marcadores usan el mismo color con su geometría |
 | `--mel-shadow-surface` (color) | `-8px 8px 0`, TINTED 300 al 40 % (oscuro: TINTED 950 al 40 %) | Figma `Effects/Shadow/Surface`: `SideMenu` y panel del local en escritorio, sin borde (D-361) |
 | `--mel-dim` | `rgb(var(--mel-shadow-rgb) / .8)` | Scrim de overlays (SideMenu, lightbox, bottom sheet). **Siempre con `mix-blend-multiply`.** |
 
@@ -290,7 +290,7 @@ Todo lo que se desplaza de un sitio a otro usa **la misma curva**, `--mel-curva-
 ```
 
 - **Cómo se siente:** arranca suave pero sin quedarse parado y aterriza largo. Es parte de la identidad de la web.
-- **Dónde va:** las tarjetas al filtrar y al ordenar (`FLIP_EASE` y `ORDEN_ANIM_EASE` en `index.astro`, que la leen de la variable), y el cartel que vuela a su ficha (`event/[id].astro`, 0,5 s). Pendiente: el panel que sube desde abajo.
+- **Dónde va:** las tarjetas al filtrar y al ordenar (`FLIP_EASE` en `index.astro`, que la lee de la variable), y el cartel que vuela a su ficha (`event/[id].astro`, 0,5 s). Pendiente: el panel que sube desde abajo.
 - **Dónde no:** el hover, soltar un cartel o el giro de asentamiento. Son gestos, no viajes, y tienen su propia curva.
 - **Si se retoca, se retoca en la variable**, nunca copiando el `cubic-bezier` a otro sitio.
 

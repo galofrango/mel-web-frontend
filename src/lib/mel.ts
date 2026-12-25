@@ -281,8 +281,7 @@ export function mapSheetRow(c: any[]) {
  * empiece por "MEL-".
  *
  * Sale en orden CRONOLÓGICO ASCENDENTE, que es lo que el servidor sirve siempre
- * (D-131: barajar es una acción del visitante, con el botón de ordenación, no el
- * estado de partida).
+ * (D-131).
  */
 /**
  * Las imágenes de un evento que son PIEZAS que enseñar, separadas de las que

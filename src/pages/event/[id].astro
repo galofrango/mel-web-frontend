@@ -1424,8 +1424,7 @@ import Icon from '../../components/Icon.astro';
       const t = document.getElementById('whisper-texto');
       if (!w || !t) return;
       t.textContent = texto;
-      // En la portada lo coloca `colocarWhisper()` junto al botón de orden;
-      // aquí no hay botón: centrado abajo, con 24 px de margen a cada lado.
+      // Centrado abajo, con 24 px de margen a cada lado.
       w.style.left = '50%';
       w.style.translate = '-50% 0';
       w.style.maxWidth = 'calc(100vw - 48px)';

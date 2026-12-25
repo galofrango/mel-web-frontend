@@ -51,7 +51,7 @@ No hay variables de entorno: la hoja de Google Sheets es pública (lectura vía 
 
 ## Funcionalidades Principales
 
-- **Galería**: Masonry de 3 columnas con imágenes enteras a ratio original, scroll infinito precargado, orden aleatorio estable por sesión y revelado animado al scroll.
+- **Galería**: Masonry de 3 columnas con imágenes enteras a ratio original, en orden cronológico y con solo los carteles cercanos a la vista montados.
 - **Mapa**: Google Maps con clustering de marcadores por localización y panel lateral de eventos por lugar.
 - **Lista**: Tabla ordenable con enlaces que alimentan el buscador, celdas con marquee/ellipsis y fila adaptada para estados vacíos.
 - **Buscador con estados** (`HeaderTitle` de 4 estados: título ⇄ input ⇄ término fijado) que filtra todas las vistas.

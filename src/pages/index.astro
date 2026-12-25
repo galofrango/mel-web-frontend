@@ -6,8 +6,6 @@ import SideMenu from '../components/SideMenu.astro';
 import TimeSlider from '../components/TimeSlider.astro';
 import TagWithLink from '../components/TagWithLink.astro';
 import Cifras from '../components/Cifras.astro';
-import BotonOrden from '../components/BotonOrden.astro';
-import Whisper from '../components/Whisper.astro';
 import ToggleSelector from '../components/ToggleSelector.astro';
 import FlyerCard from '../components/FlyerCard.astro';
 import IconButton from '../components/IconButton.astro';
@@ -120,15 +118,7 @@ const cifras = {
 };
 
 // El servidor sirve SIEMPRE el archivo en orden cronológico ascendente, que es
-// como ya lo deja `initialArchives` unas líneas más arriba. Antes lo barajaba
-// aquí (D-015) y el aleatorio era la puerta de entrada; ahora barajar es una
-// acción del visitante, con el botón de ordenación (D-131).
-//
-// El cambio quita trabajo en vez de añadirlo: había dos mecanismos de barajado
-// —el del servidor para la primera carga y el que hacía falta en el cliente para
-// volver a barajar— y ahora hay uno solo, en el cliente.
-
-
+// como ya lo deja `initialArchives` unas líneas más arriba.
 ---
 
 <Layout title="Galería de Diseño">
@@ -280,23 +270,6 @@ const cifras = {
             pointer-events: none;
             transition: transform var(--mel-pliegue), clip-path var(--mel-pliegue), margin-bottom var(--mel-pliegue), opacity 0s linear 320ms;
           }
-          /* El botón de ordenar y su aviso no suben con las vistas (D-367): bajan
-             lo mismo que ellas suben (48 del selector + 24 del hueco) y a la vez,
-             así que se quedan quietos. El botón se desvanece ahí y vuelve al cerrar
-             el teclado; el aviso lo apaga `ocultarWhisper()`. */
-          :global(#boton-orden),
-          :global(#whisper-sitio) {
-            --mel-pliegue: 320ms cubic-bezier(0.4, 0, 0.2, 1);
-            transition: transform var(--mel-pliegue), opacity 320ms, visibility 0s, background-color 200ms, color 200ms;
-          }
-          :global(body:has(#search-box-container:is([data-state="placeholder"], [data-state="filling"])) :is(#boton-orden, #whisper-sitio)) {
-            transform: translateY(72px);
-          }
-          :global(body:has(#search-box-container:is([data-state="placeholder"], [data-state="filling"])) #boton-orden) {
-            opacity: 0;
-            visibility: hidden;
-            transition: transform var(--mel-pliegue), opacity 320ms, visibility 0s linear 320ms;
-          }
         }
         /* La cuarta columna de la galería entra cuando el selector se pone a la
            altura de las cifras: la referencia que dio el propietario. */
@@ -335,12 +308,6 @@ const cifras = {
          la misma altura —desalinear una sola ya se probó y se notó al instante
          (D-168)—, así que si cambias los 16 de una, cámbialos en las tres. -->
     <div id="content-views" class="relative flex-1 min-h-0 w-full overflow-visible flex flex-col justify-between transition-colors duration-300 -mt-mel-24 md:-mt-mel-32">
-      <!-- Botón de orden y su aviso, arriba a la derecha de las vistas (D-365).
-           Cuelgan de este contenedor y no de una vista concreta, que al cambiar de
-           pestaña los escondería; y no van `fixed`, para subir con las vistas
-           cuando el selector se pliega al buscar (D-339). -->
-      <BotonOrden />
-      <Whisper />
       <!-- Single Sitewide Empty State Overlay anchored to content-views for Galería, Mapa, and Lista -->
       <!-- Cubre desde top-0, no desde top-[24px]: la vista Mapa arranca en 0 bajo
            lg, así que esos 24px dejaban asomar una banda de calles por encima
@@ -365,8 +332,8 @@ const cifras = {
 
       <!-- 1. GALLERY VIEW (masonry 2.1: CSS Grid + row-span medido por imagen,
            cada flyer entero a ancho de columna y ratio original, sin recortes;
-           orden aleatorio, scroll infinito vía #gallery-sentinel. Ver
-           decisions.md D-014/D-015; galeria-1.0 es el tag de la rejilla
+           en cronológico, con solo los carteles cercanos montados. Ver
+           decisions.md D-014/D-015 y D-395; galeria-1.0 es el tag de la rejilla
            antigua de alturas fijas). -->
       <!-- Negative side margins + matching padding make the scroll container clip
            44px OUTSIDE the grid on the sides, so hovered cards (scale + shadow)
@@ -454,10 +421,6 @@ const cifras = {
             tarjetas.forEach((t) => dimensionar(t, ancho));
           })();
         </script>
-        <!-- Centinela del scroll infinito: cuando entra en el margen de
-             precarga del IntersectionObserver (~1200px antes de ser visible)
-             se añade el siguiente lote de tarjetas. -->
-        <div id="gallery-sentinel" class="h-px w-full" aria-hidden="true"></div>
       </div>
 
       <!-- 2. MAP VIEW (Real Google Map with sliding side panel). top-0 en móvil y
@@ -701,8 +664,7 @@ const cifras = {
      Astro no toca un selector que ya empieza por `html`. */
   /* MOVIDO A global.css (D-260): todo el apilamiento de las view transitions
      entre páginas (z-index de mel-header/mel-toolbar/
-     mel-bloque-fijo/mel-slider a 100, mel-side-panel a 101, mel-boton-orden y
-     mel-whisper a 102, mel-bloque-cabecera a 99 con su new a 0s, y el slider
+     mel-bloque-fijo/mel-slider a 100, mel-side-panel a 101, mel-whisper a 102, mel-bloque-cabecera a 99 con su new a 0s, y el slider
      fuera del crossfade). Aquí estas reglas estaban medio muertas: en una
      transición del ClientRouter manda el CSS del documento de DESTINO, así
      que a la ida (galería → ficha) no existían y las tarjetas volaban por
@@ -756,11 +718,6 @@ const cifras = {
 </style>
 
 <style is:global>
-  /* (La entrada de tarjetas `card-entra` vivió aquí entre D-253 y D-256;
-     ahora va por WAAPI dentro de reproducirFlipGaleria, con duración que
-     escala con la pasada. Su primera versión, en el bloque con ámbito de
-     arriba, nació muerta — trampa D-239.) */
-
   /* Las tarjetas móviles de la Lista llevan fondo propio (D-253): sin él,
      durante los vuelos del FLIP se transparentaban unas sobre otras.
 
@@ -894,7 +851,7 @@ const cifras = {
      desplazamiento de su posición (--fx/--fy) más el empujón (--px/--py). */
   #gallery-grid.apilada .gallery-item {
     scale: calc(var(--e) * var(--ps, 1));
-    rotate: calc(var(--giro) * var(--r, 0) + var(--pr, 0deg) + var(--deriva, 0deg));
+    rotate: calc(var(--giro) * var(--r, 0) + var(--pr, 0deg));
     translate: calc(var(--desp) * var(--fx, 0) + var(--px, 0px)) calc(var(--desp) * var(--fy, 0) + var(--py, 0px));
   }
   /* Sin sombra en reposo (propietario, 24/12/2026); el pulsado táctil
@@ -906,7 +863,7 @@ const cifras = {
      hover, más abajo, lo amplía con la sombra. */
   #gallery-grid.apilada .gallery-item {
     --mov: calc(var(--vel) * 1s) cubic-bezier(0.16, 1, 0.3, 1) var(--pd, 0s);
-    transition: transform .3s cubic-bezier(0.16, 1, 0.3, 1), rotate var(--mov-giro, var(--mov)), scale var(--mov), translate var(--mov-sitio, var(--mov)) !important;
+    transition: transform .3s cubic-bezier(0.16, 1, 0.3, 1), rotate var(--mov), scale var(--mov), translate var(--mov) !important;
   }
   /* PRUEBA (propietario, 24/12/2026): un marco claro por dentro, del color
      del fondo, solo en pantallas pequeñas (tramos 1 a 3, móvil y tablet),
@@ -953,11 +910,11 @@ const cifras = {
     #gallery-grid.apilada .gallery-item {
       --mov: calc(var(--vel) * 1s) cubic-bezier(0.16, 1, 0.3, 1) var(--pd, 0s);
       transition: transform .3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow calc(var(--vel) * 1s) cubic-bezier(0.16, 1, 0.3, 1),
-                  rotate var(--mov-giro, var(--mov)), scale var(--mov), translate var(--mov-sitio, var(--mov)) !important;
+                  rotate var(--mov), scale var(--mov), translate var(--mov) !important;
     }
     #gallery-grid.apilada .gallery-item.inclinando {
       transition: transform .3s cubic-bezier(0.16, 1, 0.3, 1),
-                  rotate var(--mov-giro, var(--mov)), scale var(--mov), translate var(--mov-sitio, var(--mov)) !important;
+                  rotate var(--mov), scale var(--mov), translate var(--mov) !important;
     }
     #gallery-grid.apilada .gallery-item:hover {
       --esc: calc(var(--e) * var(--hs, 1.1) * 1.045);
@@ -1707,7 +1664,6 @@ const cifras = {
   try {
     if (!window._melState && !sessionStorage.getItem('mel-return-state')) {
       sessionStorage.removeItem('mel-session-order');
-      sessionStorage.removeItem('mel-orden-galeria');
       sessionStorage.removeItem('mel-sort-state');
       // Misma razón: un F5 que no viene de una ficha empieza de cero, y una
       // cámara guardada de antes secuestraría el encuadre inicial.
@@ -1805,7 +1761,7 @@ const cifras = {
   // OJO: el servidor NO baraja desde D-131 — sirve SIEMPRE cronológico
   // ascendente, y este comentario decía lo contrario durante meses (era de la
   // era pre-D-131; cazado en D-258). Lo que esta siembra protege hoy: el orden
-  // que el VISITANTE haya puesto (barajado o columna, `aplicarOrden` persiste
+  // que el VISITANTE haya puesto (una columna de la Lista, `aplicarOrden` persiste
   // aquí mismo) sobrevive a la vuelta de una ficha, aunque el servidor vuelva a
   // servir cronológico. A un F5 sin vuelta pendiente ya NO sobrevive (D-259):
   // el bloque de limpieza de arriba borra los apuntes y se resiembra del orden
@@ -1843,7 +1799,6 @@ const cifras = {
   let maxYear              = _s.maxYear;
   let searchQuery          = _s.searchQuery;
   let activeSidePanelKey   = _s.activeSidePanelKey;
-  const PAGE_SIZE          = 32;
   let currentSortCol       = _s.currentSortCol;
   let currentSortDir       = _s.currentSortDir;
   let ABSOLUTE_MIN_YEAR    = _s.ABSOLUTE_MIN_YEAR;
@@ -1869,7 +1824,6 @@ const cifras = {
   // later render triggered by that same cascade doesn't lose it, but a real
   // user-driven filter/sort/search afterwards doesn't replay it either.
   let gallerySettled = true;
-  let isFirstDOMUpdate = true;
 
   // Calculate year of event
   // Fecha "d/m/aaaa" (o "aaaa-m-d") a milisegundos, para ordenar. Los eventos
@@ -2049,15 +2003,12 @@ const cifras = {
 
   // -------------------------------------------------------
   // Galería masonry 2.1 (ver decisions.md D-015): grid + row-span medido,
-  // orden aleatorio estable y scroll infinito.
+  // en cronológico; lo que se monta lo decide `montarSitio()` (D-395).
   // -------------------------------------------------------
   // El alto de fila y el hueco de la rejilla viven en el script en línea que va
   // justo detrás de `#gallery-grid` (`window.__melSpanTarjeta`), que es el que
   // dimensiona las tarjetas antes del primer pintado (D-288).
 
-  let galleryVisibleCount = PAGE_SIZE;
-  let galleryOrderedCache = [];
-  let sentinelObserver = null;
   let mapResizeObserver = null;
   let observadorTabla = null;   // ver más abajo: el ancho de la tabla, no el de la ventana
 
@@ -2103,55 +2054,6 @@ const cifras = {
     window.__melSizeGalleryCard(card, width);
   }
 
-  // Precarga con margen amplio (D-270).
-  //
-  // Los carteles van `loading="lazy"` salvo los ocho primeros (D-258), y de la
-  // decisión de CUÁNDO pedirlos se encarga el navegador. El margen con el que
-  // se adelanta no está en ninguna norma, y **Safari es mucho más tacaño que
-  // Chrome**: pide la foto casi cuando ya la tienes delante. De ahí las dos
-  // cosas que reportó el propietario y que son la misma: al hacer scroll
-  // rápido se ven las cajas blancas hasta que la imagen llega, y al VOLVER de
-  // una ficha las tarjetas que quedan por ENCIMA del cartel de origen se
-  // quedan en blanco — la restauración deja el scroll a media galería, esas
-  // nunca han pasado por pantalla y nadie las ha pedido.
-  //
-  // Se deja de depender de ese criterio: un observador propio con 1500px de
-  // margen (el mismo orden que el centinela del scroll infinito) asciende cada
-  // imagen a `eager` ANTES de que haga falta. No descarga nada de más — son
-  // las mismas imágenes, solo que pedidas a tiempo — y desde D-258 salen de la
-  // caché del navegador en las revisitas.
-  let observadorPrecarga = null;
-  let raizPrecarga = null;
-  function precargarCercanas(grid) {
-    if (!grid || typeof IntersectionObserver === 'undefined') return;
-    const raiz = document.getElementById('view-galería');
-    // El observador se rehace si su CONTENEDOR de referencia ya no es el que
-    // está en el documento. En una navegación suave el DOM se cambia entero,
-    // así que un observador guardado se queda apuntando a un contenedor
-    // desconectado y sus intersecciones no vuelven a dispararse nunca — y la
-    // vuelta de una ficha, que es justo cuando más falta hace, sería el primer
-    // sitio donde fallaría. Es el mismo cuidado que ya se tiene con el mapa
-    // (`isStale` en switchView), por la misma razón.
-    if (observadorPrecarga && (raizPrecarga !== raiz || (raizPrecarga && !raizPrecarga.isConnected))) {
-      observadorPrecarga.disconnect();
-      observadorPrecarga = null;
-    }
-    if (!observadorPrecarga) {
-      raizPrecarga = raiz;
-      observadorPrecarga = new IntersectionObserver((entradas) => {
-        entradas.forEach((entrada) => {
-          if (!entrada.isIntersecting) return;
-          const img = entrada.target;
-          // Cambiar `loading` de lazy a eager con el `src` ya puesto dispara la
-          // descarga en el acto; y una vez pedida, no hay nada que vigilar.
-          if (img.loading === 'lazy') img.loading = 'eager';
-          observadorPrecarga.unobserve(img);
-        });
-      }, { root: raiz, rootMargin: '1500px 0px' });
-    }
-    grid.querySelectorAll('img[loading="lazy"]').forEach((img) => observadorPrecarga.observe(img));
-  }
-
   // Llamado por el onload inline de cada <img> (y por la repesca de imágenes
   // ya completas tras cada render): publica el ratio real en la tarjeta.
   //
@@ -2195,34 +2097,15 @@ const cifras = {
   // conservan la suya. Al cambiar, la transición de `rotate`/`translate` hace
   // que giren mientras viajan. En la galería normal no se usa y no estorba.
   const POSTURAS = [[-0.77, 0.6, 0], [0.54, -0.8, 1], [-0.31, 0.4, -0.6], [0.92, -0.4, 0.4], [-0.54, 1, 0.8], [0.31, -0.6, -0.4], [-1, 0.2, 0.6]];
-  // `suave` solo cuando hay vuelo (arrastre, orden): si no, la postura nueva
-  // se pone de golpe. Al volver de una ficha la galería se rehace con el
-  // filtro guardado mientras está oculta, y sin esto los carteles aparecían
-  // girando hacia su postura nueva (el «clic» al final de la vuelta).
-  // Con vuelo (`dur`), cada cartel recibe aquí su ritmo (`_ritmo`: duración y
-  // espera, ver reproducirFlipGaleria) y su postura viaja con él: tiene que
-  // quedar puesto ANTES de cambiar la postura, o la transición arranca con la
-  // de serie (rápida al principio: el saltito antes de salir).
-  function ponerPosturas(grid, suave = false, dur = 0) {
-    let i = 0;
-    const cambiadas = [];
-    for (const el of grid.children) {
-      if (!el.dataset || !el.dataset.id) continue;
-      if (suave && dur) {
-        el._ritmo = [Math.round(dur * (0.85 + Math.random() * 0.4)), retrasoLeve()];
-        el.style.setProperty('--mov-sitio', `${el._ritmo[0]}ms ${FLIP_EASE} ${el._ritmo[1]}ms`);
-        clearTimeout(el._finSitio);
-        el._finSitio = setTimeout(() => el.style.removeProperty('--mov-sitio'), el._ritmo[0] + el._ritmo[1]);
-      }
-      const [r, fx, fy] = POSTURAS[i++ % POSTURAS.length];
-      if (el.style.getPropertyValue('--r') === String(r)) continue;
-      if (!suave) el.style.setProperty('transition', 'none', 'important');
+  function ponerPosturas(grid) {
+    const cartas = [...grid.children].filter(el => el.dataset?.id);
+    cartas.forEach((el, i) => {
+      const [r, fx, fy] = POSTURAS[i % POSTURAS.length];
+      el.style.setProperty('transition', 'none', 'important');   // de golpe: si no, se les ve girar al cargar
       el.style.setProperty('--r', r); el.style.setProperty('--fx', fx); el.style.setProperty('--fy', fy);
-      cambiadas.push(el);
-    }
-    if (suave || !cambiadas.length) return;
+    });
     void grid.offsetWidth;
-    cambiadas.forEach(el => el.style.removeProperty('transition'));
+    cartas.forEach(el => el.style.removeProperty('transition'));
   }
 
   function buildGalleryCard(item, i) {
@@ -2287,13 +2170,8 @@ const cifras = {
     return card;
   }
 
-  // Guardería de tarjetas retiradas por el filtro (D-251, idea del
-  // propietario). Una tarjeta que sale del rango no se destruye: se guarda
-  // desmontada con su <img> ya cargada, y si su año vuelve al rango se
-  // revive tal cual — sin volver a pedir ni descodificar nada. Es lo que
-  // hace que arrastrar el slider adelante y atrás no reestrene tarjetas en
-  // blanco. Tope holgado por si el archivo crece; hoy caben todas.
-  const guarderiaTarjetas = new Map();
+  // Tarjetas retiradas que se guardan desmontadas, con su foto ya cargada, por si
+  // vuelven (D-251; `sitio.guardadas`).
   const GUARDERIA_MAX = 150;
 
   // Duración y curva ÚNICAS para los vuelos de reordenación (galería Y
@@ -2309,140 +2187,15 @@ const cifras = {
   const FLIP_EASE = getComputedStyle(document.documentElement).getPropertyValue('--mel-curva-viaje').trim()
     || 'cubic-bezier(0.45, 0, 0.15, 1)';
 
-  // FLIP del reorden de la galería durante el ARRASTRE del slider (D-251,
-  // regla 2: animación contenida = transforms). Sustituye a la view
-  // transition en ese camino: mueve los nodos reales — las imágenes siguen
-  // vivas, nada se fotografía — así que las supervivientes DESLIZAN a su
-  // sitio nuevo (al quitar años por la izquierda con orden cronológico, se
-  // ve subir a las que quedan, que es la lectura natural que pedía el
-  // propietario) y las que entran hacen un fundido corto.
-  //
-  // Con la Web Animations API, NO con transiciones CSS, y no es capricho:
-  // `.gallery-item` lleva su transición de hover con `!important` (más
-  // abajo, en el CSS), así que el juego clásico del FLIP — `transition:
-  // none` para colocar la inversión y reactivarla para el vuelo — pierde
-  // siempre contra esa regla y las tarjetas saltan en seco (comprobado en
-  // el navegador con el patrón aislado). `el.animate()` va por fuera de la
-  // cascada: ni lee ni escribe `style.transition`, gana a la transición en
-  // el orden de composición, y al terminar se limpia sola (sin `fill`).
-  //
-  // Aguanta cruces ENCADENADOS: los rects viejos se capturan ANTES de
-  // reconciliar (posición visual, con el vuelo anterior incluido porque la
-  // animación afecta al rect), aquí se CANCELAN los vuelos pendientes para
-  // medir el destino sobre layout limpio, y cada tarjeta viaja del delta a
-  // cero — un cruce que las pilla a medio vuelo las redirige desde donde
-  // estén.
-  let vuelosGaleria = [];
-  // Relevo del deslizador (D-394): los que se van aguantan debajo hasta que los
-  // que llegan a la PANTALLA han aterrizado, y el siguiente filtrado espera a
-  // eso mismo (`finVueloGaleria`, en el reloj de performance.now()). Con tiempos
-  // sueltos, el arrastre relanzaba cada 580 ms viajes de hasta 1,2 s: no
-  // llegaban nunca, los viejos ya se habían apagado y la galería quedaba en blanco.
-  let finVueloGaleria = 0;
-  let despedidasDePasada = [];
-  let despedidasEnCurso = 0;   // fantasmas de la galería en marcha (z -1, ver la despedida)
-  // Deriva (apilada, propietario, 24/12/2026): como un cartel que resbala por
-  // el suelo, algunos de los que viajan giran un poco mientras se mueven y
-  // siguen girando hacia el MISMO lado después de llegar, frenando, cada uno
-  // con su cola. Nunca vuelven atrás: el giro cambia la postura (--deriva se
-  // suma al `rotate` del CSS) y no regresa. Se queda entre unos ±4,5°: si ya está
-  // torcido hacia un lado, el siguiente giro va hacia el otro.
   // Salida un poco tarde para algunos (hasta 100 ms), para que no arranquen
   // todos a la vez (propietario, 24/12/2026).
   const retrasoLeve = () => (Math.random() < 0.6 ? Math.round(Math.random() * 100) : 0);
-  function derivar(el, dur, espera = 0) {
-    if (Math.random() < 0.3) return;
-    const antes = parseFloat(el.style.getPropertyValue('--deriva')) || 0;
-    const lado = Math.abs(antes) > 0.5 ? -Math.sign(antes) : (Math.random() < 0.5 ? -1 : 1);
-    const giro = lado * (1.5 + Math.random() * 2.5);   // un pelín más (propietario, 24/12/2026)
-    const total = Math.round(dur + 300 + Math.random() * 900);
-    el.style.setProperty('--mov-giro', `${total}ms cubic-bezier(0.3, 0.05, 0.1, 1) ${espera}ms`);
-    el.style.setProperty('--deriva', `${(antes + giro).toFixed(2)}deg`);
-    clearTimeout(el._finDeriva);
-    el._finDeriva = setTimeout(() => el.style.removeProperty('--mov-giro'), total + espera);
-  }
-  function reproducirFlipGaleria(grid, rectsViejos, entrantes, dur = FLIP_DUR, ease = FLIP_EASE) {
-    const apilada = grid.classList.contains('apilada');
-    vuelosGaleria.forEach(a => { try { a.cancel(); } catch (e) {} });
-    vuelosGaleria = [];
-    let finEnPantalla = dur;
-    const contarSiSeVe = (el, fin) => {
-      const r = el.getBoundingClientRect();
-      if (r.bottom > 0 && r.top < innerHeight) finEnPantalla = Math.max(finEnPantalla, fin);
-    };
 
-    // Misma referencia que la captura: relativa a la rejilla (ver D-252 en
-    // el punto de captura — el scroll no debe colarse en los deltas).
-    const baseNueva = grid.getBoundingClientRect();
-    Array.from(grid.children).forEach(el => {
-      const viejo = el.dataset && el.dataset.id && rectsViejos.get(el.dataset.id);
-      if (!viejo) return;
-      const nuevo = el.getBoundingClientRect();
-      // Por el centro: en la apilada la caja de un cartel girado cambia de
-      // tamaño con el giro, y su esquina no dice dónde está.
-      const dx = viejo.left + viejo.width / 2 - (nuevo.left - baseNueva.left + nuevo.width / 2);
-      const dy = viejo.top + viejo.height / 2 - (nuevo.top - baseNueva.top + nuevo.height / 2);
-      if (!(Math.abs(dx) > 1 || Math.abs(dy) > 1)) return;
-      // En la apilada cada cartel viaja a su ritmo (propietario, 24/12/2026),
-      // con la curva común para todos: entre un 15 % menos y un 25 % más de
-      // tiempo y, algunos, una salida hasta 100 ms más tarde (`backwards`:
-      // mientras espera se queda donde estaba).
-      const ritmo = apilada && el._ritmo;
-      el._ritmo = null;
-      let suDur = ritmo ? ritmo[0] : apilada ? Math.round(dur * (0.85 + Math.random() * 0.4)) : dur;
-      // Los viajes largos (más de media pantalla) tardan más, hasta un 60 %
-      // más a partir de pantalla y media: en el móvil, meter años por la
-      // izquierda empuja carteles 1.400–3.200 px y bajaban como un rayo.
-      if (apilada) suDur = Math.round(suDur * (1 + Math.min(0.6, Math.max(0, Math.hypot(dx, dy) - innerHeight / 2) / (2 * innerHeight))));
-      const espera = ritmo ? ritmo[1] : apilada ? retrasoLeve() : 0;
-      contarSiSeVe(el, suDur + espera);   // antes de animarlo: aquí aún está en su destino
-      // En la apilada el vuelo va en `translate` SUMADO a la postura y no en
-      // `transform`: `transform` se aplica DESPUÉS del giro y del aumento del
-      // cartel, así que el desplazamiento salía girado y escalado (con 3–5° y
-      // 1.400 px de viaje, ~70 px fuera; en el móvil, con el aumento, más de
-      // 200): carteles que salían de donde no estaban, con un salto al
-      // relanzarse (propietario, 24/12/2026). `translate` va antes que todo.
-      vuelosGaleria.push(apilada
-        ? el.animate([{ translate: `${dx}px ${dy}px` }, { translate: '0px 0px' }],
-            { duration: suDur, easing: ease, delay: espera, fill: 'backwards', composite: 'add' })
-        : el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0, 0)' }],
-            { duration: suDur, easing: ease }));
-      if (apilada) derivar(el, suDur, espera);
-    });
-
-    // Entradas al ritmo de la pasada (D-256): con el compás del arrastre son
-    // los ~260ms de siempre, pero en el sort (vuelos de hasta 1500ms) crecen
-    // hasta 500 — si no, media rejilla aparecía "de golpe" al lado de vuelos
-    // lentos y el barajado se leía como un corte. Por WAAPI y no con la
-    // clase CSS de antes: mismas razones de siempre (ámbito) y así entran en
-    // vuelosGaleria y un cruce encadenado las redirige en vez de pisarlas.
-    // En la apilada (propietario, 24/12/2026) entran más despacio y girando
-    // hasta su postura: el giro de `transform` se suma al de `rotate`, que es
-    // la postura, así que llegan a ella. Cada una a su aire, al azar: hacia
-    // un lado o al otro, entre 3 y 9° y entre 0,6 y 1,1 s (propietario: «todos
-    // los que aparecen lo hacen igual»).
-    const durEntrada = Math.max(260, Math.min(500, Math.round(dur / 3)));
-    (entrantes || []).forEach(el => {
-      if (el.dataset && rectsViejos.has(el.dataset.id)) return;
-      const giro = apilada ? (Math.random() < 0.5 ? -1 : 1) * (3 + Math.random() * 6) : 0;
-      vuelosGaleria.push(el.animate(
-        [{ opacity: 0, transform: `rotate(${giro.toFixed(2)}deg) scale(0.9)` }, { opacity: 1, transform: 'rotate(0deg) scale(1)' }],
-        apilada
-          ? { duration: Math.round(Math.max(600, dur / 2) * (1 + Math.random() * 0.8)), easing: 'cubic-bezier(0.2, 0, 0, 1)', delay: retrasoLeve(), fill: 'backwards' }
-          : { duration: durEntrada, easing: 'ease-out' }
-      ));
-    });
-
-    despedidasDePasada.forEach(a => a.effect.updateTiming({ duration: finEnPantalla }));
-    // La cola de la curva casi no se mueve: con el 80 % del tiempo ya están en su sitio.
-    finVueloGaleria = performance.now() + finEnPantalla * 0.8;
-  }
-
-  // ---- Galería «en el sitio» (D-395; `?filtro=normal` da la de antes) ----
+  // ---- Galería «en el sitio» (D-395) ----
   // Idea del propietario (24/12/2026): al mover los años ningún cartel cambia de
   // sitio; los de fuera del rango se van y el scroll viaja solo hasta el año del
-  // tirador que se mueve. Al BUSCAR sí se recolocan y cierran huecos. Solo tiene
-  // sentido por fecha: con la Lista ordenada por otra columna sigue lo de siempre.
+  // tirador que se mueve. Al BUSCAR sí se recolocan y cierran huecos. Siempre de
+  // antiguo a reciente, esté como esté ordenada la Lista (D-363).
   //
   // El sitio de cada cartel se CALCULA (`planificar`: la misma cuenta que hace
   // el navegador con la rejilla) y solo se montan los cercanos a la pantalla:
@@ -2464,16 +2217,12 @@ const cifras = {
   // mueven: solo se evaporan (propietario, 24/12/2026).
   const SITIO_DEPRISA = 5;
   const sinMovimiento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const usaSitio = () => sessionStorage.getItem('mel-filtro') !== 'normal';
   const vistaSitio = () => document.getElementById('view-galería');
 
+  // Del orden servido y no de `archives`, que lleva el de la columna de la Lista.
   function secuenciaEnSitio() {
-    if (!usaSitio()) return null;
     const consulta = normalizarParaBuscar(searchQuery);
-    const items = archives.filter(x => getYear(x.fecha) !== null && coincideConLaBusqueda(x, consulta));
-    const anios = items.map(x => getYear(x.fecha));
-    const asc = anios.every((a, i) => !i || a >= anios[i - 1]);
-    return asc || anios.every((a, i) => !i || a <= anios[i - 1]) ? { items, asc } : null;
+    return initialArchives.filter(x => getYear(x.fecha) !== null && coincideConLaBusqueda(x, consulta));
   }
 
   // Dónde cae cada cartel. Réplica de la colocación automática de CSS Grid (por
@@ -2810,7 +2559,7 @@ const cifras = {
     if (!sitio.raf) { frenarInercia(v, true); encuadrarSitio(false); }
     const { ini, fin } = extremosSitio(), arriba = ini * FILA_SITIO;
     const abajo = g.offsetTop + parseFloat(getComputedStyle(g).paddingTop) + fin * FILA_SITIO + 24 - v.clientHeight;
-    sitio.objetivo = (cual === 'min') === sitio.asc ? arriba : Math.max(arriba, abajo);
+    sitio.objetivo = cual === 'min' ? arriba : Math.max(arriba, abajo);
     if (sinMovimiento()) { v.scrollTop = sitio.objetivo; frenarInercia(v, false); encuadrarSitio(true); montarSitio(); return; }
     const dir = Math.sign(sitio.objetivo - v.scrollTop) || 1;
     acortarViaje(v);
@@ -2826,12 +2575,6 @@ const cifras = {
     sitio.montadas.clear(); sitio.saliendo.clear(); sitio.nuevos.clear(); sitio.aparte.clear();
     Object.assign(sitio, { raf: 0, vel: 0, clave: '', plan: [], base: 0 });
     if (sitio.grid) sitio.grid.style.isolation = sitio.grid.style.height = '';
-  }
-  function salirDeSitio(grid) {
-    if (!grid || !grid.classList.contains('en-sitio')) return;
-    vaciarSitio();
-    grid.classList.remove('en-sitio');
-    sitio.grid = null;
   }
   // Cambia el ancho, el hueco o se mide un cartel nuevo: mismo sitio en pantalla.
   function replanificarSitio(aLaFuerza) {
@@ -2850,7 +2593,7 @@ const cifras = {
     montarSitio();
   }
 
-  function aplicarSitio(grid, { items, asc }) {
+  function aplicarSitio(grid, items) {
     const v = vistaSitio(), nueva = sitio.grid !== grid;
     if (nueva) {
       sitio.grid = null; sitio.montadas.clear(); sitio.saliendo.clear(); sitio.guardadas.clear();
@@ -2880,11 +2623,10 @@ const cifras = {
       }
     }
     const vacia = !sitio.montadas.size;
-    const clave = `${normalizarParaBuscar(searchQuery)}|${asc}|${items.length}`;
+    const clave = `${normalizarParaBuscar(searchQuery)}|${items.length}`;
     const otros = clave !== sitio.clave;
     const antes = sitio.rango;
     sitio.items = items;
-    sitio.asc = asc;
     sitio.rango = [minYear, maxYear];
     const tirador = nueva || vacia || otros ? null : minYear !== antes[0] ? 'min' : maxYear !== antes[1] ? 'max' : null;
     const quieto = nueva || restaurandoVuelta() || !grid.offsetHeight || sinMovimiento();
@@ -2915,7 +2657,7 @@ const cifras = {
     sitio.montadas.forEach((el, id) => { if (porId.has(id)) prepararEnSitio(el, porId.get(id)); });
     encuadrarSitio(true);
     const flyer = restaurandoVuelta() && porId.get(_s.pendingReturn.flyer);
-    v.scrollTop = flyer ? Math.max(0, (flyer.fila - sitio.base) * FILA_SITIO - (_s.pendingReturn.flyerTop ?? v.clientHeight / 3)) : tirador === 'max' && asc ? v.scrollHeight : 0;
+    v.scrollTop = flyer ? Math.max(0, (flyer.fila - sitio.base) * FILA_SITIO - (_s.pendingReturn.flyerTop ?? v.clientHeight / 3)) : tirador === 'max' ? v.scrollHeight : 0;
     seVan.forEach(([id, el]) => {
       const r = cajas.get(id);
       if (r && visible(r)) salirDeEnSitio(id, el, 1, r.top);
@@ -3400,43 +3142,6 @@ const cifras = {
     });
   }
 
-  // Scroll infinito: el centinela (#gallery-sentinel, hermano de la rejilla)
-  // entra en el margen de precarga y se añade el siguiente lote SIN tocar lo
-  // ya colocado. Búsquedas y filtros no interfieren: resetean
-  // galleryVisibleCount y pasan por el rebuild completo de performDOMUpdates.
-  function appendGalleryBatch() {
-    const gridContainer = document.getElementById('gallery-grid');
-    const galleryViewEl = document.getElementById('view-galería');
-    if (!gridContainer || !galleryViewEl || galleryViewEl.classList.contains('hidden')) return;
-    if (usaSitio()) return;   // ahí monta y desmonta `montarSitio()`
-    // De dónde sigue el lote lo dice el DOM, no el contador. Son dos formas de
-    // anotar el mismo hecho —cuántas tarjetas hay pintadas— y se escriben en
-    // horarios distintos: el contador, de forma síncrona y desde cuatro sitios
-    // (initHomePage, updateSlider, el buscador y applyReturnState); el DOM, de
-    // forma asíncrona, dentro de performDOMUpdates, que filterArchives() le
-    // entrega a document.startViewTransition(). Al volver de una ficha esas dos
-    // agendas se cruzan y el contador se queda en 32 con 50 tarjetas ya
-    // pintadas: el lote pedía el tramo 32–50, que estaba en pantalla, y lo
-    // añadía otra vez (18 tarjetas duplicadas). El DOM es lo único que no puede
-    // mentir sobre lo que hay pintado, así que manda él y el contador se limita
-    // a seguirlo.
-    const startIdx = gridContainer.children.length;
-    const next = galleryOrderedCache.slice(startIdx, startIdx + PAGE_SIZE);
-    if (next.length === 0) return;
-    galleryVisibleCount = startIdx + next.length;
-    next.forEach((item, i) => {
-      const card = buildGalleryCard(item, startIdx + i);
-      gridContainer.appendChild(card);
-      const img = card.querySelector('img');
-      if (img && img.complete) measureFlyerImg(img);
-    });
-    ponerPosturas(gridContainer);
-    // Los carteles ya vistos antes (se bajó, se filtró y se volvió a bajar) no
-    // vuelven a pasar por el placeholder.
-    dimensionarConocidas(gridContainer);
-    precargarCercanas(gridContainer);
-  }
-
   // Determine dynamic bounds
   function calculateDynamicBounds() {
     let min = Infinity;
@@ -3493,32 +3198,13 @@ const cifras = {
   // while `#slider-track-wrapper` has D-068's `.dragging` class.
   let sliderLastFilterAt = 0;
   let sliderTrailingTimer = null;
-  // Al ritmo del vuelo (D-252, la "interpolación" que pidió el propietario):
-  // ningún filtrado nuevo hasta que la animación FLIP en curso ha terminado.
-  // En un arrastre rápido los años intermedios NO se reproducen — el disparo
-  // agrupado (trailing) lee el rango vigente al saltar, así que se va
-  // directo del vuelo en curso al último año pisado. Antes era 120ms y solo
-  // táctil (D-086 r4/r6, cuando el problema era el hilo principal); ahora
-  // marca el compás de la animación y aplica a CUALQUIER puntero.
-  const SLIDER_DRAG_FILTER_THROTTLE_MS = FLIP_DUR + 30;
+  // Lo mínimo entre dos filtrados durante el arrastre, con cualquier puntero.
+  const SLIDER_DRAG_FILTER_THROTTLE_MS = 120;
   // Último rango (min-max) que llegó a programar un filtrado. Con él,
   // updateSlider() ignora los `input` de un arrastre que no cruzan de año.
   // (La serialización de transiciones de D-248 vivió aquí y se retiró en
   // D-251: el arrastre ya no arranca transiciones que serializar.)
   let ultimoRangoSlider = null;
-  // El `change` del soltar que descarga una pasada agrupada pendiente forma
-  // parte del ARRASTRE aunque la clase `.dragging` ya no esté: debe volar
-  // por FLIP, no arrancar una view transition discreta justo al soltar
-  // (D-253 — el propietario veía parpadear el fondo de la toolbar y hasta
-  // el slider en ese instante). Bandera de un solo uso, la consume
-  // filterArchives.
-  let vueloDeSoltado = false;
-  // La búsqueda del visitante viaja por FLIP, como el arrastre del deslizador y
-  // el orden (D-344): sin transición de vista, así que la cabecera (buscador,
-  // cifras, deslizador) no se fotografía y sigue viva mientras se escribe. Con
-  // fotos, en Safari se veían letras y contadores dobles y el cursor yendo y
-  // viniendo en cada letra (D-343). Bandera de un solo uso, como la de arriba.
-  let vueloDeBusqueda = false;
 
   function scheduleFilterArchives() {
     if (sliderUpdateScheduled) return;
@@ -3561,45 +3247,19 @@ const cifras = {
     if (rango === ultimoRangoSlider && (isDragging || !sliderTrailingTimer)) return;
     ultimoRangoSlider = rango;
 
-    // El slider YA NO resetea la posición — ni arrastrando, ni al soltar, ni
-    // con el clic en barra (D-252): quien está al final del scroll y toca el
-    // slider se queda donde está. Si el contenido encoge, el navegador
-    // recorta el scroll él solo, y el FLIP mide en coordenadas relativas a
-    // la rejilla precisamente para que ese recorte no ensucie los vuelos.
-    // La búsqueda conserva su vuelta arriba: tiene su propio
-    // reiniciarPosicion() en su handler.
-
-    // El throttle marca el compás del FLIP para CUALQUIER puntero (D-252;
-    // la exención del ratón de D-086 r6 tenía sentido cuando esto protegía
-    // al hilo principal — ahora agrupa cruces para que cada vuelo termine).
     if (!isDragging) {
       // Hay una pasada agrupada pendiente: ella es el remate del arrastre y lee
-      // el rango vigente. Soltar no la adelanta (D-394): cortaba a medias el
-      // viaje en curso y se veía otro hueco.
+      // el rango vigente. Soltar no la adelanta (D-394).
       if (sliderTrailingTimer) return;
-      // Sin arrastre (clic en la barra, teclado, remate del soltar) también
-      // viaja por FLIP (D-345): la galería ya no usa transición de vista.
-      vueloDeSoltado = true;
       scheduleFilterArchives();
       return;
     }
 
-    // El compás del vuelo solo aplica con la GALERÍA a la vista (D-253): en
-    // la Lista las filas no marean al moverse (criterio del propietario) y
-    // es mejor reproducir todos los años; allí queda el throttle corto de
-    // siempre (120ms, D-086 r4), que protege el hilo principal sin agrupar.
-    const vistaGaleria = document.getElementById('view-galería');
-    const compas = (vistaGaleria && !vistaGaleria.classList.contains('hidden') && !document.querySelector('#gallery-grid.en-sitio'))
-      ? SLIDER_DRAG_FILTER_THROTTLE_MS : 120;
-
-    // Y en la galería, además, hasta que los que llegan han aterrizado (D-394).
     const filtrarCuandoToque = () => {
-      const libre = Math.max(sliderLastFilterAt + compas, compas > 120 ? finVueloGaleria : 0);
-      const falta = libre - performance.now();
+      const falta = sliderLastFilterAt + SLIDER_DRAG_FILTER_THROTTLE_MS - performance.now();
       sliderTrailingTimer = falta > 0 ? setTimeout(filtrarCuandoToque, falta) : null;
       if (sliderTrailingTimer || !sliderMin.isConnected) return;   // la portada ya no está
       sliderLastFilterAt = performance.now();
-      vueloDeSoltado = true;   // puede llegar con el dedo ya levantado: vuela igual
       scheduleFilterArchives();
     };
     if (!sliderTrailingTimer) filtrarCuandoToque();
@@ -3657,7 +3317,6 @@ const cifras = {
       const view = document.querySelector('.view-panel:not(.hidden)')?.id?.replace('view-', '') || 'galería';
       const state = {
         view,
-        galleryVisibleCount,
         sortCol: currentSortCol,
         sortDir: currentSortDir,
         minYear,
@@ -3671,7 +3330,7 @@ const cifras = {
         // siempre acertase con el flyer de origen. El identificador sigue
         // siendo verdad aunque el alto cambie.
         flyer: _s.ultimoFlyerAbierto || null,
-        flyerTop: usaSitio() ? alturaEnVista(document.querySelector(`#gallery-grid [data-id="${_s.ultimoFlyerAbierto}"]`)) : null,   // dónde estaba en la pantalla
+        flyerTop: alturaEnVista(document.querySelector(`#gallery-grid [data-id="${_s.ultimoFlyerAbierto}"]`)),   // dónde estaba en la pantalla
         scroll: {
           galeria: document.getElementById('view-galería')?.scrollTop || 0,
           listaTable: document.getElementById('list-table-wrapper')?.scrollTop || 0,
@@ -3692,8 +3351,8 @@ const cifras = {
   // por cualquier otra vía arranca limpia.
   //
   // Va en dos fases porque el arranque de initHomePage() pisa parte de lo que
-  // queremos restaurar: updateSlider() resetea galleryVisibleCount
-  // y manda la galería arriba del todo, así que el rango de años tiene que
+  // queremos restaurar: updateSlider() filtra con los
+  // años del deslizador, así que el rango de años tiene que
   // aplicarse ANTES (para que el primer render ya salga filtrado) y la posición
   // dentro de ese resultado DESPUÉS.
   // El estado de vuelta vive en `_s` (no en una variable suelta) y con fecha de
@@ -3811,7 +3470,7 @@ const cifras = {
     return tarjeta && v ? tarjeta.parentElement.getBoundingClientRect().top + tarjeta.offsetTop - v.getBoundingClientRect().top : null;
   }
   function volverAlFlyer(idMel, timeoutMs = 10000) {
-    const dejado = usaSitio() ? _s.pendingReturn?.flyerTop ?? null : null;
+    const dejado = _s.pendingReturn?.flyerTop ?? null;
     const cont = document.getElementById('view-galería');
     if (!cont || !idMel) return false;
 
@@ -3984,19 +3643,9 @@ const cifras = {
     _s.pendingReturnUntil = 0;
   }
 
-  // Cambiar un filtro devuelve al principio del resultado: primera página, primer
-  // lote de scroll infinito y galería arriba. Quedarse a media profundidad sobre
-  // un resultado recién encogido dejaba al visitante varado entre huecos.
-  //
-  // Los tres reseteos van JUNTOS y detrás de un solo guard a propósito. Estuvieron
-  // copiados en los dos sitios que filtran (el slider de años y el buscador) y en
-  // los dos se protegió `galleryVisibleCount` pero no la página de la Lista. Como la
-  // galería no usa paginación, el descuido no se veía: el único síntoma era volver
-  // de una ficha a la Lista estando en la página 2 y aterrizar en la 1. Un guard
-  // por copia vuelve a divergir; este no puede.
+  // Buscar devuelve la galería arriba, menos si se está volviendo de una ficha.
   function reiniciarPosicion() {
     if (restaurandoVuelta()) return;
-    galleryVisibleCount = PAGE_SIZE;
     const galleryScroller = document.getElementById('view-galería');
     if (galleryScroller) galleryScroller.scrollTop = 0;
   }
@@ -4006,7 +3655,6 @@ const cifras = {
     if (!st) return;
 
     // Fase 2 — posición dentro del resultado ya filtrado.
-    galleryVisibleCount = Math.max(PAGE_SIZE, st.galleryVisibleCount || PAGE_SIZE);
     syncState();
     filterArchives();
 
@@ -4051,9 +3699,8 @@ const cifras = {
   //   navegación: /event/X?view=mapa&sort=fecha&dir=desc&location=Dickens+Tavern
   // El navegador indexa lo precargado por URL exacta, así que no había acierto y la
   // ficha se cargaba en frío — el propietario lo notó como "tarda muchísimo en
-  // abrir". Y no era un caso raro: el botón de ordenación deja `currentSortCol` en
-  // 'fecha', así que desde el primer uso TODA la precarga del sitio quedaba
-  // inútil, en la galería, en la lista y en el panel.
+  // abrir". Y no era un caso raro: con una columna de la Lista ordenada, TODA la precarga
+  // del sitio quedaba inútil.
   // Si hay que añadir un parámetro más, va aquí y las dos lo heredan.
   function eventUrl(idMel, { search = '', location = '' } = {}) {
     const activeViewName = document.querySelector('.view-panel:not(.hidden)')?.id?.replace('view-', '') || 'galería';
@@ -4868,26 +4515,7 @@ void main() {
     for (const [categoria, n] of Object.entries(stats)) ponerCifra('home-highlights-tags', categoria, n, true);
 
     const performDOMUpdates = () => {
-      // Galería y Lista comparten SIEMPRE la misma secuencia (`filtered`): la
-      // de la sesión mientras no se ordene nada, o la columna elegida en Lista
-      // en cuanto se ordene. Filtrar/buscar solo oculta, nunca reordena.
-      // La galería crece por lotes al hacer scroll (D-015). Su orden es aleatorio estable por sesión —
-      // EXCEPTO si el visitante ha elegido explícitamente un orden en Lista
-      // (currentSortCol), en cuyo caso la Galería adopta ese mismo orden
-      // (y los mismos filtros, ya aplicados en `filtered` por igual para
-      // ambas vistas) en vez del aleatorio.
-      const enSitio = secuenciaEnSitio();   // D-395: todos, y los años solo apagan
-      galleryOrderedCache = enSitio ? enSitio.items : [...filtered];
-      if (galleryVisibleCount < PAGE_SIZE) galleryVisibleCount = PAGE_SIZE;
-      const galleryShown = galleryOrderedCache.slice(0, galleryVisibleCount);
-
-      // 3. Populate Gallery Grid View
       const gridContainer = document.getElementById('gallery-grid');
-      // Estado del FLIP del arrastre (D-251): los llena la reconciliación de
-      // abajo y los consume reproducirFlipGaleria() tras el dimensionado.
-      let rectsViejosGaleria = null;
-      const entrantesGaleria = [];
-
       const viewsEmptyState = document.getElementById('views-empty-state');
       const listTableWrapper = document.getElementById('list-table-wrapper');
       const listMobileCards = document.getElementById('list-mobile-cards');
@@ -4944,280 +4572,20 @@ void main() {
         // en móvil por mucho que dijera el marcado— y borraba clases puestas desde
         // otro sitio. Era además redundante: lo único que se le añade a esta rejilla es `hidden`, y esa
         // se quita en la línea de arriba.
-        // En el primer render se conservan las tarjetas que ya vinieron del SSR
-        // (solo se miden) para no destruir el marcado servido... pero SOLO si
-        // coinciden con lo que toca pintar. No coinciden en dos casos reales:
-        // al recargar dentro de una sesión (el servidor baraja de nuevo y la
-        // sesión manda su propio orden) y al volver de una ficha de evento con
-        // filtros restaurados (el SSR sirve el archivo entero). Sin esta
-        // comprobación, ambos casos se quedaban mostrando el HTML del servidor.
-        const ssrIds = Array.from(gridContainer.children).map(el => el.dataset.id);
-        const targetIds = galleryShown.map(x => x.idMel);
-        const ssrMatchesTarget = ssrIds.length === targetIds.length
-          && ssrIds.every((id, i) => id === targetIds[i]);
-        if (!enSitio) salirDeSitio(gridContainer);
-        if (enSitio) {
-          // De la rejilla se encarga `aplicarSitio()`, más abajo.
-        } else if (isFirstDOMUpdate && gridContainer.children.length > 0 && ssrMatchesTarget) {
-          gridContainer.querySelectorAll('img').forEach(img => {
-            if (img.complete) measureFlyerImg(img);
-          });
-          precargarCercanas(gridContainer);
-        } else {
-          // Reconciliación por idMel, NO borrado total (D-249). Antes esto era
-          // `innerHTML = ''` + reconstruir las 32 tarjetas en cada filtrado, y
-          // una <img> recién creada (lazy + async) llega SIN descodificar a la
-          // foto "nueva" de la view transition: en escritorio la caché lo tapa,
-          // en Chrome móvil se veían cajas blancas moviéndose durante toda la
-          // animación (reportado con la búsqueda de siempre igual que con el
-          // arrastre del slider). Mover un nodo existente conserva su imagen
-          // descodificada, su medida del masonry y sus listeners — los tiene
-          // seguro: o nació de buildGalleryCard o es SSR pasado por
-          // bindInitialCardClicks. Solo se crean las tarjetas que ENTRAN al
-          // resultado y se retiran las que salen — y las que salen van a la
-          // guardería, no a la basura (D-251).
-          //
-          // Durante el arrastre, el reorden lo anima el FLIP (D-251): la
-          // posición VISUAL de partida se captura aquí, antes de tocar nada
-          // (con el transform de un vuelo anterior incluido, si lo hay), y
-          // reproducirFlipGaleria() se dispara tras dimensionarConocidas(),
-          // cuando la rejilla ya está en su layout final.
-          if (arrastrandoSlider || animacionOrdenLenta) {
-            // También en el SORT del botón (D-255): el reordenado viaja por
-            // FLIP de identidad — cada cartel vuela a su sitio — en vez de la
-            // view transition por huecos, que "transformaba" una tarjeta en
-            // otra (emparejaba por posición) y fotografiaba 32 grupos.
-            // Coordenadas RELATIVAS a la rejilla, no al viewport (D-252): si
-            // el scroll cambia entre la captura y la medición del destino
-            // (p. ej. el navegador lo recorta porque el contenido encogió),
-            // unos rects de viewport meterían ese desplazamiento común en
-            // todos los deltas y la rejilla entera parecería volar en bloque.
-            // Relativo al grid, el FLIP solo anima reordenación de verdad.
-            const baseVieja = gridContainer.getBoundingClientRect();
-            rectsViejosGaleria = new Map();
-            Array.from(gridContainer.children).forEach(el => {
-              if (!el.dataset || !el.dataset.id) return;
-              const r = el.getBoundingClientRect();
-              if (!r.height) return;   // sin caja no hay posición que contar
-              const est = getComputedStyle(el);
-              rectsViejosGaleria.set(el.dataset.id, {
-                left: r.left - baseVieja.left,
-                top: r.top - baseVieja.top,
-                width: r.width,
-                height: r.height,
-                // Para el fantasma: su caja SIN transformar (la de arriba es la
-                // de un cartel girado y aumentado en la apilada: colocarlo con
-                // ella lo agrandaba, el «saltito» antes de irse) y su postura,
-                // que va por el hueco (nth-child) y cambiaría al moverse los demás.
-                caja: [el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight],
-                postura: ['--r', '--fx', '--fy', '--deriva'].map((v) => [v, est.getPropertyValue(v)]),
-                // Y dónde lo tenía su vuelo (o su entrada) a medio camino: sin
-                // esto, un cartel que se iba en pleno vuelo aparecía en el
-                // destino de ese vuelo y no donde se veía («carteles que no
-                // son», propietario, 24/12/2026).
-                vuelo: est.transform && est.transform !== 'none' ? est.transform + ' ' : '',
-                // En la apilada el vuelo va en `translate` (ver
-                // reproducirFlipGaleria): el fantasma se queda con el que
-                // llevaba, y con su giro de ese instante.
-                pos: [est.translate, est.rotate],
-              });
-            });
-          }
-          const vivas = new Map();
-          Array.from(gridContainer.children).forEach(el => {
-            if (el.dataset && el.dataset.id) vivas.set(el.dataset.id, el);
-          });
-          const conservadas = new Set();
-          // Colocación SOLO si el nodo no está ya donde toca (D-254). El
-          // appendChild incondicional de antes movía TODAS las tarjetas en
-          // cada pasada aunque el orden no cambiara, y en iOS mover un nodo
-          // con <img> puede repintarla — el parpadeo de las tarjetas de
-          // ARRIBA que vio el propietario al recortar por la derecha, cuando
-          // allí no debería inmutarse nada. Un nodo que ya es el siguiente
-          // del cursor no se toca.
-          // Saltando estorbos (fantasmas absolutos y tarjetas que van a salir
-          // en esta misma pasada): sin el salto, cada tarjeta viva posterior a
-          // un estorbo se movía de DOM sin necesidad (D-256).
-          const idsMostrados = new Set(galleryShown.map(x => x.idMel));
-          const esEstorboCarta = n => !n.dataset || !n.dataset.id || !idsMostrados.has(n.dataset.id);
-          let cursorGaleria = null;
-          const colocarEnGaleria = (nodo) => {
-            let siguiente = cursorGaleria ? cursorGaleria.nextSibling : gridContainer.firstChild;
-            while (siguiente && siguiente !== nodo && esEstorboCarta(siguiente)) siguiente = siguiente.nextSibling;
-            if (siguiente !== nodo) gridContainer.insertBefore(nodo, siguiente);
-            cursorGaleria = nodo;
-          };
-          galleryShown.forEach((item, i) => {
-            const existente = vivas.get(item.idMel);
-            if (existente) {
-              conservadas.add(item.idMel);
-              colocarEnGaleria(existente);
-              return;
-            }
-            const guardada = guarderiaTarjetas.get(item.idMel);
-            if (guardada) {
-              guarderiaTarjetas.delete(item.idMel);
-              colocarEnGaleria(guardada);
-              entrantesGaleria.push(guardada);
-            } else {
-              const nueva = buildGalleryCard(item, i);
-              colocarEnGaleria(nueva);
-              entrantesGaleria.push(nueva);
-            }
-          });
-          const aGuarderia = (id, el) => {
-            ['transform', 'transition', 'opacity', 'position', 'left', 'top',
-             'width', 'height', 'pointerEvents', 'zIndex', 'translate', 'rotate'].forEach(p => { el.style[p] = ''; });
-            ['--r', '--fx', '--fy', '--deriva'].forEach(v => el.style.removeProperty(v));   // la postura congelada del fantasma
-            guarderiaTarjetas.set(id, el);
-            if (guarderiaTarjetas.size > GUARDERIA_MAX) {
-              guarderiaTarjetas.delete(guarderiaTarjetas.keys().next().value);
-            }
-          };
-          despedidasDePasada = [];
-          vivas.forEach((el, id) => {
-            if (conservadas.has(id)) return;
-            const rectRel = rectsViejosGaleria && rectsViejosGaleria.get(id);
-            if (!rectRel) {
-              // Sin arrastre (o sin caja medida) no hay despedida: fuera y a
-              // la guardería.
-              el.remove();
-              aGuarderia(id, el);
-              return;
-            }
-            // Despedida durante el arrastre (D-252): el PROPIO nodo hace de
-            // fantasma — clonarlo estrenaría una <img> sin descodificar, la
-            // enfermedad que venimos curando. Se queda en la rejilla pero
-            // fuera de flujo (absolute, coordenadas relativas al grid, que
-            // es `position: relative` para esto), sin `data-id` para que ni
-            // la reconciliación ni el FLIP lo confundan con una tarjeta
-            // viva, y encoge mientras se apaga. Al terminar recupera su id
-            // y pasa a la guardería, listo para revivir.
-            delete el.dataset.id;
-            el.style.position = 'absolute';
-            const [cL, cT, cW, cH] = rectRel.caja;
-            el.style.left = cL + 'px';
-            el.style.top = cT + 'px';
-            el.style.width = cW + 'px';
-            el.style.height = cH + 'px';
-            rectRel.postura.forEach(([v, x]) => { if (x) el.style.setProperty(v, x); });
-            if (gridContainer.classList.contains('apilada')) {
-              // Sin transición: con ella, el cambio a la posición congelada
-              // arrancaba desde el destino del vuelo anterior (a miles de px).
-              el.style.setProperty('transition', 'none', 'important');
-              [el.style.translate, el.style.rotate] = rectRel.pos;
-            }
-            el.style.pointerEvents = 'none';
-            // POR DEBAJO de las vivas (24/12/2026): con z 1 el que se iba
-            // terminaba de desvanecerse ENCIMA de las que llegaban a su sitio,
-            // y en la apilada, donde se pisan, se veía muy raro. Con z -1 la
-            // rejilla tiene que aislar sus capas mientras dure (si no, se iría
-            // también por detrás del fondo de la página); al acabar la última
-            // despedida se quita, para no cambiar con quién se pisa el hover.
-            el.style.zIndex = '-1';
-            despedidasEnCurso++;
-            gridContainer.style.isolation = 'isolate';
-            // Lo que dura el vuelo de las demás (24/12/2026; antes un tercio,
-            // ~260 ms): se transparentaba antes de que las otras llegaran a
-            // ocupar su sitio. Encoge desde el principio, pero la opacidad
-            // aguanta y cae al final, cuando las demás ya casi han llegado.
-            const durDespedida = Math.min(800, animacionOrdenLenta ? duracionOrden : FLIP_DUR);
-            const v0 = rectRel.vuelo;
-            const despedida = el.animate(
-              [{ opacity: 1, transform: v0 + 'scale(1)' },
-               { opacity: 1, transform: v0 + 'scale(0.96)', offset: 0.35 },
-               { opacity: 0, transform: v0 + 'scale(0.9)' }],
-              { duration: durDespedida, easing: 'ease-in-out' }
-            );
-            if (!animacionOrdenLenta) despedidasDePasada.push(despedida);   // su duración final, en reproducirFlipGaleria
-            despedida.onfinish = despedida.oncancel = () => {
-              if (--despedidasEnCurso <= 0) { despedidasEnCurso = 0; gridContainer.style.isolation = ''; }
-              el.remove();
-              el.dataset.id = id;
-              aGuarderia(id, el);
-            };
-          });
-          gridContainer.querySelectorAll('img').forEach(img => {
-            if (img.complete) measureFlyerImg(img);
-          });
-          precargarCercanas(gridContainer);
-        }
-        // Antes de que el navegador fotografíe el estado nuevo al salir de este
-        // callback, la cuadrícula tiene que estar YA colocada: las tarjetas cuyo
-        // cartel se midió antes reclaman aquí su altura, sin esperar al onload.
-        // Si esto se hace después, la foto sale de una cuadrícula de placeholders
-        // y la animación anima el sitio equivocado.
-        if (!enSitio) ponerPosturas(gridContainer, !!(rectsViejosGaleria && rectsViejosGaleria.size),
-          gridContainer.classList.contains('apilada') ? (animacionOrdenLenta ? duracionOrden : FLIP_DUR) : 0);
-        if (!enSitio) dimensionarConocidas(gridContainer);
-        // El vuelo del arrastre (D-251): con el layout ya asentado, cada
-        // superviviente viaja de su posición visual capturada a la nueva y
-        // las entrantes funden. Solo hay rects si esto vino de un arrastre.
-        if (rectsViejosGaleria && rectsViejosGaleria.size) {
-          // El sort del botón conserva su ritmo propio y deliberadamente
-          // lento (D-131: ahí el movimiento ES el contenido).
-          reproducirFlipGaleria(
-            gridContainer, rectsViejosGaleria, entrantesGaleria,
-            animacionOrdenLenta ? duracionOrden : FLIP_DUR,
-            animacionOrdenLenta ? ORDEN_ANIM_EASE : FLIP_EASE
-          );
-        }
-        if (enSitio) aplicarSitio(gridContainer, enSitio);
-        // Ordenando desde el botón, el scroll vuelve arriba. Ya NO se renombran
-        // las tarjetas por hueco aquí (D-255): eso era coreografía de la view
-        // transition por huecos, y en el camino FLIP habría dejado los
-        // nombres `mel-hueco-N` puestos PARA SIEMPRE (quien los restauraba
-        // era el `finished` de una transición que ya no se arranca),
-        // rompiendo el morph a la ficha. El salto de scroll es instantáneo y
-        // los vuelos van en coordenadas de la rejilla (D-252), así que no se
-        // contaminan con él.
-        if (animacionOrdenLenta) {
-          const galeriaScroller = document.getElementById('view-galería');
-          if (galeriaScroller) galeriaScroller.scrollTop = 0;
-        }
+        // 3. Galería: solo los carteles cercanos a la vista (D-395)
+        aplicarSitio(gridContainer, secuenciaEnSitio());
       }
-      isFirstDOMUpdate = false;
 
       // 4. Lista: solo las filas cercanas a la vista (`pintarLista`)
       pintarLista();
 
       updateMapMarkers(shouldFitBounds);
 
-      // El botón se repinta en CADA render, no solo al cambiar de vista.
-      // Depende de dos cosas que cambian al filtrar —si hay estado vacío y si hay
-      // búsqueda activa, que decide si se ofrece barajar— y sin esto se quedaba
-      // con lo último que se le dijo: seguía visible sobre un "Sin resultados" y
-      // enseñaba el icono de barajar durante una búsqueda que ya no lo permitía.
-      // El comportamiento al pulsarlo sí era correcto; lo que mentía era el icono.
-      pintarBotonOrden();
       actualizarInfoBanner();
     };
 
-    // Durante el arrastre del slider NO se envuelve en una view transition: el
-    // arrastre dispara un re-render cada pocos milisegundos y cada transición
-    // Durante el ARRASTRE del slider no se usa view transition (D-251): cada
-    // tarjeta lleva nombre propio (el morph a su ficha), así que cada cruce
-    // de año fotografiaba ~32 grupos, y encadenado eso desborda el
-    // presupuesto de texturas de un móvil — Chrome pintaba las tarjetas EN
-    // BLANCO durante todo el arrastre aunque sus imágenes estuvieran
-    // descodificadas (la reconciliación de D-249 no bastó por esto). El
-    // reorden del arrastre lo anima un FLIP con transforms dentro de
-    // performDOMUpdates (regla 2: animación contenida = FLIP), que mueve los
-    // nodos reales sin fotografiar nada. La serialización de transiciones de
-    // D-248 se retiró con esto: era el remedio para encadenarlas, y ya no se
-    // encadena ninguna. La transición queda para lo discreto (búsqueda,
-    // sort, clic en barra), donde el crossfade y el morph sí aportan.
-    const trackWrapper = document.getElementById('slider-track-wrapper');
-    // El remate del soltar (vueloDeSoltado) cuenta como arrastre: misma
-    // animación FLIP, sin transición discreta en el instante de soltar.
-    // La búsqueda (D-344) viaja igual: misma animación FLIP, sin fotos.
-    const arrastrandoSlider = (trackWrapper && trackWrapper.classList.contains('dragging')) || vueloDeSoltado || vueloDeBusqueda;
-    vueloDeSoltado = false;
-    vueloDeBusqueda = false;
-
     // La galería NUNCA se filtra con transición de vista (D-345): todo lo que la
-    // mueve (arrastrar o pulsar los años, buscar, ordenar) viaja por el FLIP de
-    // performDOMUpdates, y lo demás (arranque, vuelta de una ficha, Lista, Mapa)
+    // mueve (arrastrar o pulsar los años, buscar) lo anima `aplicarSitio()`, y lo demás (arranque, vuelta de una ficha, Lista, Mapa)
     // se pinta en el acto. Una transición de vista fotografía la página ENTERA y
     // la cabecera viajaba dentro de la foto: en Safari, letras y contadores dobles
     // y el cursor yendo y viniendo al teclear (D-343, D-344). La historia de cada
@@ -5246,14 +4614,6 @@ void main() {
     } catch (e) {
       console.warn("Unable to update URL query params", e);
     }
-
-    // El botón de ordenación aparece o se retira según la vista: en el Mapa no
-    // hay orden que enseñar. Se pide al final del fotograma porque las clases
-    // `hidden` de los paneles se cambian más abajo en esta misma función.
-    // El whisper habla del sitio donde estabas: cambiando de vista deja de venir
-    // a cuento, así que se retira sin esperar a su reloj.
-    ocultarWhisper();
-    requestAnimationFrame(() => window._melPintarBotonOrden && window._melPintarBotonOrden());
 
     // Update sliding indicator position
     if (activeIndicator) {
@@ -7376,7 +6736,6 @@ void main() {
     // ajustar cada tramo (public/ajustes-apilada.js) y `?ajustes=0` lo cierra.
     { const q = new URLSearchParams(location.search);
       if (q.get('galeria')) sessionStorage.setItem('mel-galeria', q.get('galeria'));
-      if (q.get('filtro')) sessionStorage.setItem('mel-filtro', q.get('filtro'));
       if (q.has('ajustes')) sessionStorage.setItem('mel-ajustes', q.get('ajustes') === '0' ? '' : '1');
       const rejilla = document.getElementById('gallery-grid');
       // Con «reducir movimiento», la galería normal: girar y apartar carteles
@@ -7622,7 +6981,6 @@ void main() {
     // the flag's declaration for why this can't just live in
     // bindInitialCardClicks().
     gallerySettled = false;
-    isFirstDOMUpdate = true;
 
     // Red de seguridad: si el estado llega vacío (p. ej. una carga en la que la
     // hoja no respondió), se repuebla desde lo que sí haya servido el SSR.
@@ -7682,23 +7040,6 @@ void main() {
     // Y el encuadre de una búsqueda que se quedó esperando (D-302).
     clearTimeout(relojEncuadreBusqueda);
     relojEncuadreBusqueda = null;
-
-    // En la segunda pasada de initHomePage() la vuelta ya está viva y este
-    // reseteo la pisaría, que es la segunda ronda de 32 → 50 que se veía.
-    if (!restaurandoVuelta()) galleryVisibleCount = PAGE_SIZE;
-
-    const galleryViewRoot = document.getElementById('view-galería');
-    if (sentinelObserver) sentinelObserver.disconnect();
-    sentinelObserver = null;
-    const gallerySentinel = document.getElementById('gallery-sentinel');
-    if (galleryViewRoot && gallerySentinel) {
-      // rootMargin inferior generoso = precarga: el siguiente lote se pide
-      // ~1200px antes de que el usuario llegue al final de la rejilla.
-      sentinelObserver = new IntersectionObserver((entries) => {
-        if (entries.some(e => e.isIntersecting)) appendGalleryBatch();
-      }, { root: galleryViewRoot, rootMargin: '0px 0px 1200px 0px' });
-      sentinelObserver.observe(gallerySentinel);
-    }
 
     // Al cambiar el ancho de columna todos los row-span quedan viejos:
     // recalcula en bloque (una sola lectura de ancho, luego solo escrituras),
@@ -7793,7 +7134,6 @@ void main() {
       updateMapMarkers(false);
     }, { signal: wSig });
 
-    document.getElementById('search-active-input')?.addEventListener('focus', ocultarWhisper, { signal: wSig });
 
     // Listen for search events
     window.addEventListener('mel-search', (e) => {
@@ -7821,8 +7161,6 @@ void main() {
       // El buscador se anuncia también al arrancar, y ese anuncio llega en mitad
       // de una vuelta: por eso el reseteo entero tiene que pasar por el guard.
       reiniciarPosicion();
-      // Búsqueda del visitante → FLIP (D-344). El anuncio de arranque no anima.
-      if (!(e.detail && e.detail.arranque)) vueloDeBusqueda = true;
       // Galería, lista y marcadores, con cada letra; la cámara del mapa, aparte
       // y con calma (D-302, ver `programarEncuadreBusqueda`).
       filterArchives(false);
@@ -8141,10 +7479,6 @@ void main() {
     // hecho el script en línea de detrás de la rejilla, ANTES de pintar (D-288);
     // esto cubre la galería que nació oculta y las tarjetas que queden sin hacer.
     dimensionarConocidas(document.getElementById('gallery-grid'));
-    // Y se vigila desde el arranque, que es lo que cubre las tarjetas servidas
-    // por el SSR — incluidas las que al volver de una ficha quedan por encima
-    // del cartel de origen y nunca pasarían por pantalla.
-    precargarCercanas(document.getElementById('gallery-grid'));
     calculateDynamicBounds();
     // Fase 1 de la vuelta desde una ficha de evento: deja puestos rango de años
     // y orden ANTES del primer render, para no pintar el archivo entero y
@@ -8154,13 +7488,6 @@ void main() {
     bindInitialCardClicks();
     initTilt3D(wSig);
     initSortHeaders();
-
-    // Botón flotante de ordenación. Se engancha con el AbortController de la
-    // página (regla 1): initHomePage puede volver a correr y sin esto quedarían
-    // dos escuchas y cada toque avanzaría dos pasos del ciclo.
-    const botonOrden = document.getElementById('boton-orden');
-    if (botonOrden) botonOrden.addEventListener('click', avanzarOrden, { signal: wSig });
-    pintarBotonOrden();
 
     // Parse view, search, and location from URL parameters on load
     const loadParams = new URLSearchParams(window.location.search);
@@ -8216,24 +7543,6 @@ void main() {
     // Fase 2 de la vuelta: página, lotes cargados y scroll, ya con la vista
     // correcta montada.
     applyReturnState();
-
-    // El whisper de contexto: UNA vez por sesión, al entrar. Va aquí y no arriba
-    // porque depende de qué vista quede montada, que lo decide el switchView de
-    // unas líneas más arriba; y en un rAF porque las clases `hidden` de los
-    // paneles se asientan al final del fotograma.
-    // Volver de una ficha no lo dispara: la marca de sesión ya está puesta.
-    try {
-      if (!sessionStorage.getItem('mel-whisper-sesion')) {
-        sessionStorage.setItem('mel-whisper-sesion', '1');
-        // Con la entrada a la vista (D-341), al acabar ella: sus 3 s pasaban
-        // enteros debajo de la capa y el aviso casi no se veía.
-        if (document.documentElement.classList.contains('mel-intro')) {
-          window.addEventListener('mel-intro-fin', () => whisperDeOrden(ordenActual()), { once: true, signal: wSig });
-        } else {
-          requestAnimationFrame(() => whisperDeOrden(ordenActual()));
-        }
-      }
-    } catch (e) {}
 
     // Y aquí se cuenta el relato de la búsqueda (D-267). Va lo ÚLTIMO de
     // initHomePage y con un respiro por delante: la galería tiene que estar
@@ -8311,7 +7620,7 @@ void main() {
   // Reordena LA SECUENCIA DE LA SESIÓN, no una copia de paso.
   //
   // Ordenar es acumulativo, por decisión del propietario: el segundo criterio es
-  // siempre la ordenación anterior, y la primera vez esa anterior es el barajado
+  // siempre la ordenación anterior, y la primera vez esa anterior es el orden cronológico
   // con el que arrancó la sesión. Ordenar por fecha y luego por nombre deja el
   // nombre mandando y la fecha decidiendo dentro de cada nombre.
   //
@@ -8323,7 +7632,7 @@ void main() {
   // Se ordena `archives` y no una copia porque esa secuencia es la que ven TODAS
   // las vistas: la galería, la lista y el Anterior/Siguiente de la ficha salen
   // de ella (contrato de navegación). Y se persiste con el mismo mecanismo que
-  // el barajado inicial, para que sobreviva a volver de un evento y a un F5.
+  // la siembra inicial, para que sobreviva a volver de un evento y a un F5.
   function aplicarOrden(col, dir) {
     const fecha = (d) => {
       if (!d || d === 'SIN FECHA') return 0;
@@ -8360,13 +7669,11 @@ void main() {
     } catch (e) {}
   }
 
-  // En ordenador, la Galería va SIEMPRE en cronológico, de antiguo a nuevo
-  // (D-363): el orden de una columna de la Lista no la sigue, porque aquí no hay
-  // botón con que quitarlo. La búsqueda y los años sí se conservan. El corte es
-  // el de `BotonOrden.astro`: por debajo de 440px hay botón y el orden manda.
+  // La Galería va SIEMPRE en cronológico, de antiguo a nuevo
+  // (D-363): el orden de una columna de la Lista no la sigue. La búsqueda y los
+  // años sí se conservan.
   function galeriaACronologico() {
-    if (!window.matchMedia('(min-width: 440px)').matches) return;
-    if (!currentSortCol && ordenActual() === 'asc') return;
+    if (!currentSortCol) return;
     cancelarVuelta();
     // El orden servido y no `aplicarOrden('fecha')`: ordenar es acumulativo, y
     // los eventos del mismo día conservarían el orden de la columna anterior.
@@ -8376,10 +7683,8 @@ void main() {
     guardarSecuenciaDeLaSesion();
     currentSortCol = null;
     currentSortDir = 'asc';
-    galleryVisibleCount = PAGE_SIZE;
     try {
       sessionStorage.removeItem('mel-sort-state');
-      sessionStorage.removeItem('mel-orden-galeria');
     } catch (e) {}
     syncState();
     updateSortHeaderIcons();
@@ -8388,37 +7693,8 @@ void main() {
     filterArchives(false);
   }
 
-  // Baraja el archivo entero, Fisher-Yates, y lo deja como secuencia de la
-  // sesión. Cada pulsación da un orden NUEVO: el propietario prefirió que
-  // barajar sorprenda a que devuelva el orden con el que se entró.
-  // Vive en el cliente porque desde D-131 el servidor sirve siempre cronológico;
-  // antes barajaba él y hacían falta los dos mecanismos.
-  function barajarArchivo() {
-    for (let i = archives.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [archives[i], archives[j]] = [archives[j], archives[i]];
-    }
-    _s.archives = archives;
-    guardarSecuenciaDeLaSesion();
-  }
-
-  // --- Botón flotante de ordenación (Figma 1085:47259, D-131) ---
+  // --- Compás del reordenado de la Lista por columna (D-131, D-362) ---
   //
-  // Ciclo: cronológico ascendente → barajar → cronológico descendente → vuelta.
-  // El icono muestra SIEMPRE la acción siguiente, no el estado actual.
-  const CICLO_ORDEN = ['asc', 'shuffle', 'desc'];
-
-  // El reordenado del botón se anima MÁS LENTO que el de un filtro cualquiera, y
-  // a propósito: aquí el movimiento es el contenido —es lo que le da la gracia
-  // al botón— mientras que en un filtro es un efecto secundario. Un segundo y
-  // medio con entrada y salida suaves, que el propietario en Chrome apenas
-  // llegaba a ver el de 0,32s.
-  //
-  // Estos dos valores mandan sobre las DOS animaciones: la galería (transiciones
-  // de vista) y la lista (FLIP propio con transform). Se publican como
-  // propiedades CSS al arrancar la transición en vez de repetirse en la hoja,
-  // porque dos duraciones que deben coincidir escritas por separado acaban
-  // separándose — la trampa nº2 del traspaso.
   // La duración crece con lo lejos que estuviera el visitante del principio.
   // Recorriendo mucho pasan muchas más tarjetas por delante en el mismo tiempo y
   // se lee como un borrón: estirar el reloj compensa esa sensación. Pero con
@@ -8445,132 +7721,8 @@ void main() {
     }
     return null;
   }
-  // Ease-in-out, pero de los pronunciados. Los dos números que importan son el
-  // 0.83 y el 0.17: cuanto más se acercan a 1 y a 0, más despacio arranca y para
-  // la animación y más rápido pasa por el medio. La escala, por si hay que
-  // moverla —solo hay que tocar esta línea—:
-  //   cubic-bezier(0.65, 0, 0.35, 1)  cúbica   · velocidad punta ~1,9× la media
-  //   cubic-bezier(0.83, 0, 0.17, 1)  quíntica · ~2,6×   <- aquí
-  //   cubic-bezier(0.87, 0, 0.13, 1)  expo     · ~3,2×   (el límite antes de que
-  //                                              los extremos parezcan colgados)
-  // Asimétrica a propósito: arranca deprisa y frena largo.
-  // El primer par (0.4, 0) es la ENTRADA — cuanto más baja la x, antes se alcanza
-  // la velocidad punta. El segundo (0.15, 1) es la salida, y dejarlo bajo
-  // conserva el frenado largo. Estuvo simétrica en 0.83/0.17 y tardaba
-  // demasiado en coger velocidad.
-  // Desde D-392, la curva común de los viajes (era 0.4, 0, 0.15, 1: casi la misma).
-  const ORDEN_ANIM_EASE = FLIP_EASE;
   let animacionOrdenLenta = false;
 
-  function ordenActual() {
-    try {
-      const guardado = sessionStorage.getItem('mel-orden-galeria');
-      if (CICLO_ORDEN.includes(guardado)) return guardado;
-    } catch (e) {}
-    return 'asc';   // el archivo se sirve cronológico ascendente
-  }
-
-  // El barajado NO se ofrece en dos situaciones:
-  //
-  //  - Con una búsqueda activa: barajar un puñado de resultados que el visitante
-  //    acaba de acotar no le dice nada.
-  //  - En la vista de Lista: en escritorio es una tabla con sus propias columnas
-  //    ordenables, así que un orden aleatorio compite con ellas y además se lee
-  //    como que algo se ha roto (una columna de fechas revuelta). En móvil, donde
-  //    la tabla es una lista simple, tampoco tiene sentido ofrecerlo ahí.
-  //
-  // Ojo a lo que esto NO hace: no reordena nada por debajo. Si se llega a Lista
-  // con el aleatorio puesto desde la galería, ese orden se conserva —es la norma
-  // del proyecto: el orden se mantiene hasta que el visitante pida otro— y lo
-  // único que desaparece es la posibilidad de volver a elegirlo desde aquí. De
-  // eso se encarga `siguienteOrden()`, que ante un orden fuera del ciclo ofrece
-  // ascendente sin tocar el actual.
-  function cicloActual() {
-    if (searchQuery && searchQuery.trim()) return ['asc', 'desc'];
-    const vista = document.querySelector('.view-panel:not(.hidden)')?.id?.replace('view-', '');
-    if (vista === 'lista') return ['asc', 'desc'];
-    return CICLO_ORDEN;
-  }
-
-  function siguienteOrden() {
-    const ciclo = cicloActual();
-    const i = ciclo.indexOf(ordenActual());
-    // Si el orden actual no está en el ciclo, es que se estaba en aleatorio y se
-    // ha buscado. NO se reordena por debajo —el visitante conserva el orden que
-    // tenía— y se le ofrece ascendente, que es lo que interesa en ese momento.
-    // Volver a aleatorio solo será posible al limpiar la búsqueda.
-    return i === -1 ? 'asc' : ciclo[(i + 1) % ciclo.length];
-  }
-
-  function pintarBotonOrden() {
-    const boton = document.getElementById('boton-orden');
-    if (!boton) return;
-    const siguiente = siguienteOrden();
-    boton.dataset.siguiente = siguiente;
-    boton.setAttribute('aria-label', {
-      asc: 'Ordenar del evento más antiguo al más reciente',
-      shuffle: 'Barajar el archivo',
-      desc: 'Ordenar del evento más reciente al más antiguo',
-    }[siguiente]);
-    // Solo donde no hay tabla que ordenar. El Mapa queda fuera: allí el orden
-    // no se ve por ningún lado. Y con el estado vacío tampoco: no hay nada que
-    // ordenar, así que ofrecerlo sería prometer una acción sin efecto. Con un
-    // único resultado tampoco hay nada que reordenar entre sí.
-    const vista = document.querySelector('.view-panel:not(.hidden)')?.id?.replace('view-', '');
-    const vacio = document.getElementById('views-empty-state');
-    const hayVacio = vacio && !vacio.classList.contains('hidden');
-    boton.dataset.visible = (!usaSitio() && (vista === 'galería' || vista === 'lista') && !hayVacio && filtered.length > 1) ? 'true' : 'false';
-    // Y si el estado vacío aparece con un whisper todavía en pantalla, se retira:
-    // anunciar un orden sobre "Sin resultados" no dice nada. Pasa buscando
-    // deprisa, antes de que el de contexto haya terminado sus 3 segundos.
-    if (hayVacio) ocultarWhisper();
-  }
-  window._melPintarBotonOrden = pintarBotonOrden;
-
-  // --- Whisper -------------------------------------------------------------
-  // Canal de avisos efímeros (D-162). No sabe quién le habla: recibe texto y
-  // duración. El primer uso es el orden activo; el segundo, los eventos que el
-  // mapa no puede ubicar.
-  const TEXTO_ORDEN = {
-    asc: 'Orden: de antiguo a reciente',
-    shuffle: 'Orden aleatorio',
-    desc: 'Orden: de reciente a antiguo',
-  };
-  const WHISPER_MS = 3000;   // igual en todas partes, mapa incluido
-  let whisperTimer = null;
-
-  function ocultarWhisper() {
-    const w = document.getElementById('whisper');
-    if (!w || w.dataset.visible !== 'true') return;
-    clearTimeout(whisperTimer);
-    w.dataset.visible = 'false';
-  }
-
-  function mostrarWhisper(texto, ms = WHISPER_MS) {
-    const w = document.getElementById('whisper');
-    const t = document.getElementById('whisper-texto');
-    if (!w || !t) return;
-    t.textContent = texto;
-    w.dataset.visible = 'true';
-    // Pulsando otra vez con uno en pantalla, el texto cambia y el reloj vuelve a
-    // empezar. No se apilan ni se encolan.
-    clearTimeout(whisperTimer);
-    whisperTimer = setTimeout(() => { w.dataset.visible = 'false'; }, ms);
-  }
-
-  // El whisper del ORDEN solo donde vive el botón: por encima de 440px se ordena
-  // por las cabeceras de la tabla, y allí basta con su animación y su flecha.
-  function whisperDeOrden(orden) {
-    const boton = document.getElementById('boton-orden');
-    if (!boton || getComputedStyle(boton).display === 'none') return;
-    mostrarWhisper(TEXTO_ORDEN[orden]);
-  }
-
-  // Segundo uso del canal: cuántos eventos no puede colocar el mapa. Son los que
-  // traen coordenadas que `parseCoords` no sabe leer —hoy, los que ponen
-  // "Desconocido" en la hoja— y son exactamente los que explican que el contador
-  // diga 50 y el mapa sume 47. Sin esto, esa diferencia parece un fallo.
-  //
   // Cuántos eventos del filtro vigente no puede colocar el mapa: los que traen
   // coordenadas que `parseCoords` no sabe leer (hoy, los que ponen "Desconocido"
   // en la hoja). Son los que explican que el contador diga 50 y el mapa sume 47.
@@ -8598,53 +7750,6 @@ void main() {
       ORDEN_ANIM_MS_MAX,
       Math.round(ORDEN_ANIM_MS_BASE + distancia * ORDEN_MS_POR_PX)
     );
-  }
-
-  function avanzarOrden() {
-    // Elegir un orden nuevo deja de ser "estoy volviendo de una ficha": si la
-    // vuelta siguiera viva se saltaría la transición y el cambio ocurriría en un
-    // fotograma.
-    cancelarVuelta();
-
-    // Se mide AQUÍ, antes de nada: el scroll se pone a cero dentro de
-    // performDOMUpdates, así que a partir de ese momento la distancia ya se ha
-    // perdido y no habría con qué calcular.
-    medirDuracionOrden();
-
-    // Del ciclo VIGENTE, que no siempre es el de tres: con una búsqueda activa
-    // el barajado no se ofrece (ver siguienteOrden).
-    const siguiente = siguienteOrden();
-    try { sessionStorage.setItem('mel-orden-galeria', siguiente); } catch (e) {}
-
-    if (siguiente === 'shuffle') barajarArchivo();
-    else aplicarOrden('fecha', siguiente);
-
-    // Las cabeceras de la tabla dejan de mandar: el visitante acaba de elegir
-    // otro orden desde el botón, y dejar una flecha encendida en una columna
-    // que ya no ordena nada sería mentir.
-    currentSortCol = siguiente === 'shuffle' ? null : 'fecha';
-    currentSortDir = siguiente === 'shuffle' ? 'asc' : siguiente;
-    try {
-      sessionStorage.setItem('mel-sort-state', JSON.stringify({ col: currentSortCol, dir: currentSortDir }));
-    } catch (e) {}
-    syncState();
-    updateSortHeaderIcons();
-
-    // Arriba del todo: se acaba de reordenar el archivo entero bajo los pies del
-    // visitante, y quedarse a media altura lo deja entre carteles que ya no son
-    // los que miraba. Mismo criterio que al cambiar un filtro.
-    //
-    // Pero el scroll NO se toca aquí. Se pone a cero DENTRO de performDOMUpdates,
-    // que es lo que hace que subir y reordenar sean un solo movimiento en vez de
-    // un salto seguido de una animación. El porqué, allí.
-    galleryVisibleCount = PAGE_SIZE;
-
-    pintarBotonOrden();
-    // El whisper anuncia el orden RECIÉN elegido, no el siguiente: el botón ya
-    // enseña lo que vendría después, y decir las dos cosas a la vez confunde.
-    whisperDeOrden(siguiente);
-    animacionOrdenLenta = true;
-    filterArchives();
   }
 
   function handleSortClick(col) {

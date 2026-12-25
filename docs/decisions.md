@@ -9199,7 +9199,7 @@ perfectos!». Publicada con la v1.28.0.
   tirador sin arrastrarlo lleva ahí también (`mel:tirador`). Buscar sí recoloca y cierra huecos.
 - **Cómo**: el sitio de cada cartel se calcula (`planificar`) y solo se montan los cercanos a la
   pantalla, 14–36. Solo vale si el orden va por fechas; con otra columna sigue lo anterior.
-- `?filtro=normal` da la de antes (la pestaña lo recuerda). El código viejo del filtrado se queda por
+- *(Superado por D-397: ya no hay `?filtro=normal` ni código viejo.)* `?filtro=normal` da la de antes (la pestaña lo recuerda). El código viejo del filtrado se queda por
   eso y por los órdenes que no van por fechas.
 - **El botón de orden queda oculto** (en la Galería y en las tarjetas de la Lista): el archivo ya se
   recorre en los dos sentidos. Quitarlo del todo está en el roadmap.
@@ -9229,3 +9229,27 @@ pasar de página).
 - **Conocido**: con los dos tiradores apretados uno contra otro, el que empuja mueve los dos y la Lista
   puede ir al extremo contrario.
 - Safari no pintaba las líneas entre columnas de la cabecera pegajosa: van con una sombra de 1 px.
+
+## D-397 · Fuera de la web la galería de tarjetas móviles y el botón de orden; guardados en git
+
+**Propietario** (25/12/2026): «guardamos la versión solo en git con el nombre adecuado y la quitamos de
+prod»; el botón, «a parte si es posible, con su nombre bien puesto».
+
+- **Motivo**: la galería «en el sitio» (D-395) ya está probada en su teléfono. Dejar la otra detrás de
+  `?filtro=normal` obligaba a pensar cada cambio para las dos.
+- **Dónde están**, dos etiquetas de git:
+  - `archivo/galeria-tarjetas-moviles` (= v1.27.1): la web entera de entonces, con la Lista por páginas
+    y el botón de orden a la vista en el móvil.
+  - `archivo/boton-de-orden` (= v1.28.0): la última con el botón, adaptado a la Lista continua pero
+    oculto. Su mensaje dice qué piezas lo forman.
+- **Las etiquetas `archivo/…` son locales**: el guardián de subidas bloquea ese nombre (está para el
+  parallax). El contenido sí está en GitHub, en `v1.27.1` y `v1.28.0`. Al publicar, subir `main` y la
+  etiqueta de versión por su nombre; `--follow-tags` arrastraría estas y se bloquearía la subida.
+- **Se fue con ellas**: el vuelo de los carteles al filtrar, la carga por lotes al bajar, el orden
+  aleatorio y el aviso rojo de la portada, que solo anunciaba el orden (en la ficha sigue).
+- **La Galería va siempre de antiguo a reciente**, también en el móvil. Sale del orden servido
+  (`initialArchives`), no del de la Lista.
+- **`?galeria=normal` se queda**: enseña los carteles rectos, como los ve quien tiene activado «reducir
+  movimiento», pero con las animaciones. Sin ellas solo se ve activando la opción en el aparato.
+- **Medido**: la portada baja de 476 a 454 KB (de 100 a 94 KB comprimida).
+- **Publicada** con la v1.28.1 (25/12/2026).

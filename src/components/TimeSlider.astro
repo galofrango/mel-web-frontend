@@ -337,7 +337,7 @@ const { min = 2004, max = 2019 } = Astro.props;
         sliderMax.dispatchEvent(new Event('input', { bubbles: true }));
       }
       // Un toque de vibración por cada año que se cruza, solo con el dedo.
-      // `navigator.vibrate` existe en Android (Chrome, Firefox); Safari de
+      // `navigator.vibrate` existe en Android (Chrome; Firefox lo tiene pero no vibra); Safari de
       // iPhone no lo tiene y el `if` lo deja fuera sin más.
       if (isTouchDrag && navigator.vibrate && antes !== sliderMin.value + '-' + sliderMax.value) navigator.vibrate(8);
       render();
