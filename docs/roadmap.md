@@ -352,6 +352,12 @@
   - **Qué NO tocar al podar**: los avisos de réplica viva (regla 7 de AGENTS.md), los «se probó X y no funciona porque Y», y los que señalan un número acoplado a otro sitio. Esos son precisamente los que han ahorrado horas.
   - Candidatos claros a recorte: los comentarios de varios párrafos que narran una sesión entera, y los que repiten en dos sitios la misma explicación.
   - Hacerlo en su propia tanda y por zonas, no de rebote mientras se arregla otra cosa: es un diff enorme sobre `index.astro`, justo lo que AGENTS.md avisa que genera regresiones.
+  - **APROBADA por el propietario (25/12/2026), con este método.** Va DESPUÉS de esconder la interfaz de la galería: las dos tocan `index.astro` y a la vez se pisarían.
+    1. **Podar, no borrar todo.** Por zonas y con un commit por zona: portada (mapa, galería, lista, resto), ficha, estilos (`global.css`) y, al final, componentes, `lib` y panel. Nada de cambios de código en esos commits.
+    2. **Qué se queda**: los avisos de la lista de arriba, en una o dos líneas y con su número de decisión (`D-xxx`).
+    3. **Antes de quitar uno**, comprobar que lo que cuenta está en `decisions.md`; si es útil y solo está ahí, se pasa primero al documento.
+    4. **Red de seguridad**: la web se publica sin comentarios (D-280), así que tiene que salir igual. Compilar antes y después de cada zona y comparar lo generado sin contar espacios ni líneas en blanco. Si cambia algo más, se ha tocado código.
+    5. **Al terminar**, contar otra vez y apuntarlo aquí. No hay porcentaje objetivo.
 
 - **El panel no tiene tests de su cliente.** Toda la lógica de pantalla —ocultar, notas, el carrusel del filtro, los recuentos— vive en el script en línea de `panel.astro`, que no se puede importar desde `node --test` (regla 7: lleva `define:vars` en otras páginas y aquí, aunque no los lleve, sigue siendo un script de página). Se comprueba a mano en el navegador, caso por caso, y así se han cazado bugs reales (D-212, D-214). Si el panel crece, lo que toca es sacar esa lógica a un módulo importable.
 - **`sips` y `pngquant` son herramientas de la máquina, no del proyecto.** El motor de arreglos las llama por nombre; en un ordenador sin ellas, el panel audita igual pero no puede arreglar nada. No se declara como dependencia a propósito (D-200): el panel solo existe en desarrollo y en el ordenador del propietario.

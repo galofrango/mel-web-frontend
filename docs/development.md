@@ -34,9 +34,9 @@ La documentación es un **componente vivo de primer nivel** en este proyecto. To
 ## Convenciones de Código y Naming
 
 - **Idioma**: La interfaz y los contenidos están redactados exclusivamente en **español**. El código (variables, funciones) utiliza inglés o español descriptivo siguiendo el contexto local del archivo. Los mensajes de commit se escriben en inglés (estilo `feat:`, `fix:` o modo imperativo).
+- **Comentarios** (propietario, 25/12/2026): en el código, solo lo que no se deduce leyéndolo: una restricción, un número acoplado a otro sitio o algo que ya se probó y falló. Una o dos líneas, con su `D-xxx`. Siguen siendo obligatorios para los rodeos a fallos del navegador (View Transitions, recortes, mezclas). El porqué y la historia van en `decisions.md`, no en los dos sitios. No pesan en la web: `astro build` los quita (D-280), y `src/` es su única copia. La poda de los antiguos, en el roadmap («Deuda Técnica»).
 - **Naming de elementos DOM**: Identificadores en `kebab-case` con prefijo de módulo (`overlay-…` en la ficha, `search-…`, `slider-…`). Los elementos que replican Figma llevan atributos `data-node-id` y `data-name`.
 - **Eventos Personalizados**: Los eventos del bus global en `window` utilizan el prefijo `mel-` (`mel-search`, `mel-switch-view`, `mel-trigger-intro`, etc.).
-- **Comentarios en el Código**: Obligatorios para justificar soluciones a bugs históricos o comportamientos no triviales del navegador (p. ej., workarounds de View Transitions, clipping o blend modes). Escríbelos sin miedo al peso: `astro build` los quita del HTML publicado (D-280), y `src/` es su única copia.
 
 ---
 
