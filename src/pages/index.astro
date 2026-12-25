@@ -2672,7 +2672,8 @@ const cifras = {
     const oye = { signal, passive: true };
     let gesto = -Infinity;   // `Infinity`: con el dedo o el botón puestos
     const marcar = () => { gesto = performance.now(); };
-    document.addEventListener('keydown', marcar, oye);
+    // Escribir en el buscador o mover un tirador con las flechas no es recorrer.
+    document.addEventListener('keydown', (e) => { if (!e.target.matches?.('input')) marcar(); }, oye);
     ['pointerup', 'pointercancel'].forEach(e => window.addEventListener(e, () => { if (gesto === Infinity) marcar(); }, oye));
 
     const enUso = () => sinMovimiento()
@@ -2692,7 +2693,13 @@ const cifras = {
         cuenta = !suyo ? 0 : d * cuenta < 0 ? d : cuenta + d;
         if (y <= 0 ? suyo || !restaurandoVuelta() : cuenta <= -COMPLETA_SUBIR || (cuenta < 0 && y < window.__melFranjas.arriba)) esconderInterfaz(false);
         // Nunca antes de que los carteles lleguen arriba: quedaría una franja vacía.
-        else if (cuenta >= COMPLETA_BAJAR && y >= window.__melFranjas.arriba && !enUso()) esconderInterfaz(true);
+        else if (cuenta >= COMPLETA_BAJAR && y >= window.__melFranjas.arriba) {
+          // Bajar es dejar de buscar: al soltar el campo, la búsqueda se queda
+          // fijada o, si está vacío, el buscador se cierra (D-402).
+          const campo = document.getElementById('search-active-input');
+          if (campo === document.activeElement) campo.blur();
+          if (!enUso()) esconderInterfaz(true);
+        }
       }, oye);
     });
     // Al girar el móvil, la Lista pasa de las tarjetas a la tabla, que no la esconde.

@@ -9324,3 +9324,16 @@ carteles; al subir unos píxeles, vuelve por encima.
 - **Alias**: el principal es Don Vilón («Vila aka Don Vilón») y Tas («Smal aka Tas»). Un «aka» sigue
   contando como artista distinto; que la web lea el Glosario para sumarlos queda por decidir.
 - **Publicada** con la v1.29.1 (25/12/2026). Comprobado en Chromium y en el motor de Safari.
+
+## D-402 · Bajar por los carteles suelta el buscador
+
+**Propietario** (25/12/2026, en la v1.29.0 publicada): tras buscar, o tras quitar la búsqueda con la X,
+la interfaz no se escondía al bajar hasta sacar el ratón de la ventana y volver.
+
+- **Causa**: con el buscador en uso no se esconde nada (D-400), y seguía en uso: sin pulsar Intro, o tras
+  la X, el cursor se queda dentro del campo. Salir de la ventana lo soltaba.
+- **Arreglo**: al bajar los 150 px, el campo se suelta solo. Es el mismo final que el ✓ del teclado
+  (D-338): con texto, la búsqueda queda fijada; vacío, el buscador se cierra.
+- **De paso**, las teclas pulsadas dentro de un campo ya no cuentan como gesto de scroll.
+- **La prueba no lo vio** porque fijaba la búsqueda por código; ahora escribe, baja y pulsa la X.
+- **Publicada** con la v1.29.2 (25/12/2026).
