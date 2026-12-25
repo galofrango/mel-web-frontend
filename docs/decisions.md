@@ -9274,3 +9274,16 @@ prod»; el botón, «a parte si es posible, con su nombre bien puesto».
 - **Ojo al medir**: los marcadores fuera de la vista se quedan con la opacidad a medias hasta que se
   llega a ellos. No es un fallo; en pantalla salen enteros.
 - **Publicada** con la v1.28.2 (25/12/2026).
+
+## D-399 · La galería cuenta bien sus columnas al cambiar el ancho de la ventana
+
+**Propietario** (25/12/2026): al estrechar la ventana, la galería salía con una columna enorme y el
+resto en miniatura.
+
+- **Causa**: `getComputedStyle().gridTemplateColumns` incluye las columnas que el navegador inventa
+  cuando un cartel pide una que ya no existe. Al estrechar, los carteles aún pedían la 4.ª y la cuenta
+  salía mal para siempre. `columnasSitio()` mide con todos en la 1.ª. Trampa: medir con la columna en
+  blanco es peor, el navegador inventa hasta diez. Pasaba en cualquier navegador, también en Chrome.
+- **Si el ancho cambia durante un viaje** (girar el móvil), se recoloca al terminar.
+- **Medido** a 1500, 1300, 1100, 800, 610, 1300 y 390 px: columnas justas y ningún cartel perdido.
+- **Publicada** con la v1.28.3 (25/12/2026).

@@ -2227,12 +2227,25 @@ const cifras = {
     return initialArchives.filter(x => getYear(x.fecha) !== null && coincideConLaBusqueda(x, consulta));
   }
 
+  // Las columnas que manda el CSS. Al estrechar, los carteles aún piden la columna
+  // de antes (la 4.ª de 4) y el navegador inventa columnas de más para dársela:
+  // salían en la cuenta y la mitad de los carteles caía en columnas sin ancho
+  // (D-399). Se mide con todos en la 1.ª (sueltos,
+  // el navegador inventa aún más) y se dejan como estaban.
+  function columnasSitio() {
+    const els = [...sitio.grid.children], antes = els.map(el => el.style.gridColumnStart);
+    els.forEach(el => { el.style.gridColumnStart = 1; });
+    const anchos = getComputedStyle(sitio.grid).gridTemplateColumns.split(' ').map(parseFloat);
+    els.forEach((el, i) => { el.style.gridColumnStart = antes[i]; });
+    return anchos;
+  }
   // Dónde cae cada cartel. Réplica de la colocación automática de CSS Grid (por
   // filas, sin `dense`): el primer hueco libre desde el último colocado. Tiene
   // que dar LO MISMO que el navegador, que es quien coloca los del servidor.
   function planificar(items) {
-    const g = sitio.grid, anchos = getComputedStyle(g).gridTemplateColumns.split(' ').map(parseFloat);
+    const g = sitio.grid, anchos = columnasSitio();
     if (!g.offsetHeight || !(anchos[0] > 0)) return false;
+    sitio.columnas = anchos.length;
     sitio.ancho = Math.round(anchos[0]);   // como `clientWidth`, que usa el resto
     sitio.hueco = window.__melHuecoY;
     const alto = anchos.map(() => 0);
@@ -2519,6 +2532,7 @@ const cifras = {
     montarSitio(1);
     asomarNuevos(1);
     sitio.nuevos.clear();
+    replanificarSitio();   // por si el ancho cambió durante el viaje (girar el móvil)
   }
   function viajarEnSitio(v) {
     let antes = performance.now(), dir = 1, tiron = 0;
@@ -2582,8 +2596,8 @@ const cifras = {
   function replanificarSitio(aLaFuerza) {
     const g = sitio.grid, v = vistaSitio();
     if (!g || !g.isConnected || !sitio.items || sitio.raf || !g.offsetHeight) return;
-    const w = Math.round(parseFloat(getComputedStyle(g).gridTemplateColumns));
-    if (!aLaFuerza && sitio.plan.length && w === sitio.ancho && sitio.hueco === window.__melHuecoY) { montarSitio(); return; }
+    const cols = columnasSitio();
+    if (!aLaFuerza && sitio.plan.length && cols.length === sitio.columnas && Math.round(cols[0]) === sitio.ancho && sitio.hueco === window.__melHuecoY) { montarSitio(); return; }
     const cv = v.getBoundingClientRect().top;
     const ancla = [...cajasSitio()].filter(([, r]) => r.bottom > cv).sort((a, b) => a[1].top - b[1].top)[0];
     const y0 = v.scrollTop;
