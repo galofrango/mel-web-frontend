@@ -7817,7 +7817,7 @@ Lo que hace Claude dentro de ese flujo:
   pestaña **«Glosario Artistas»** de la hoja: «Dj. Pepo» siempre con «Dj.»,
   «Grammaphunk» nunca. Lo que **no** se hace es cambiar un alias por el nombre
   principal: si el cartel usa otro nombre artístico, va ese y detrás «aka» y el
-  principal («Sony Crocket aka Jotón»). Antes de escribir se lee el Glosario; cada
+  principal («Sony Crocket aka Jotón»). (Desde D-406 no: solo el nombre del cartel, sin «aka».) Antes de escribir se lee el Glosario; cada
   artista nuevo se añade, con sus otros nombres artísticos (columna B) y sus erratas
   o variantes (columna C).
 - **Impresión o pantalla.** Por la resolución y el peso del archivo se deduce si la
