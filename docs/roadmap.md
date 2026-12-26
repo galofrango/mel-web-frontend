@@ -101,6 +101,8 @@
   mapa. Con su lista, como artistas, diseñadores y promotores (D-403). Boceto de pueblos en Figma: 1868:69188.
 - **Lista: el final del scroll baja por debajo de la línea de la caja** (propietario, 26/12/2026): revisar los píxeles
   de más del relleno para que la barra acabe donde acaba la caja.
+- **Revisar el menú** (propietario, 26/12/2026): quizá cambiar su título por «Memoria Electrónica…», y quizá también
+  de dónde sale y cómo se interactúa con él y con sus subpáginas. Mirarlo junto con el menú desplegado en escritorio.
 - **Barra de scroll: repasar los colores** (propietario, 26/12/2026; pidió que se le recuerde).
   Hoy, carril Surface/Mid y tirador Soft Brown (Tinted con el ratón encima).
 - **Hojas del móvil: rebote raro al tirar fuerte para cerrarlas** (propietario, 26/12/2026): venía de la curva nueva y
