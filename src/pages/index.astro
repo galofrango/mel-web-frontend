@@ -1645,10 +1645,16 @@ const cifras = {
      (72px). Así el panel se estrecha/ensancha con la pantalla en vez de un
      393px fijo que ahogaba el mapa. */
   @media (min-width: 1024px) {
+    /* Lo de dentro conserva el ancho del panel abierto y la caja lo recorta: si se
+       estrechara con ella, los textos cambiarían de renglón al abrir y cerrar (D-405).
+       En `cqw` y no en %, que ahí dentro sería el ancho de la caja que se cierra. */
+    #view-mapa { container-type: inline-size; }
+    #map-side-panel { --ancho-panel: max(320px, calc((100cqw - 264px) / 3 + 72px)); }
+    #map-side-panel > * { width: var(--ancho-panel); }
     /* La curva de los viajes (D-392); la opacidad es el fundido al cambiar de local. */
     #map-side-panel { transition: width 500ms var(--mel-curva-viaje), box-shadow 500ms var(--mel-curva-viaje), opacity 300ms; }
     #map-side-panel.side-panel-open {
-      width: max(320px, calc((100% - 264px) / 3 + 72px));
+      width: var(--ancho-panel);
       /* Sin borde y con la sombra de superficie de Figma (D-361). */
       box-shadow: -8px 8px 0 var(--mel-shadow-surface);
     }

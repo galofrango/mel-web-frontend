@@ -9390,3 +9390,11 @@ la interfaz no se escondía al bajar hasta sacar el ratón de la ventana y volve
   la v1.29.0. Cambiar a la Lista y volver no lo causaba: ya venía de antes.
 - **Arreglo**: la quita la misma ficha que la pone, al acabar la transición y nunca antes de 1,2 s.
 - **Publicada** con la v1.30.1 (26/12/2026).
+
+## D-405 · Los textos del panel del local no se recolocan al abrirlo y cerrarlo
+
+**Propietario** (25/12/2026): que todo permanezca igual y simplemente se oculte. Solo en escritorio.
+
+- **Qué hace**: lo de dentro conserva el ancho del panel abierto y la caja lo recorta mientras se estrecha.
+- **Cómo**: el ancho se calcula sobre la vista del mapa (`cqw`), no sobre la caja que se cierra.
+- **Publicada** con la v1.30.2 (26/12/2026).
