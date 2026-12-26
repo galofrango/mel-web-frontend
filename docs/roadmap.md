@@ -108,8 +108,6 @@
 - **Galería con más carteles que la cifra** (propietario, 26/12/2026): con Galo como artista, 2 eventos y muchos más
   carteles a la vista. **Sin reproducir** en la versión compilada ni en la de pruebas, con recorridos al azar. Se
   sospecha de estilos y código viejos en el servidor de pruebas; si vuelve a pasar en la web publicada, apuntar los pasos.
-- **¿Mostrar los akas?** (propietario, 26/12/2026): por decidir si la web enseña un solo nombre por artista y deja los
-  demás para el buscador, con el Glosario como fuente.
 - **Galería: buscar otra cosa desde una ficha, con una búsqueda ya puesta** (propietario, 26/12/2026: «se ve algo
   raro por detrás»). Solo revisar. **Reproducido** en Chromium, 1280 px: buscar «fiv», abrir una ficha y pulsar su
   diseñador. Al volver, la portada sale con el archivo entero (143 eventos, buscador vacío) mientras la ficha se

@@ -111,7 +111,7 @@ import BottomSheetHeader from './BottomSheetHeader.astro';
   type Nombre = { nombre: string; n: number | string; id?: string; fecha?: string };
 
   // Como en un índice: «Dj Pepo» va en la P, escrito «Pepo, Dj».
-  const enIndice = (nombre: string) => nombre.replace(/(^| aka )Dj (.+?)(?= aka |$)/g, '$1$2, Dj');
+  const enIndice = (nombre: string) => nombre.replace(/^Dj (.+)$/, '$1, Dj');
 
   // Por encima de este número, la lista lleva títulos de letra; por debajo, basta
   // con que cada letra nueva empiece línea (Figma: Artistas frente a Promotores).

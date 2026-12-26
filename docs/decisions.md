@@ -9398,3 +9398,15 @@ la interfaz no se escondía al bajar hasta sacar el ratón de la ventana y volve
 - **Qué hace**: lo de dentro conserva el ancho del panel abierto y la caja lo recorta mientras se estrecha.
 - **Cómo**: el ancho se calcula sobre la vista del mapa (`cqw`), no sobre la caja que se cierra.
 - **Publicada** con la v1.30.2 (26/12/2026).
+
+## D-406 · Cada nombre artístico va por su cuenta; los akas, solo en el Glosario
+
+**Propietario** (26/12/2026): «es mejor separarlos del todo. Goofy da lo que tenga que dar y Javier Álvarez lo suyo».
+Sustituye a lo dicho sobre los «aka» en D-401 y D-403.
+
+- **En la hoja**, la columna Artistas ya no lleva «X aka Y»: solo el nombre con el que se firma en ese cartel. Donde
+  el cartel dice «Smal» o «Dj Smal» va «Dj Smal»; donde dice «Tas» o «Tas aka Smal», «Tas». Las tres piezas de FIV II dicen «Vila».
+- **En la web** no hay relación entre alias: ni al buscar, ni en las cifras, ni en las fichas.
+- **El Glosario** guarda quién es quién, por si algún día se usa. Las grafías malas del mismo nombre sí se unifican.
+- «akaJoe» y «akaPelon» son nombres, no alias.
+- **Publicada** con la v1.30.4 (26/12/2026).
