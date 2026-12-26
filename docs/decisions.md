@@ -9380,3 +9380,13 @@ la interfaz no se escondía al bajar hasta sacar el ratón de la ventana y volve
   «aka Dj Txetxu»; en los eventos anteriores, solo «Dj Txetxu».
 - **Comprobado** en Chromium y en el motor de Safari, a 390, 1024, 1280 y 1440 px.
 - **Publicada** con la v1.30.0 (26/12/2026).
+
+## D-404 · La interfaz vuelve a esconderse con su animación tras pasar por una ficha
+
+**Propietario** (26/12/2026): al volver a la galería, la cabecera y el slider se iban de golpe al bajar.
+
+- **Causa**: la marca de «se vuelve de una ficha» (`mel-vuelta`) apaga esa animación mientras la ficha se va. Su retirada
+  solo corría en una carga completa; en las vueltas suaves se quedaba puesta hasta abrir otra ficha. Pasaba desde
+  la v1.29.0. Cambiar a la Lista y volver no lo causaba: ya venía de antes.
+- **Arreglo**: la quita la misma ficha que la pone, al acabar la transición y nunca antes de 1,2 s.
+- **Publicada** con la v1.30.1 (26/12/2026).

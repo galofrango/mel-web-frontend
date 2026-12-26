@@ -2683,8 +2683,10 @@ import Icon from '../../components/Icon.astro';
     // ANTES del intercambio: la clase viaja en los atributos del documento
     // nuevo, el swap la instala, y la foto nueva —que se toma después del
     // swap— ya la ve, junto con todo el CSS de apagado de global.css.
-    // La retirada sigue siendo cosa del script de la home (su temporizador de
-    // 600ms), que para retirar sí llega siempre a tiempo.
+    // La retirada, también aquí (D-404): la del script de la home solo corre en una
+    // carga completa, no en estas vueltas suaves, y la clase se quedaba puesta. Con
+    // ella, la cabecera y el slider se escondían de golpe al bajar. Cuando acaba la
+    // transición y nunca antes de los 1200 ms de allí.
     document.addEventListener('astro:before-swap', (e) => {
       try {
         const destino = e && e.to ? new URL(e.to, location.href).pathname : null;
@@ -2703,6 +2705,9 @@ import Icon from '../../components/Icon.astro';
           && !sessionStorage.getItem('mel-relato-busqueda');
         if (destino === '/' && e.newDocument && hayVuelta) {
           e.newDocument.documentElement.classList.add('mel-vuelta');
+          const turno = window._melVueltaTurno = {};
+          Promise.all([new Promise(r => setTimeout(r, 1200)), e.viewTransition?.finished?.catch(() => {})])
+            .then(() => { if (window._melVueltaTurno === turno) document.documentElement.classList.remove('mel-vuelta'); });
         }
       } catch (err) {}
     });
