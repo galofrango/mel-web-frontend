@@ -256,6 +256,8 @@ ficha, donde hay una sola.
 | `<TimeSlider />` | — | Selector de rango de años (2004–2019) con dos handles arrastrables y clamping estricto. |
 | `<ToggleSelector />` | Galería / Mapa / Lista | Conmutador de 3 posiciones con píldora deslizante mediante `transform`. |
 | `<Cifras />` | En línea / `apilada` (desde 768px) | Fila de cifras de la portada y del panel del local: «142 EVENTOS». Número en `text-default` (Overline Bold, Body Bold en la vertical), de ancho fijo; nombre en Overline Bold `text-soft-brown` (D-380, Figma «Value for highlights», 1759:121306; antes Overline Regular en Subtle, retirado), en singular con el 1; a cero se esconde solo en el panel del local. Sin enlaces (D-368, D-369, D-370). |
+| `<HojaCifras />` (D-403) | Desplegable (`lg+`) / hoja inferior (`<lg`) | Lista de nombres de una cifra. Desplegable: Figma `1869:96903`, alineado con su cifra, un solo nombre marcado. Hoja: Figma `1867:94773`, título «26 Promotores», subtítulo con la búsqueda y los años, y letras a partir de 40 nombres. «Dj Pepo» se escribe «Pepo, Dj». |
+| Barra de scroll, `.barra-mel` (D-403) | Mouse Resting / Hover · Touch | Figma «Scroll Bar» `1879:29497`. 8 px, recta y siempre a la vista si hay más contenido. Carril `surface-mid`, tirador `bg-soft-brown` (`bg-tinted` en hover). En táctil la dibuja `Layout.astro`. Va en las listas de las cifras, la tabla de la Lista, el panel del local y el modal de `/panel`; en la galería, no. |
 | `<TagWithLink />` | Default / Disabled | Etiqueta de metadata (*Overline Bold + Valor*) con truncado mediante `ellipsis` obligatorio. |
 | `<Link />` | Default / Hover / Disabled | Enlace en Body Medium (D-377) con subrayado animado `scaleX` (0→1) en hover e icono de chevron deslizante opcional. |
 | `<Boton />` (D-361) | `variant`: filled / outline · `size`: 48 / 40 · `icon` (20, detrás del texto) · `shadow` · `href` | Figma «Button» (`111:3929`) con texto (`Icon only=No`); el de solo icono es `<IconButton />`. Filled = Filled Tinted (`PRIMARIO_ESTADOS`); Outline = Outline Tinted con la mancha de tinta roja en hover (D-333, la capa «Tinta» de Figma) y fondo rojo al pulsar. Relleno 23/15 (el borde de 1px suma). Usos: Compartir de la ficha (outline 40, ancho fijo 136 y pegado a la derecha, «Copiado» con `mel-copiado`), estado vacío (filled 48) y, en `/info`, todo párrafo de la hoja que sea solo `[Texto](dirección)` (filled 40; con `mail` si es un correo). |
@@ -290,8 +292,8 @@ Todo lo que se desplaza de un sitio a otro usa **la misma curva**, `--mel-curva-
 ```
 
 - **Cómo se siente:** arranca suave pero sin quedarse parado y aterriza largo. Es parte de la identidad de la web.
-- **Dónde va:** las tarjetas al filtrar y al ordenar (`FLIP_EASE` en `index.astro`, que la lee de la variable), y el cartel que vuela a su ficha (`event/[id].astro`, 0,5 s). Pendiente: el panel que sube desde abajo.
-- **Dónde no:** el hover, soltar un cartel o el giro de asentamiento. Son gestos, no viajes, y tienen su propia curva.
+- **Dónde va:** las tarjetas al filtrar y al ordenar (`FLIP_EASE` en `index.astro`, que la lee de la variable), y el cartel que vuela a su ficha (`event/[id].astro`, 0,5 s), el panel del local (lateral y hoja, 0,5 s) y las listas de las cifras.
+- **Dónde no:** el hover, soltar un cartel, el giro de asentamiento o soltar una hoja con el dedo (ya va lanzada y se notaba un rebote). Son gestos, no viajes, y tienen su propia curva.
 - **Si se retoca, se retoca en la variable**, nunca copiando el `cubic-bezier` a otro sitio.
 
 ## Transiciones de Navegación

@@ -60,7 +60,7 @@ Cada **fila = una imagen** de un evento. Columnas mapeadas (índice → campo):
 | 4 | `lugar` | Sala/Recinto ("Desconocido" = sin dato) |
 | 5 | `localidad` | Municipio / Ciudad |
 | 6 | `coordenadas` | Coordenadas DMS o enlace de Google Maps |
-| 7 | `artistas` | Lista de artistas (separadores `,`, `;`, `/`) |
+| 7 | `artistas` | Lista de artistas, separados por comas. Solo el nombre con el que firma cada uno en ese cartel, sin «aka»; los alias, en la pestaña «Glosario Artistas», que la web no lee (D-406) |
 | 8 | `organiza` | Promotor u organizador |
 | 9 | `descripcion` | Texto descriptivo del evento |
 | 10 | `idMel` | Identificador único `MEL-XXXXX` (filtra filas válidas) |
@@ -168,6 +168,7 @@ Página de la Sala de Exposiciones. Implementa el componente `<EmptyState varian
 | `<EmptyState />` | Sistema de estados vacíos (variantes `construction` y `no-results`). Utiliza una imagen en B/N combinada con una capa superior `bg-[var(--mel-primitive-le-900)]` en modo `mix-blend-screen` para lograr un tinte fotográfico duotono. |
 | `<IntroLogo />` | Entrada de la portada (D-341): capa a pantalla completa con la marca en SVG (rayas en V que bajan por una ventana con forma de M y frenan en el logo) y, desde 768 px, el texto. Una vez por visita y solo si la visita empieza en la portada: lo decide el `<head>` de `Layout.astro` (clase `mel-intro` en `<html>`, memoria de la pestaña `mel-visita`). Solo CSS más un script en línea que la quita al acabar o al tocar. Sustituye a la intro CMYK (`IntroAnimation`, retirada). |
 | `<HeaderTitle />` | Buscador tipográfico de 4 estados (*default*, *placeholder*, *filling*, *filled*) con animación de ancho en píxeles medidos y emisión del evento `mel-search`. |
+| `<HojaCifras />` | Lista de nombres de cada cifra de la portada (D-403): desplegable desde `lg`, hoja inferior por debajo. No calcula nada: lee `window.__melCifras`, que rellena `filterArchives()` con el mismo recuento que las cifras. Un evento abre su ficha; lo demás filtra **solo por ese nombre y en su categoría**, y se comparte con `?search=Galo&en=artistas` (o `disenadores`, `promotores`). Los nombres de la ficha y de la Lista filtran igual. |
 | `<TimeSlider />` | Selector de rango de años (el rango sale de los datos, `rangoDeAnios()`; 2000–2026 el 04/12/2026) con dos tiradores arrastrables. Los eventos de ventana se gestionan con `AbortController` para una desvinculación limpia. |
 | `<ToggleSelector />` | Selector de vistas (*Galería / Mapa / Lista*) con indicador deslizante mediante `transform`. |
 | `<SideMenu />` | Menú lateral deslizable con selector de tema, disparo de la intro y enlaces de navegación. |
@@ -288,15 +289,11 @@ su `href`, para no dejar enlaces obsoletos vivos debajo.
 
 ### El panel del mapa se cierra distinto según su forma
 
-- **Como panel lateral (`lg+`) no hay X**: su fila se oculta entera para ganar
-  altura. Se cierra pulsando el **nombre/dirección** del local
-  (`#side-panel-header-toggle`) o **volviendo a pulsar su marcador** en el mapa;
-  ambos pasan por el mismo manejador que la X (limpia `?location=` y devuelve el
-  marcador a reposo). Pulsar el marcador de OTRO local cambia de local, no
-  cierra. Se probó además arrastrar el panel hacia la derecha (desde la cabecera
-  y desde una franja en el borde izquierdo): daba problemas y se retiró.
-- **Como bottom sheet (`<lg`) se mantiene la X**, más el dim y el tirador de
-  arrastre. Ahí la cabecera es texto inerte.
+- **Como panel lateral (`lg+`)**: con la X (D-361) o **volviendo a pulsar su marcador** en el mapa. El nombre y la
+  dirección no cierran (D-377). Pulsar el marcador de OTRO local cambia de local, no cierra. Lo de dentro conserva su
+  ancho y la caja lo recorta, para que los textos no cambien de renglón (D-405).
+- **Como bottom sheet (`<lg`)** no hay X: se cierra tocando la cabecera o el dim, o arrastrando hacia abajo.
+- Todo pasa por el mismo manejador (`_melClosePanelHandler`), que limpia `?location=` y devuelve el marcador a reposo.
 
 ### El panel del mapa va aparte: siempre cronológico
 
@@ -366,6 +363,9 @@ parámetros incluidos, o la precarga no sirve.
 | --- | --- | --- |
 | `mel-search` | `HeaderTitle` → `index.astro` | Notifica cambios en el término de búsqueda |
 | `mel-set-search` | Celdas de tabla / Tags → `HeaderTitle` | Fija un texto de búsqueda desde una etiqueta o celda |
+| `mel-filtrar-nombre` | `HojaCifras`, celdas de la Lista → `index.astro` | Filtra por un nombre exacto en su categoría (`{ nombre, categoria }`) |
+| `mel-abrir-evento` | `HojaCifras` → `index.astro` | Abre la ficha de un evento desde la lista de Eventos |
+| `mel-cerrar-hoja` | `index.astro` → `HojaCifras` | Cierra la lista al cambiar de vista o abrir el panel del local |
 | `mel-switch-view` | `SideMenu` → `ToggleSelector` | Cambia la vista activa (Galería/Mapa/Lista) |
 | `mel-open-lightbox` | Marcadores del Mapa → Lightbox | Abre el visor de imagen desde un punto del mapa |
 | `mel-color-scheme-change` | `SideMenu` → Google Maps | Reconstruye los estilos del mapa claro/oscuro |
