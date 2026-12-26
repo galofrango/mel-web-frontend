@@ -7,6 +7,10 @@
  * Con `apilada` (portada), desde `md` —donde el menú pasa de icono a palabra— cada
  * cifra va encima de su nombre, en cuatro columnas iguales (Figma 1759:121530).
  *
+ * En la portada del móvil cada cifra lleva 16 de aire arriba y abajo de zona de
+ * toque; la fila lo compensa con margen negativo (index.astro). Por arriba solo
+ * cuentan 4: ahí recorta #home-toolbar.
+ *
  * Una cifra a cero se esconde solo en la fila de una línea (el panel del local,
  * D-369). En la portada (`apilada`) se ven siempre, también a cero: es la cabecera
  * de todo el archivo y al buscar algo sin resultados no debe quedarse vacía.
@@ -14,6 +18,8 @@
  * Números de ancho fijo (los lleva el estilo OVERLINE; Space Grotesk los trae): al
  * filtrar, la cifra solo cambia de ancho cuando gana o pierde un dígito.
  * El nombre, en OVERLINE Regular en una línea y en negrita en la vertical (D-370).
+ *
+ * En la portada son botones: abren la lista con sus nombres (HojaCifras.astro, D-403).
  *
  * El nombre va en singular con el 1. Al cambiar la cifra en el navegador lo hace
  * `ponerCifra()` (index.astro), con los dos nombres que viajan en `data-uno` y
@@ -38,17 +44,20 @@ const { id, valores = {}, apilada = false, class: className = '' } = Astro.props
 <div id={id} class={`flex items-center gap-12 overflow-x-auto overflow-y-hidden touch-pan-x no-scrollbar ${apilada ? 'md:grid md:grid-cols-4' : ''} ${className}`}>
   {Object.entries(NOMBRES).map(([categoria, [uno, varios]]) => {
     const n = valores[categoria] ?? 0;
+    const boton = apilada;
+    const Tag = boton ? 'button' : 'p';
     return (
-      <p
-        class={`cifra relative m-0 flex gap-mel-8 shrink-0 whitespace-nowrap select-text ${apilada ? 'md:flex-col md:gap-mel-4' : ''}`}
+      <Tag
+        class={`cifra relative m-0 flex gap-mel-8 shrink-0 whitespace-nowrap ${boton ? 'text-left cursor-pointer justify-self-start' : 'select-text'} ${apilada ? 'max-md:py-4 max-md:[--aire:16px] md:flex-col md:gap-mel-4' : ''}`}
         data-category={categoria}
         data-uno={uno}
         data-varios={varios}
         hidden={!apilada && n === 0}
+        {...(boton ? { type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', disabled: n === 0 } : {})}
       >
         <span class={`cifra-valor typo-overline-bold text-mel-text-default ${apilada ? 'md:typo-body-bold' : ''}`}>{n}</span>
         <span class="cifra-nombre typo-overline-bold text-mel-text-soft-brown">{n === 1 ? uno : varios}</span>
-      </p>
+      </Tag>
     );
   })}
 </div>
@@ -58,9 +67,14 @@ const { id, valores = {}, apilada = false, class: className = '' } = Astro.props
   .cifra:not([hidden]) ~ .cifra::before {
     content: '';
     position: absolute;
-    inset-block: 0;
+    inset-block: var(--aire, 0);
     left: -24px;
     width: 1px;
     background: var(--mel-border-default);
+  }
+  button.cifra:disabled { cursor: default; }
+  button.cifra[aria-expanded="true"] span { color: var(--mel-text-red); }
+  @media (hover: hover) {
+    button.cifra:enabled:hover span { color: var(--mel-text-red-hover); }
   }
 </style>

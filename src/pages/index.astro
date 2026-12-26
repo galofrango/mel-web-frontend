@@ -11,6 +11,7 @@ import FlyerCard from '../components/FlyerCard.astro';
 import IconButton from '../components/IconButton.astro';
 import IntroLogo from '../components/IntroLogo.astro';
 import BottomSheetHeader from '../components/BottomSheetHeader.astro';
+import HojaCifras from '../components/HojaCifras.astro';
 import EmptyState from '../components/EmptyState.astro';
 import { fetchEvents, rangoDeAnios, extractDriveImage, srcSetDrive, formatFechaDMY } from '../lib/mel';
 import flyerTecnico from '../data/flyer_tecnico.json';
@@ -227,7 +228,7 @@ const cifras = {
           id="home-highlights-tags"
           valores={cifras}
           apilada
-          class="flex-none -mx-6 px-6 w-[calc(100%+48px)] sm:-mx-12 sm:px-12 sm:w-[calc(100%+96px)] md:mx-0 md:px-0 md:w-full min-[77.5rem]:flex-1 min-[77.5rem]:min-w-0"
+          class="flex-none max-md:-my-4 -mx-6 px-6 w-[calc(100%+48px)] sm:-mx-12 sm:px-12 sm:w-[calc(100%+96px)] md:mx-0 md:px-0 md:w-full min-[77.5rem]:flex-1 min-[77.5rem]:min-w-0"
         />
 
         <!-- 4 de 12 columnas al compartir fila (D-026). -->
@@ -493,7 +494,7 @@ const cifras = {
         <!-- Side Panel / Place Events Panel -->
         <div
           id="map-side-panel"
-          class="w-0 h-full bg-mel-surface-close border-l-0 border-mel-border-default flex flex-col justify-start max-lg:z-[100] lg:z-20 overflow-hidden shrink-0 transition-all duration-300 relative"
+          class="w-0 h-full bg-mel-surface-close border-l-0 border-mel-border-default flex flex-col justify-start max-lg:z-[100] lg:z-20 overflow-hidden shrink-0 relative"
           style="opacity: 1;"
           data-node-id="341:25563"
         >
@@ -547,11 +548,13 @@ const cifras = {
           <Cifras id="side-panel-tags-container" class="w-full shrink-0 px-6 sm:px-12 lg:px-6 py-mel-16" />
 
           <!-- Event List (Scrollable) -->
-          <div id="side-panel-event-list" class="flex-1 overflow-y-auto bg-mel-surface-close relative pt-mel-8 pb-8">
+          <div id="side-panel-event-list" class="barra-mel flex-1 overflow-y-auto bg-mel-surface-close relative pt-mel-8 pb-8">
             <!-- Dynamically populated -->
           </div>
         </div>
       </div>
+
+      <HojaCifras />
 
       <!-- 3. LIST VIEW. pt-0 en móvil y `md:pt-mel-16` desde tablet, igual que la
            galería y el mapa.
@@ -589,7 +592,7 @@ const cifras = {
           <div id="list-mobile-cards-items" class="-mt-4"></div>
           <div class="h-10 shrink-0"></div>
         </div>
-        <div id="list-table-wrapper" class="hidden min-[440px]:block overflow-x-auto w-full flex-1 overflow-y-auto [overflow-anchor:none]">
+        <div id="list-table-wrapper" class="barra-mel hidden min-[440px]:block overflow-x-auto w-full flex-1 overflow-y-auto [overflow-anchor:none]">
           <table class="w-full text-left text-sm border-collapse border-t border-b border-mel-border-default min-w-[816px]" style="table-layout:fixed;">
             <!-- Evento gets 2 "shares" of the space, Lugar/Localidad/Organiza/Diseño get 1 share
                  each (6 shares total), Fecha gets just enough for a date. calc() inside <col>
@@ -1642,6 +1645,8 @@ const cifras = {
      (72px). Así el panel se estrecha/ensancha con la pantalla en vez de un
      393px fijo que ahogaba el mapa. */
   @media (min-width: 1024px) {
+    /* La curva de los viajes (D-392); la opacidad es el fundido al cambiar de local. */
+    #map-side-panel { transition: width 500ms var(--mel-curva-viaje), box-shadow 500ms var(--mel-curva-viaje), opacity 300ms; }
     #map-side-panel.side-panel-open {
       width: max(320px, calc((100% - 264px) / 3 + 72px));
       /* Sin borde y con la sombra de superficie de Figma (D-361). */
@@ -1678,7 +1683,7 @@ const cifras = {
       box-shadow: none !important;
       clip-path: polygon(0 0, calc(100% - 40px) 0, 100% 40px, 100% 100%, 0 100%);
       transform: translate3d(0, 100%, 0);
-      transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+      transition: transform 0.5s var(--mel-curva-viaje);
     }
     #map-side-panel.side-panel-open {
       transform: translate3d(0, 0, 0);
@@ -1686,6 +1691,9 @@ const cifras = {
     #map-side-panel.side-panel-dragging {
       transition: none;
     }
+    /* Soltado con el dedo ya va lanzado: la curva de los viajes arranca parada y se
+       notaba como un rebote. */
+    #map-side-panel.soltado { transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1); }
     /* Cerrado: sin color y oculto, pero solo cuando acaba de desvanecerse (el
        color y la visibilidad cambian con 500 ms de retraso, lo que dura el
        fundido). Abierto: color y visibilidad al instante. La barra de Safari
@@ -1694,14 +1702,14 @@ const cifras = {
     #map-side-panel-backdrop {
       background-color: transparent;
       visibility: hidden;
-      transition: opacity 0.5s, background-color 0s linear 0.5s, visibility 0s linear 0.5s;
+      transition: opacity 0.5s var(--mel-curva-viaje), background-color 0s linear 0.5s, visibility 0s linear 0.5s;
     }
     #map-side-panel-backdrop.side-panel-open {
       opacity: 1;
       pointer-events: auto;
       background-color: var(--mel-dim);
       visibility: visible;
-      transition: opacity 0.5s;
+      transition: opacity 0.5s var(--mel-curva-viaje);
     }
   }
 </style>
@@ -2006,7 +2014,7 @@ const cifras = {
       const esCentinela = CENTINELAS_SIN_DATO.includes(nombre.toLowerCase());
       return esCentinela
         ? escHtml(nombre)
-        : `<span class="search-cell-link relative inline-block align-top pb-[3px] -mb-[3px]" data-search="${escHtml(nombre)}">${escHtml(nombre)}<span class="table-link-underline"></span></span>`;
+        : `<span class="search-cell-link relative inline-block align-top pb-[3px] -mb-[3px]" data-search="${escHtml(nombre)}" data-categoria="Promotores">${escHtml(nombre)}<span class="table-link-underline"></span></span>`;
     });
     return `<span class="marquee-inner">${partes.join(', ')}</span>`;
   }
@@ -2679,6 +2687,7 @@ const cifras = {
     const enUso = () => sinMovimiento()
       || ['placeholder', 'filling'].includes(document.getElementById('search-box-container')?.dataset.state)
       || !!document.getElementById('slider-track-wrapper')?.classList.contains('dragging')
+      || !!document.getElementById('hoja-cifras')?.classList.contains('abierta')
       || franjas.some(f => f.querySelector(':focus-visible'));
     cajas.forEach(v => {
       let cuenta = 0;
@@ -2768,7 +2777,7 @@ const cifras = {
       }
     }
     const vacia = !sitio.montadas.size;
-    const clave = `${normalizarParaBuscar(searchQuery)}|${items.length}`;
+    const clave = `${normalizarParaBuscar(searchQuery)}|${exacto?.categoria || ''}|${items.length}`;
     const otros = clave !== sitio.clave;
     const antes = sitio.rango;
     sitio.items = items;
@@ -3070,7 +3079,7 @@ const cifras = {
       <td class="border-l border-r border-mel-border-default bg-mel-surface-close px-4 py-2 typo-body-medium text-mel-text-subtle marquee-cell min-w-[136px]">
         ${(() => { const sd = celdaSinDato(item.disenador); return sd
           ? `<a href="${AYUDA_HREF}" class="marquee-inner search-cell-link cell-ayuda">${AYUDA_TEXTO}<span class="table-link-underline"></span></a>`
-          : `<span class="marquee-inner search-cell-link" data-search="${escHtml(item.disenador)}">${escHtml(item.disenador)}<span class="table-link-underline"></span></span>`; })()}
+          : `<span class="marquee-inner search-cell-link" data-search="${escHtml(item.disenador)}" data-categoria="Diseñadores">${escHtml(item.disenador)}<span class="table-link-underline"></span></span>`; })()}
       </td>
     `;
     return tr;
@@ -3862,7 +3871,8 @@ const cifras = {
     if (location) {
       params.set('location', location);
     } else if (search) {
-      params.set('search', search);
+      params.set('search', exacto ? exacto.nombre : search);
+      if (exacto) params.set('en', EN_DE_CIFRA[exacto.categoria]);
     }
     return `/event/${idMel}?${params.toString()}`;
   }
@@ -4567,6 +4577,7 @@ void main() {
     // Solo el panel del local esconde las cifras a cero; la portada las enseña
     // siempre (D-369, ver Cifras.astro).
     cifra.hidden = n === 0 && filaId === 'side-panel-tags-container';
+    if (cifra.tagName === 'BUTTON') cifra.disabled = n === 0;
     const valor = cifra.querySelector('.cifra-valor');
     animateValue(valor, rodar ? parseInt(valor.textContent) || 0 : n, n, 200);
     cifra.querySelector('.cifra-nombre').textContent = n === 1 ? cifra.dataset.uno : cifra.dataset.varios;
@@ -4596,14 +4607,57 @@ void main() {
       .trim();
   }
 
+  // Un nombre pulsado en la lista de su cifra (D-403) filtra solo por ese nombre y en
+  // su categoría: «Galo» el artista no trae los carteles de Galo el diseñador. Vale
+  // mientras el buscador diga ese nombre. Viaja en la dirección (`?search=Galo&en=artistas`),
+  // así que lo llevan el enlace compartido y la ida y vuelta de una ficha.
+  let exacto = null;   // { nombre, categoria }
+  const EN_DE_CIFRA = { 'Artistas': 'artistas', 'Diseñadores': 'disenadores', 'Promotores': 'promotores' };
+  function leerExactoDeLaUrl() {
+    const q = new URLSearchParams(location.search), nombre = (q.get('search') || '').trim();
+    const categoria = Object.keys(EN_DE_CIFRA).find(c => EN_DE_CIFRA[c] === q.get('en'));
+    exacto = nombre && categoria ? { nombre, categoria } : null;
+  }
+  function escribirBusquedaEnUrl() {
+    try {
+      const url = new URL(window.location.href);
+      if (searchQuery) url.searchParams.set('search', exacto ? exacto.nombre : searchQuery);
+      else url.searchParams.delete('search');
+      if (searchQuery && exacto) url.searchParams.set('en', EN_DE_CIFRA[exacto.categoria]);
+      else url.searchParams.delete('en');
+      window.history.replaceState({}, '', url.toString());
+    } catch (err) {
+      console.warn("Unable to update URL query params", err);
+    }
+  }
+  const CAMPO_DE_CIFRA = { 'Artistas': 'artistas', 'Diseñadores': 'disenador', 'Promotores': 'organiza' };
+
   function coincideConLaBusqueda(item, consulta) {
     if (!consulta) return true;
+    if (exacto && normalizarParaBuscar(exacto.nombre) === consulta) {
+      const valor = item[CAMPO_DE_CIFRA[exacto.categoria]] || '';
+      return (exacto.categoria === 'Diseñadores' ? [valor] : valor.split(/,+/))
+        .some(n => n.trim().toLowerCase() === exacto.nombre.toLowerCase());
+    }
     return normalizarParaBuscar(item.evento).includes(consulta)
       || normalizarParaBuscar(item.lugar).includes(consulta)
       || normalizarParaBuscar(item.localidad).includes(consulta)
       || normalizarParaBuscar(item.artistas).includes(consulta)
       || normalizarParaBuscar(item.organiza).includes(consulta)
       || normalizarParaBuscar(item.disenador).includes(consulta);
+  }
+
+  // La lista de la cifra Eventos: cada uno con su año, o con la fecha entera si ese
+  // nombre se repite en el mismo año (hay cinco «Complex Drums» de 2017).
+  function nombresDeEventos() {
+    const clave = (x) => `${x.evento.trim().toLowerCase()}|${getYear(x.fecha)}`;
+    const veces = new Map();
+    filtered.forEach(x => veces.set(clave(x), (veces.get(clave(x)) || 0) + 1));
+    return new Map(filtered.map(x => {
+      const dmy = formatFechaDMY(x.fecha);
+      return [x.idMel, { nombre: x.evento.trim(), id: x.idMel, fecha: dmy.split('/').reverse().join('-'),
+        n: veces.get(clave(x)) > 1 ? dmy : getYear(x.fecha) ?? 'sin fecha' }];
+    }));
   }
 
   // Filter Archives by Year & Search Query and Recalculate unique counts
@@ -4633,26 +4687,32 @@ void main() {
     } catch (e) {}
 
     // 1. Calculate dynamic statistics on the fly
-    const filteredArtists = new Set();
-    const filteredDesigners = new Set();
-    const filteredPromoters = new Set();
+    // Cada nombre con los eventos en los que sale, para la hoja de las cifras (D-403).
+    const filteredArtists = new Map();
+    const filteredDesigners = new Map();
+    const filteredPromoters = new Map();
+    const contar = (mapa, clave, nombre, item) => {
+      const r = mapa.get(clave) || { nombre, n: 0, ultimo: null };
+      if (r.ultimo !== item) { r.n++; r.ultimo = item; }   // dos veces en el mismo cartel cuenta una
+      mapa.set(clave, r);
+    };
     
     filtered.forEach(item => {
       if (item.artistas) {
         item.artistas.split(/,+/).forEach(a => {
           const cleanA = a.trim().toLowerCase();
-          if (cleanA && cleanA !== 'no detallados' && cleanA !== 'desconocido') filteredArtists.add(cleanA);
+          if (cleanA && cleanA !== 'no detallados' && cleanA !== 'desconocido') contar(filteredArtists, cleanA, a.trim(), item);
         });
       }
       if (item.organiza) {
         item.organiza.split(/,+/).forEach(p => {
           const cleanP = p.trim().toLowerCase();
-          if (cleanP && cleanP !== 'desconocido' && cleanP !== 'varios') filteredPromoters.add(cleanP);
+          if (cleanP && cleanP !== 'desconocido' && cleanP !== 'varios') contar(filteredPromoters, cleanP, p.trim(), item);
         });
       }
       if (item.disenador) {
         const cleanD = item.disenador.trim().toLowerCase();
-        if (cleanD && cleanD !== 'desconocido') filteredDesigners.add(cleanD);
+        if (cleanD && cleanD !== 'desconocido') contar(filteredDesigners, cleanD, item.disenador.trim(), item);
       }
     });
 
@@ -4664,6 +4724,16 @@ void main() {
     };
 
     for (const [categoria, n] of Object.entries(stats)) ponerCifra('home-highlights-tags', categoria, n, true);
+    window.__melCifras = {
+      nombres: { 'Eventos': nombresDeEventos(), 'Artistas': filteredArtists, 'Diseñadores': filteredDesigners, 'Promotores': filteredPromoters },
+      ambito: (uno) => {
+        const texto = exacto?.nombre || document.getElementById('search-active-input')?.value.trim() || searchQuery;
+        const anios = minYear <= ABSOLUTE_MIN_YEAR && maxYear >= ABSOLUTE_MAX_YEAR ? ''
+          : minYear === maxYear ? `en ${minYear}` : `de ${minYear} a ${maxYear}`;
+        return [searchQuery && `${uno ? 'relacionado' : 'relacionados'} con “${texto}”`, anios].filter(Boolean).join(' ') || 'en todo el archivo';
+      },
+    };
+    window.dispatchEvent(new CustomEvent('mel-cifras'));
 
     const performDOMUpdates = () => {
       const gridContainer = document.getElementById('gallery-grid');
@@ -4814,6 +4884,7 @@ void main() {
 
     // Cambiar de vista la enseña; volver de una ficha la deja como estaba (D-400).
     if (viewName === 'mapa' || !restaurandoVuelta()) esconderInterfaz(false);
+    window.dispatchEvent(new CustomEvent('mel-cerrar-hoja'));   // D-403
 
     // Antes de remedir: puede repintar la galería, ya visible.
     if (viewName === 'galería') galeriaACronologico();
@@ -5650,7 +5721,7 @@ void main() {
   function setSidePanelOpenState(open) {
     const sidePanel = document.getElementById('map-side-panel');
     const backdrop = document.getElementById('map-side-panel-backdrop');
-    if (open) syncSheetTop();
+    if (open) { sidePanel?.classList.remove('soltado'); syncSheetTop(); window.dispatchEvent(new CustomEvent('mel-cerrar-hoja')); }
     if (sidePanel) sidePanel.classList.toggle('side-panel-open', open);
     if (backdrop) backdrop.classList.toggle('side-panel-open', open);
   }
@@ -7343,17 +7414,9 @@ void main() {
       if (!(e.detail && e.detail.arranque) && e.detail.query.toLowerCase().trim() === busquedaAnterior) return;
       searchQuery = e.detail.query.toLowerCase().trim();
       _s.searchQuery = searchQuery;
-      try {
-        const url = new URL(window.location.href);
-        if (searchQuery) {
-          url.searchParams.set('search', searchQuery);
-        } else {
-          url.searchParams.delete('search');
-        }
-        window.history.replaceState({}, '', url.toString());
-      } catch (err) {
-        console.warn("Unable to update URL query params", err);
-      }
+      if (e.detail.arranque) leerExactoDeLaUrl();
+      if (exacto && exacto.nombre.toLowerCase() !== searchQuery) exacto = null;
+      escribirBusquedaEnUrl();
       // El buscador se anuncia también al arrancar, y ese anuncio llega en mitad
       // de una vuelta: por eso el reseteo entero tiene que pasar por el guard.
       reiniciarPosicion();
@@ -7364,6 +7427,19 @@ void main() {
       // el anuncio de arranque del buscador va marcado y no mueve la cámara.
       if (!(e.detail && e.detail.arranque) && searchQuery !== busquedaAnterior) programarEncuadreBusqueda();
 
+    }, { signal: wSig });
+
+    window.addEventListener('mel-filtrar-nombre', (e) => {
+      const { nombre } = e.detail;
+      exacto = e.detail;
+      window.dispatchEvent(new CustomEvent('mel-set-search', { detail: { query: nombre } }));
+      // Ya estaba escrito a mano: el buscador no cambia, pero el filtro sí.
+      if (nombre.toLowerCase() === searchQuery) { escribirBusquedaEnUrl(); reiniciarPosicion(); filterArchives(false); programarEncuadreBusqueda(); }
+    }, { signal: wSig });
+
+    window.addEventListener('mel-abrir-evento', (e) => {
+      const item = archives.find(x => x.idMel === e.detail);
+      if (item) abrirFicha(item);
     }, { signal: wSig });
 
     viewBtns.forEach(btn => {
@@ -7526,6 +7602,7 @@ void main() {
         // NO debe contar además como toque de cierre.
         if (Math.abs(dragCurrentY - dragStartY) > 6) window._melArrastroSheet = true;
         sidePanel.classList.remove('side-panel-dragging');
+        sidePanel.classList.toggle('soltado', dragCurrentY - dragStartY > 6);
         sidePanel.style.transform = '';
         const delta = Math.max(0, dragCurrentY - dragStartY);
         // Umbral de cierre: una cuarta parte del tirón habitual de un sheet.
@@ -7651,7 +7728,11 @@ void main() {
           const link = target.classList.contains('search-cell-link') ? target : target.closest('.search-cell-link');
           const query = link.getAttribute('data-search');
           if (query) {
-            window.dispatchEvent(new CustomEvent('mel-set-search', { detail: { query } }));
+            // Promotor y diseño, solo ese nombre (D-403); la localidad, búsqueda normal.
+            const categoria = link.dataset.categoria;
+            window.dispatchEvent(categoria
+              ? new CustomEvent('mel-filtrar-nombre', { detail: { categoria, nombre: query } })
+              : new CustomEvent('mel-set-search', { detail: { query } }));
           }
           return;
         }
@@ -7690,6 +7771,7 @@ void main() {
     const viewParam = loadParams.get('view');
     const searchParam = loadParams.get('search');
     const locationParam = loadParams.get('location');
+    leerExactoDeLaUrl();
 
     // Solo se sincroniza el ESTADO; el campo lo pinta su propio componente.
     // Aquí había además un `getElementById('search-input')` con su guard, y ese id
@@ -7707,6 +7789,7 @@ void main() {
     // el término puesto y las tarjetas recortadas, sin que se vea el gesto.
     let relatoBusqueda = null;
     try { relatoBusqueda = sessionStorage.getItem('mel-relato-busqueda'); } catch (e) {}
+    const exactoRelato = exacto;   // el arranque, con el buscador vacío, lo borra
 
     // Normalizada igual que la guarda el oyente de `mel-search` (minúsculas, sin
     // espacios a los lados): si no, `?search=Gabanna` contaba como búsqueda
@@ -7802,7 +7885,9 @@ void main() {
         // las tarjetas desaparecían de golpe en vez de despedirse como las de
         // cualquier otra búsqueda.
         cancelarVuelta();
-        window.dispatchEvent(new CustomEvent('mel-set-search', { detail: { query: relatoBusqueda } }));
+        window.dispatchEvent(exactoRelato
+          ? new CustomEvent('mel-filtrar-nombre', { detail: exactoRelato })
+          : new CustomEvent('mel-set-search', { detail: { query: relatoBusqueda } }));
       }, 320);
     }
   }

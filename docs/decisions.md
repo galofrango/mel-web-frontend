@@ -9320,8 +9320,9 @@ carteles; al subir unos píxeles, vuelve por encima.
   igual que los artistas, en los tres recuentos de `index.astro`: servidor, filtros y panel del local.
 - **Resultado**: de 24 a 26 promotores en todo el archivo.
 - **Artistas**: corregidas las grafías repetidas en 84 filas de la hoja y apuntadas como erratas en el
-  Glosario. De 443 a 413 artistas. «Dj» va sin punto (sustituye al «Dj. Pepo» de D-353).
-- **Alias**: el principal es Don Vilón («Vila aka Don Vilón») y Tas («Smal aka Tas»). Un «aka» sigue
+  Glosario. De 443 a 412 artistas. «Dj» va sin punto (sustituye al «Dj. Pepo» de D-353).
+- **Alias**: en «X aka Y», Y es el primer nombre que tuvo el artista y el principal del Glosario; X, uno
+  posterior. Así, «Tas aka Dj Smal» y «Don Vilón aka Vila». Un «aka» sigue
   contando como artista distinto; que la web lea el Glosario para sumarlos queda por decidir.
 - **Publicada** con la v1.29.1 (25/12/2026). Comprobado en Chromium y en el motor de Safari.
 
@@ -9337,3 +9338,45 @@ la interfaz no se escondía al bajar hasta sacar el ratón de la ventana y volve
 - **De paso**, las teclas pulsadas dentro de un campo ya no cuentan como gesto de scroll.
 - **La prueba no lo vio** porque fijaba la búsqueda por código; ahora escribe, baja y pulsa la X.
 - **Publicada** con la v1.29.2 (25/12/2026).
+
+## D-403 · Las cifras de la portada se abren: listas de eventos, artistas, diseñadores y promotores
+
+**Propietario** (25/12/2026): mucha gente cree que las cifras hacen algo. Boceto en Figma, «Highlights Info»
+(1856:90383).
+
+- **Qué hace**: al pulsar una cifra se abre la lista de sus nombres, con sus eventos
+  (`HojaCifras.astro`). Pulsar un nombre la cierra y pone ese nombre en el buscador.
+- **Forma**: hoja inferior bajo `lg`, como la del local. Desde `lg`, lista desplegable bajo su cifra (Figma
+  1869:96903), sin título ni letras. Se descartó el panel lateral: es el de los eventos de un lugar y confundía.
+- **Medidas de la lista**: como poco, su columna; de ancho, el nombre más largo; de alto, hasta la franja del
+  slider. Siempre alineada con su cifra: Promotores se sale del grid por la derecha antes que correrse.
+- **Apertura y cierre**: se despliega de arriba abajo y se recoge al revés, 360 ms con la curva de los viajes
+  (D-392). Es un recorte, no un `scale`, para no aplastar las letras. La búsqueda espera a que se vaya cerrando.
+- **Barra de scroll propia**, clase `.barra-mel` (Figma «Scroll Bar», 1879:29497): estas listas, el panel del local,
+  la tabla de la Lista y el modal del panel. 8 px; en táctil, 4 px dibujados por `Layout.astro`, porque el iPhone no
+  deja darle estilo a la suya. En Firefox, la del navegador con nuestros colores.
+- **Un solo nombre marcado**, el último que señala el ratón o el teclado (clase `marcado`, sin `:hover`).
+- **Ratón**: abre al quedarse quieto 150 ms (500 como mucho) y cierra a los 500 ms de salir. Yendo en diagonal
+  hacia la lista no se cierra ni salta a la cifra de al lado (triángulo de seguridad). El clic la deja fija.
+  Escribiendo en el buscador no se abre sola. Los valores, al principio del script. Fuentes: Floating UI y NN/G.
+- **Teclado**: flechas, Inicio, Fin, Intro y Escape. Las letras llevan al primer nombre que empieza así («dan»).
+- **La lista enseña lo que cuenta la cifra**: con una búsqueda o unos años puestos, solo esos nombres. Sale
+  del mismo recuento (`filterArchives`).
+- **Letras en la hoja**: con más de 40 nombres, título por letra; con menos, cada letra nueva empieza línea.
+- **Pulsar un nombre filtra solo por ese nombre y en su categoría**: Galo el artista da 2 eventos; escribir
+  «galo» sigue dando 50. Vale mientras el buscador diga ese nombre. Viaja en la dirección, así que se puede
+  compartir y aguanta la ida y vuelta de una ficha: `?search=Galo&en=artistas` (o `disenadores`, `promotores`).
+- **También desde la ficha y la Lista**: artistas, promotores y diseño filtran exacto (`&en=`). La localidad, no.
+- **Eventos** (26/12): cada uno con su año, o la fecha entera si el nombre se repite ese año. Pulsarlo
+  abre su ficha: filtrar por un solo evento no aportaba nada.
+- **Cabecera de la hoja** (Figma 1867:94773 y las tres de al lado): «26 Promotores» y debajo «en todo el archivo»,
+  «de 2003 a 2020», «relacionados con “galo”» o las dos cosas. Un solo año: «en 2010». Sin divisores entre letras.
+- **Los Dj, como en un índice**: «Pepo, Dj», en la P. Solo en estas listas; al filtrar se usa el nombre real.
+- **Truncado**: el nombre que no cabe hasta el borde de la ventana se corta con puntos; el número, nunca.
+- **Curva de los viajes** también en el panel del local (500 ms, lateral y hoja) y en esta hoja. Al soltar
+  una hoja con el dedo, no: esa curva arranca parada y se notaba como un rebote; sigue la de antes (`soltado`/`soltada`).
+- **Nombres en la hoja de cálculo** (26/12): «Eduardo Alegre» y «José Luis Manjón», siempre así: «E.Alegre» y
+  «J.L.Manjón» no son alias, sino otra forma de escribirlos, y pasan a erratas del Glosario. «Dj DYC» lleva siempre
+  «aka Dj Txetxu»; en los eventos anteriores, solo «Dj Txetxu».
+- **Comprobado** en Chromium y en el motor de Safari, a 390, 1024, 1280 y 1440 px.
+- **Publicada** con la v1.30.0 (26/12/2026).

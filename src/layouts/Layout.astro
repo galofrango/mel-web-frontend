@@ -648,6 +648,34 @@ const canonica = Astro.response.status === 404 ? null : new URL(Astro.url.pathna
         addEventListener('pageshow', limpiarPulsado);
       })();
     </script>
+    <script>
+      // La barra de scroll de `.barra-mel` en pantallas táctiles (D-403): el iPhone no
+      // deja darle estilo a la suya. Solo informa; se arrastra la lista, no la barra.
+      document.addEventListener('astro:page-load', () => {
+        if (!matchMedia('(pointer: coarse)').matches) return;
+        document.querySelectorAll<HTMLElement>('.barra-mel').forEach((zona) => {
+          if (zona.nextElementSibling?.classList.contains('barra-mel-tactil')) return;
+          const barra = document.createElement('div'), tirador = document.createElement('div');
+          barra.className = 'barra-mel-tactil';
+          barra.setAttribute('aria-hidden', 'true');
+          barra.append(tirador);
+          zona.after(barra);
+          const poner = () => {
+            const alto = zona.clientHeight, sobra = zona.scrollHeight - alto;
+            barra.style.display = sobra > 1 ? '' : 'none';
+            if (sobra <= 1) return;
+            const largo = Math.max(32, alto * alto / zona.scrollHeight);
+            barra.style.top = `${zona.offsetTop}px`;
+            barra.style.height = `${alto}px`;
+            tirador.style.height = `${largo}px`;
+            tirador.style.transform = `translateY(${(alto - largo) * Math.min(1, Math.max(0, zona.scrollTop / sobra))}px)`;
+          };
+          zona.addEventListener('scroll', poner, { passive: true });
+          new ResizeObserver(poner).observe(zona);
+          new MutationObserver(poner).observe(zona, { childList: true });
+        });
+      });
+    </script>
   </head>
   <body class="bg-mel-surface-close text-mel-text-default font-sans min-h-full flex flex-col selection:bg-mel-bg-tinted selection:text-white transition-colors duration-300">
     <slot />

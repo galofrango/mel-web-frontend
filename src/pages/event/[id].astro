@@ -180,6 +180,7 @@ const designerDisplay = getTagDisplay(eventData.designer);
 // (D-218) — igual que los artistas. Cada uno busca el suyo, no la cadena
 // completa: antes "Ravers 7.5, Colectivo X" era un único enlace que no
 // encontraba nada porque esa cadena literal no coincide con ningún evento.
+// `&en=`: solo ese nombre y en su categoría, como en las listas de la portada (D-403).
 const nombresPromotores = (eventData.organizer || '')
   .split(/,+/)
   .map(o => o.trim())
@@ -192,7 +193,7 @@ const PROMOTORES = sinPromotor
       // "Varios"/"No detallados" sueltos entre nombres reales se muestran
       // tal cual, sin enlace — igual que en cualquier otra tag (D-064).
       const esCentinela = CENTINELAS_SIN_DATO.includes(nombre.toLowerCase());
-      return { texto: nombre, href: esCentinela ? undefined : `/?search=${encodeURIComponent(nombre)}` };
+      return { texto: nombre, href: esCentinela ? undefined : `/?search=${encodeURIComponent(nombre)}&en=promotores` };
     });
 
 // Las tags se definen UNA vez y se pintan dos veces: la fila horizontal de
@@ -206,7 +207,7 @@ const TAGS_EVENTO = [
   // abrían nada o abrían OTRO punto con el mismo nombre.
   { label: 'Lugar',     display: locationDisplay,  buscar: tieneUbicacion(eventsList[eventIndex].coordenadas) ? `/?view=mapa&location=${encodeURIComponent(eventData.location)}` : null },
   { label: 'Localidad', display: localityDisplay,  buscar: `/?search=${encodeURIComponent(eventData.locality)}` },
-  { label: 'Diseño',    display: designerDisplay,  buscar: `/?search=${encodeURIComponent(eventData.designer)}` },
+  { label: 'Diseño',    display: designerDisplay,  buscar: `/?search=${encodeURIComponent(eventData.designer)}&en=disenadores` },
 ].map(t => ({
   label: t.label,
   count: t.display.text,
@@ -251,7 +252,7 @@ const ARTISTAS = (nombresArtistas.length ? nombresArtistas : ['']).map(nombre =>
   const sinDato = !nombre || CENTINELAS_SIN_DATO.includes(nombre.toLowerCase());
   return {
     texto: sinDato ? AYUDA_TEXTO : nombre,
-    href: sinDato ? AYUDA_HREF : `/?search=${encodeURIComponent(nombre)}`,
+    href: sinDato ? AYUDA_HREF : `/?search=${encodeURIComponent(nombre)}&en=artistas`,
     ariaLabel: sinDato ? `${AYUDA_TEXTO} Faltan los artistas` : undefined,
     // En rojo como todos los «¿Nos ayudas?» (D-217, D-378).
     sinDato,
@@ -915,6 +916,7 @@ import Icon from '../../components/Icon.astro';
     const activeView = urlParams.get('view') || 'galería';
     const activeSearch = urlParams.get('search') || '';
     const activeLocation = urlParams.get('location') || '';
+    const activeEn = urlParams.get('en') || '';   // el nombre exacto de una cifra (D-403)
 
     // Append search/location/view queries to close button so it returns with filters and state preserved
     const closeBtn = document.getElementById('detail-close-btn');
@@ -922,6 +924,7 @@ import Icon from '../../components/Icon.astro';
       const returnParams = new URLSearchParams();
       if (activeView) returnParams.set('view', activeView);
       if (activeSearch) returnParams.set('search', activeSearch);
+      if (activeEn) returnParams.set('en', activeEn);
       if (activeLocation) returnParams.set('location', activeLocation);
       closeBtn.href = `/?${returnParams.toString()}`;
       // Volviendo a un panel abierto (D-266). Hasta ahora esto forzaba RECARGA
@@ -1251,6 +1254,7 @@ import Icon from '../../components/Icon.astro';
     const returnNavParams = new URLSearchParams();
     if (activeView) returnNavParams.set('view', activeView);
     if (activeSearch) returnNavParams.set('search', activeSearch);
+    if (activeEn) returnNavParams.set('en', activeEn);
     if (activeLocation) returnNavParams.set('location', activeLocation);
     // `sort`/`dir` se arrastran de salto en salto: los pone index.astro al
     // entrar y sin esto se perdían en el primer Anterior/Siguiente, dejando al

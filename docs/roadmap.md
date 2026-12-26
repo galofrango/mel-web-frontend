@@ -97,6 +97,24 @@
 ## Ideas Pendientes (sin compromiso)
 
 - ~~**Que los marcadores no tapen el nombre de los pueblos en el mapa**~~ HECHO con la vía 1 (D-386, D-390).
+- **Locales en las cifras de la portada** (propietario, 25/12/2026): antes que los pueblos, que ya están en el
+  mapa. Con su lista, como artistas, diseñadores y promotores (D-403). Boceto de pueblos en Figma: 1868:69188.
+- **Lista: el final del scroll baja por debajo de la línea de la caja** (propietario, 26/12/2026): revisar los píxeles
+  de más del relleno para que la barra acabe donde acaba la caja.
+- **Hojas del móvil: rebote raro al tirar fuerte para cerrarlas** (propietario, 26/12/2026): venía de la curva nueva y
+  se quitó antes de publicar (D-403). Falta que lo confirme en su iPhone.
+- **Galería con más carteles que la cifra** (propietario, 26/12/2026): con Galo como artista, 2 eventos y muchos más
+  carteles a la vista. **Sin reproducir** en la versión compilada ni en la de pruebas, con recorridos al azar. Se
+  sospecha de estilos y código viejos en el servidor de pruebas; si vuelve a pasar en la web publicada, apuntar los pasos.
+- **¿Mostrar los akas?** (propietario, 26/12/2026): por decidir si la web enseña un solo nombre por artista y deja los
+  demás para el buscador, con el Glosario como fuente.
+- **Galería: buscar otra cosa desde una ficha, con una búsqueda ya puesta** (propietario, 26/12/2026: «se ve algo
+  raro por detrás»). Solo revisar. **Reproducido** en Chromium, 1280 px: buscar «fiv», abrir una ficha y pulsar su
+  diseñador. Al volver, la portada sale con el archivo entero (143 eventos, buscador vacío) mientras la ficha se
+  desvanece; a los ~0,4 s no queda ningún cartel a la vista y los del resultado entran poco a poco hasta ~1 s.
+  Es el «relato» de D-267, que arranca siempre sin filtrar. Idea: partir de la búsqueda que había, no del archivo entero.
+- **Distinguir a quién se busca, también al escribir y en las sugerencias** (propietario, 26/12/2026; más adelante):
+  Galo artista y Galo diseñador ya se distinguen al pulsar un nombre (D-403), pero no al teclearlo.
 - **Barrios con nuestra propia capa** (propietario, 23/12/2026; no es para ahora): como los pueblos (D-386), quitar los nombres de barrio de Google en los estilos del mapa y pintarlos nosotros con nuestra tipografía. Hoy se dejan los de Google. Falta de dónde sacar los barrios: la hoja no los lleva (columna `localidad` = pueblo o ciudad).
 - **Que la barra del navegador del móvil también se recoja al bajar** (propietario, 25/12/2026; para probar después de la pantalla completa): hoy se queda fija porque la que hace scroll es la caja de la galería y no la página. Para que se recoja tendría que hacer scroll la página entera; hay que ver cómo convive con la cabecera y el slider flotando (D-400).
 - **Los carteles muy bajitos, tapados en la galería apilada** (propietario, 25/12/2026): en el móvil, FIV IV sale prácticamente tapado por el cartel de debajo. Pensar una norma: los carteles por debajo de cierta altura guardan una distancia mínima mayor con el siguiente.

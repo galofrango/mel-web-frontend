@@ -871,19 +871,25 @@ button[aria-pressed='true'] { cursor: default; }
 .dia .chevron svg { transition: transform 200ms ease; }
 .dia[open] .chevron svg { transform: rotate(180deg); }
 
-/* --- Lista con scroll del modal (dev) ------------------------------------
-   La barra SIEMPRE a la vista: macOS la esconde hasta que mueves la rueda, y
-   con seis filas y media asomando la séptima no había forma de saber que se
-   podía seguir bajando salvo probando. `scrollbar-gutter: stable` reserva su
-   hueco para que la tabla no se desplace al aparecer.
-
-   Sin esquinas redondeadas — regla 5 del DS, sin excepción por ser un control
-   del navegador. */
-.modal-lista { scrollbar-gutter: stable; }
-.modal-lista::-webkit-scrollbar { width: 8px; }
-.modal-lista::-webkit-scrollbar-track { background: var(--mel-surface-mid); }
-.modal-lista::-webkit-scrollbar-thumb { background: var(--mel-bg-soft-brown); }
-.modal-lista::-webkit-scrollbar-thumb:hover { background: var(--mel-bg-tinted); }
+/* --- Barra de scroll propia (Figma «Scroll Bar», 1879:29497; D-403) ---------
+   Siempre a la vista: macOS la esconde hasta que mueves la rueda y no se sabe que
+   hay más. `scrollbar-gutter` reserva su hueco. En pantallas táctiles el navegador
+   no deja darle estilo (iPhone) o no la enseña: ahí la dibuja Layout.astro. */
+.barra-mel { scrollbar-gutter: stable; }
+#side-panel-event-list { scrollbar-gutter: auto; }   /* con pocos eventos no hay barra, y el hueco descuadraba */
+.barra-mel::-webkit-scrollbar { width: 8px; height: 8px; }
+.barra-mel::-webkit-scrollbar-track, .barra-mel::-webkit-scrollbar-corner { background: var(--mel-surface-mid); }
+.barra-mel::-webkit-scrollbar-thumb { background: var(--mel-bg-soft-brown); }
+.barra-mel::-webkit-scrollbar-thumb:hover { background: var(--mel-bg-tinted); }
+@supports not selector(::-webkit-scrollbar) {   /* Firefox */
+  .barra-mel { scrollbar-width: thin; scrollbar-color: var(--mel-bg-soft-brown) var(--mel-surface-mid); }
+}
+@media (pointer: coarse) {
+  .barra-mel { scrollbar-gutter: auto; scrollbar-width: none; }
+  .barra-mel::-webkit-scrollbar { display: none; }
+}
+.barra-mel-tactil { position: absolute; right: 0; width: 4px; background: var(--mel-surface-mid); pointer-events: none; }
+.barra-mel-tactil > div { background: var(--mel-bg-soft-brown); }
 
 /* --- Globo de notas del panel (dev) --------------------------------------
    Vive aquí y no en el `<style>` de PanelSeccion.astro por lo mismo que el

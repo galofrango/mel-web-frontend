@@ -1,0 +1,430 @@
+---
+/**
+ * Los nombres de cada cifra de la portada (D-403): eventos, artistas, diseñadores y
+ * promotores. Pulsar un evento abre su ficha; cualquier otro nombre filtra por él.
+ *
+ * Por debajo de `lg`, una hoja inferior como la del local (Figma 1867:94773). Desde
+ * `lg`, una lista desplegable pegada bajo su cifra (Figma 1869:96903), sin título ni
+ * letras: sale al dejar el ratón quieto encima, y el clic la deja fija.
+ *
+ * Los nombres los publica `filterArchives()` (index.astro) en `window.__melCifras`
+ * y avisa con `mel-cifras`: la lista enseña siempre lo mismo que cuenta la cifra.
+ */
+import BottomSheetHeader from './BottomSheetHeader.astro';
+---
+<div id="hoja-cifras-dim" class="lg:hidden fixed inset-0 mix-blend-multiply z-[99]" aria-hidden="true"></div>
+<div
+  id="hoja-cifras"
+  role="dialog"
+  aria-labelledby="hoja-cifras-titulo"
+  tabindex="-1"
+  class="max-lg:z-[100] lg:absolute lg:z-[31] bg-mel-surface-close overflow-hidden outline-none"
+>
+  <div class="h-full lg:h-auto lg:max-h-[inherit] relative flex flex-col lg:pt-mel-16">
+    <BottomSheetHeader class="lg:hidden" closeId="hoja-cifras-franja" />
+    <div class="flex flex-col gap-mel-8 pb-mel-16 px-6 sm:px-12 shrink-0 lg:sr-only">
+      <h2 id="hoja-cifras-titulo" class="typo-h2-bold text-mel-text-default"></h2>
+      <p id="hoja-cifras-subtitulo" class="typo-body-medium text-mel-text-soft-brown"></p>
+    </div>
+    <div id="hoja-cifras-lista" class="barra-mel flex-1 min-h-0 overflow-y-auto overscroll-contain px-6 sm:px-12 pb-mel-32 lg:px-6 lg:pb-mel-24"></div>
+  </div>
+</div>
+
+<style>
+  #hoja-cifras { visibility: hidden; }
+  #hoja-cifras.abierta { visibility: visible; }
+
+  /* El sitio, el ancho mínimo y el alto máximo los pone `colocar()`. La sombra acaba
+     justo donde empieza la franja del slider. Se despliega de arriba abajo con un
+     recorte y no con `scale`, que aplastaría las letras; los -8px dejan ver la sombra. */
+  @media (min-width: 1024px) {
+    #hoja-cifras {
+      width: max-content;
+      box-shadow: -8px 8px 0 var(--mel-shadow-surface);
+      clip-path: inset(0 0 100% -8px);
+      pointer-events: none;
+      transition: clip-path 360ms var(--mel-curva-viaje), visibility 0s linear 360ms;
+    }
+    #hoja-cifras.abierta {
+      clip-path: inset(0 0 -8px -8px);
+      pointer-events: auto;
+      transition: clip-path 360ms var(--mel-curva-viaje);
+    }
+    /* Lo que no cabe hasta el borde de la ventana se trunca; el número, nunca. */
+    #hoja-cifras-lista :global(.nombre) { display: flex; gap: 4px; width: 100%; white-space: nowrap; }
+    #hoja-cifras-lista :global(.texto) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  }
+
+  /* Los mismos valores que la hoja del local (#map-side-panel, index.astro). */
+  @media (max-width: 1023px) {
+    #hoja-cifras {
+      position: fixed;
+      inset: 40px 0 0 0;
+      clip-path: polygon(0 0, calc(100% - 40px) 0, 100% 40px, 100% 100%, 0 100%);
+      transform: translate3d(0, 100%, 0);
+      transition: transform 0.5s var(--mel-curva-viaje), visibility 0s linear 0.5s;
+    }
+    #hoja-cifras.abierta {
+      transform: none;
+      transition: transform 0.5s var(--mel-curva-viaje);
+    }
+    #hoja-cifras.arrastrando { transition: none; }
+    /* Soltada con el dedo ya va lanzada: la curva de los viajes arranca parada y se
+       notaba como un rebote. */
+    #hoja-cifras.soltada { transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1); }
+    /* Sin color cuando está cerrada, por la barra de Safari (D-340). */
+    #hoja-cifras-dim {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.5s var(--mel-curva-viaje), background-color 0s linear 0.5s, visibility 0s linear 0.5s;
+    }
+    #hoja-cifras-dim.abierta {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      background-color: var(--mel-dim);
+      transition: opacity 0.5s var(--mel-curva-viaje);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #hoja-cifras, #hoja-cifras.abierta, #hoja-cifras-dim, #hoja-cifras-dim.abierta { transition: none; }
+  }
+
+  /* La zona de toque llega hasta la del nombre de al lado (huecos de 16 y 4). */
+  #hoja-cifras-lista :global(.nombre) { position: relative; cursor: pointer; text-align: left; }
+  #hoja-cifras-lista :global(.nombre)::after { content: ''; position: absolute; inset: -2px -8px; }
+  @media (min-width: 1024px) {
+    #hoja-cifras-lista :global(.nombre)::after { inset: -2px -24px; }   /* la fila entera */
+    /* Un solo nombre marcado, venga del ratón o del teclado: por eso no hay `:hover`. */
+    #hoja-cifras-lista :global(.nombre:focus-visible) { outline: none; }
+    #hoja-cifras-lista :global(.nombre.marcado:not(:active)) { color: var(--mel-text-red-hover); }
+  }
+  #hoja-cifras-lista :global(.nombre:active) { color: var(--mel-text-red-pressed); }
+  @media (hover: hover) and (max-width: 1023px) {
+    #hoja-cifras-lista :global(.nombre:hover:not(:active)) { color: var(--mel-text-red-hover); }
+  }
+</style>
+
+<script>
+  // `n` son sus eventos; en un evento, su año (o la fecha, si se repite en el año).
+  type Nombre = { nombre: string; n: number | string; id?: string; fecha?: string };
+
+  // Como en un índice: «Dj Pepo» va en la P, escrito «Pepo, Dj».
+  const enIndice = (nombre: string) => nombre.replace(/(^| aka )Dj (.+?)(?= aka |$)/g, '$1$2, Dj');
+
+  // Por encima de este número, la lista lleva títulos de letra; por debajo, basta
+  // con que cada letra nueva empiece línea (Figma: Artistas frente a Promotores).
+  const CON_LETRAS = 40;
+  // El buscador se rellena cuando la lista ya se va cerrando, para que se vea.
+  const ESPERA_BUSQUEDA = 300;
+
+  // El ratón (ms). Valores de Floating UI (`restMs`, `resetMs`) y de NN/G
+  // («Timing Guidelines for Exposing Hidden Content»). Se afinan aquí.
+  const QUIETO = 150;        // quieto sobre la cifra, para abrir
+  const COMO_MUCHO = 500;    // o esto, si no se para
+  const CAMBIAR = 120;       // de una cifra a otra, con una lista ya abierta
+  const MARGEN_SALIDA = 500; // fuera, para cerrar
+  const ENTRE_LETRAS = 750;  // para que «d», «a», «n» cuente como «dan»
+
+  const inicial = (s: string) => {
+    const c = s.normalize('NFD')[0].toUpperCase();
+    return /[A-Z]/.test(c) ? c : '#';
+  };
+
+  function crear(tag: string, clase: string, texto = '') {
+    const el = document.createElement(tag);
+    el.className = clase;
+    el.textContent = texto;
+    return el;
+  }
+
+  function iniciar() {
+    const w = window as any;
+    w._melHojaCifras?.abort();
+    const hoja = document.getElementById('hoja-cifras');
+    const dim = document.getElementById('hoja-cifras-dim');
+    const lista = document.getElementById('hoja-cifras-lista');
+    const cifras = document.getElementById('home-highlights-tags');
+    if (!hoja || !dim || !lista || !cifras) return;
+    w._melHojaCifras = new AbortController();
+    const signal = w._melHojaCifras.signal;
+
+    let abierta: HTMLElement | null = null;   // la cifra pulsada
+
+    function pintar() {
+      const datos = w.__melCifras;
+      const categoria = abierta!.dataset.category!;
+      const nombres = ([...datos.nombres[categoria].values()] as Nombre[])
+        .map(x => ({ ...x, texto: x.id ? x.nombre : enIndice(x.nombre) }))
+        .sort((a, b) => a.texto.localeCompare(b.texto, 'es', { sensitivity: 'base', numeric: true })
+          || (a.fecha ?? '').localeCompare(b.fecha ?? ''));
+      const uno = nombres.length === 1, palabra = uno ? abierta!.dataset.uno! : abierta!.dataset.varios!;
+      document.getElementById('hoja-cifras-titulo')!.textContent = `${nombres.length} ${palabra[0].toUpperCase()}${palabra.slice(1)}`;
+      document.getElementById('hoja-cifras-subtitulo')!.textContent = datos.ambito(uno);
+
+      const grupos = new Map<string, typeof nombres>();
+      for (const x of nombres) {
+        const l = inicial(x.texto);
+        grupos.set(l, [...(grupos.get(l) ?? []), x]);
+      }
+      const conLetras = nombres.length > CON_LETRAS;
+      lista!.replaceChildren(...[...grupos].map(([letra, suyos]) => {
+        const grupo = crear('section', conLetras
+          ? 'flex flex-col gap-mel-8 pb-mel-24 lg:pb-1'
+          : 'pb-1');
+        if (conLetras) grupo.append(crear('h3', 'typo-h3-bold text-mel-text-default lg:hidden', letra));
+        const fila = crear('div', 'flex flex-wrap gap-x-4 gap-y-1 lg:flex-col');
+        for (const { nombre, texto, n, id } of suyos) {
+          const boton = crear('button', 'nombre typo-body-bold text-mel-text-subtle');
+          (boton as HTMLButtonElement).type = 'button';
+          boton.dataset.nombre = nombre;
+          if (id) boton.dataset.evento = id;
+          boton.append(crear('span', 'texto', texto), ' ', crear('span', 'typo-body-regular text-mel-text-soft-brown', `(${n})`));
+          fila.append(boton);
+        }
+        grupo.append(fila);
+        return grupo;
+      }));
+    }
+
+    const enOrdenador = window.matchMedia('(min-width: 1024px)');
+    let fija = false;   // abierta con un clic o con el teclado: no se va con el ratón
+
+    // Pegada bajo su cifra y alineada con ella, de separador a separador como poco y tan
+    // ancha como el nombre más largo: si hace falta, se sale del grid por la derecha.
+    function colocar() {
+      if (!enOrdenador.matches) { hoja!.removeAttribute('style'); return; }
+      const caja = hoja!.parentElement!.getBoundingClientRect();
+      const fila = cifras!.getBoundingClientRect(), cifra = abierta!.getBoundingClientRect();
+      Object.assign(hoja!.style, {
+        top: `${fila.bottom - caja.top}px`,
+        minWidth: `${(fila.width + 48) / cifras!.childElementCount}px`,
+        left: `${cifra.left - 24 - caja.left}px`,
+        maxWidth: `${document.documentElement.clientWidth - cifra.left + 24}px`,
+        maxHeight: `${caja.bottom - fila.bottom - 8}px`,
+        width: '',
+      });
+      // Safari no cuenta la barra de scroll en el ancho natural, y truncaba el nombre más largo.
+      if ([...lista!.querySelectorAll('.texto')].some(t => t.scrollWidth > t.clientWidth)) {
+        hoja!.style.width = `${hoja!.offsetWidth + 1 + lista!.offsetWidth - lista!.clientWidth}px`;
+      }
+    }
+
+    function poner(cifra: HTMLElement | null, fijar = false) {
+      const antes = abierta;
+      clearTimeout(reloj);
+      espera = null;
+      abierta = cifra;
+      fija = !!cifra && fijar;
+      antes?.setAttribute('aria-expanded', 'false');
+      if (cifra) {
+        // De una cifra a otra, la lista nueva se despliega desde cero.
+        if (enOrdenador.matches) {
+          hoja!.style.transition = 'none';
+          hoja!.classList.remove('abierta');
+          hoja!.getBoundingClientRect();
+          hoja!.style.transition = '';
+        }
+        cifra.setAttribute('aria-expanded', 'true');
+        pintar();
+        colocar();
+        lista!.scrollTop = 0;
+      }
+      hoja!.classList.toggle('abierta', !!cifra);
+      dim!.classList.toggle('abierta', !!cifra);
+      // Al salir con el ratón no se toca el foco: quien va con ratón no lo ha pedido.
+      if (cifra && fijar) hoja!.focus({ preventScroll: true });
+      else if (!cifra && hoja!.contains(document.activeElement)) antes?.focus({ preventScroll: true });
+    }
+    const cerrar = () => { if (abierta) { vetada = abierta; poner(null); } };
+
+    cifras.addEventListener('click', (e) => {
+      const cifra = (e.target as HTMLElement).closest<HTMLElement>('button.cifra');
+      if (!cifra || !w.__melCifras) return;
+      if (cifra === abierta && fija) { cerrar(); return; }
+      if (cifra === abierta) { olvidar(); fija = true; hoja.focus({ preventScroll: true }); }   // ya estaba, por el ratón
+      else poner(cifra, true);
+      if (e.detail === 0 && enOrdenador.matches) nombres()[0]?.focus();   // con el teclado
+    }, { signal });
+
+    lista.addEventListener('click', (e) => {
+      const { nombre, evento } = (e.target as HTMLElement).closest<HTMLElement>('.nombre')?.dataset ?? {};
+      if (!nombre || !abierta) return;
+      if (evento) { window.dispatchEvent(new CustomEvent('mel-abrir-evento', { detail: evento })); return; }
+      const categoria = abierta.dataset.category;
+      cerrar();
+      (document.activeElement as HTMLElement)?.blur();
+      setTimeout(() => {
+        if (!signal.aborted) window.dispatchEvent(new CustomEvent('mel-filtrar-nombre', { detail: { categoria, nombre } }));
+      }, ESPERA_BUSQUEDA);
+    }, { signal });
+
+    for (const id of ['hoja-cifras-dim', 'hoja-cifras-franja']) {
+      document.getElementById(id)?.addEventListener('click', cerrar, { signal });
+    }
+    const dentro = (t: EventTarget | null) => hoja.contains(t as Node) || cifras.contains(t as Node);
+    document.addEventListener('pointerdown', (e) => { if (enOrdenador.matches && !dentro(e.target)) cerrar(); }, { signal });
+    window.addEventListener('resize', () => { if (abierta && hoja.style.top) cerrar(); }, { signal });
+    enOrdenador.addEventListener('change', () => { cerrar(); hoja.removeAttribute('style'); }, { signal });
+
+    // ---- El ratón ------------------------------------------------------------
+    // Abrir pide pararse: cruzar las cifras camino de los carteles no abre nada.
+    // Con una abierta, ir hacia ella en diagonal la mantiene aunque se pise la cifra
+    // de al lado: mientras el puntero caiga en el triángulo que va de donde estaba a
+    // las dos esquinas de arriba de la lista, es que va hacia ella (el truco del menú
+    // de Amazon).
+    let reloj: ReturnType<typeof setTimeout> | undefined;
+    let espera: HTMLElement | 'fuera' | null = null;   // qué está esperando el reloj
+    let desde = 0;                                     // cuándo entró en la cifra
+    let vetada: HTMLElement | null = null;             // recién cerrada: no se reabre sin salir de ella
+    let rastro: { x: number; y: number; t: number }[] = [];
+
+    const escribiendo = () => ['placeholder', 'filling'].includes(document.getElementById('search-box-container')?.dataset.state ?? '');
+
+    function vaHaciaLaLista(x: number, y: number) {
+      const r = hoja!.getBoundingClientRect(), a = rastro[0];
+      if (!a || y >= r.top || y <= a.y) return false;
+      const k = (y - a.y) / (r.top - a.y);   // cuánto lleva bajado
+      return x >= a.x + (r.left - 40 - a.x) * k && x <= a.x + (r.right + 40 - a.x) * k;
+    }
+    function programar(que: HTMLElement | 'fuera', ms: number, reiniciar = false) {
+      if (espera === que && !reiniciar) return;
+      clearTimeout(reloj);
+      espera = que;
+      reloj = setTimeout(() => {
+        espera = null;
+        if (que === 'fuera') poner(null);
+        else if (!escribiendo()) poner(que);
+      }, ms);
+    }
+    const olvidar = () => { clearTimeout(reloj); espera = null; };
+
+    document.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse' || !enOrdenador.matches || fija || !w.__melCifras) return;
+      if (e.buttons) { if (!abierta) olvidar(); return; }   // arrastrando el slider o el mapa
+      const ahora = performance.now();
+      rastro = rastro.filter(p => ahora - p.t < 150);
+      const destino = e.target as HTMLElement;
+      const cifra = destino.closest?.<HTMLElement>('#home-highlights-tags button.cifra:enabled') ?? null;
+      if (cifra !== vetada) vetada = null;
+
+      if (!abierta) {
+        if (!cifra || vetada || escribiendo()) olvidar();
+        else {
+          if (espera !== cifra) desde = ahora;
+          programar(cifra, Math.max(0, Math.min(QUIETO, desde + COMO_MUCHO - ahora)), true);
+        }
+      } else if (cifra === abierta || hoja.contains(destino)) olvidar();
+      else if (vaHaciaLaLista(e.clientX, e.clientY)) programar(cifra ?? 'fuera', MARGEN_SALIDA, true);
+      else if (cifra) { if (espera !== cifra || !rastro.length) programar(cifra, CAMBIAR, true); }
+      else programar('fuera', MARGEN_SALIDA);
+      rastro.push({ x: e.clientX, y: e.clientY, t: ahora });
+    }, { passive: true, signal });
+    // El ratón sale de la ventana.
+    document.documentElement.addEventListener('mouseleave', () => {
+      if (!abierta) olvidar();
+      else if (!fija && enOrdenador.matches) programar('fuera', MARGEN_SALIDA);
+    }, { signal });
+
+    // ---- El nombre marcado ---------------------------------------------------
+    // Solo uno: el último que ha señalado el ratón o el teclado.
+    const marcar = (nombre: HTMLElement | null) => {
+      lista.querySelector('.marcado')?.classList.remove('marcado');
+      nombre?.classList.add('marcado');
+      const texto = nombre?.querySelector<HTMLElement>('.texto');   // entero, si está truncado
+      if (texto && texto.scrollWidth > texto.clientWidth + 1) nombre!.title = texto.textContent!;
+    };
+    lista.addEventListener('focusin', (e) => marcar(e.target as HTMLElement), { signal });
+    let raton = '';
+    lista.addEventListener('pointermove', (e) => {
+      // Al moverse la lista con el teclado, el navegador repite el puntero sin que se mueva.
+      if (e.pointerType !== 'mouse' || raton === (raton = `${e.clientX},${e.clientY}`)) return;
+      const nombre = (e.target as HTMLElement).closest<HTMLElement>('.nombre');
+      if (!nombre || nombre.classList.contains('marcado')) return;
+      // Si el foco ya estaba en un nombre, va con la marca: Intro abre el que se ve.
+      if (lista.contains(document.activeElement)) nombre.focus({ preventScroll: true });
+      else marcar(nombre);
+    }, { passive: true, signal });
+    lista.addEventListener('pointerleave', () => { if (!lista.contains(document.activeElement)) marcar(null); }, { signal });
+
+    // ---- El teclado ----------------------------------------------------------
+    // Flechas para moverse; las letras llevan al primer nombre que empieza así.
+    const plano = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const nombres = () => [...lista.querySelectorAll<HTMLElement>('.nombre')];
+    let tecleado = '', ultimaLetra = 0;
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).matches?.('input, textarea, select')) return;
+      if (!abierta) {
+        const cifra = (e.target as HTMLElement).closest?.<HTMLElement>('button.cifra');
+        if (e.key !== 'ArrowDown' || !cifra || !enOrdenador.matches) return;
+        e.preventDefault();
+        cifra.click();
+        return;
+      }
+      if (e.key === 'Escape') { e.preventDefault(); cerrar(); return; }
+      if (!enOrdenador.matches) return;
+      const todos = nombres(), en = todos.indexOf(lista.querySelector<HTMLElement>('.marcado')!);
+      let va: HTMLElement | undefined;
+      if (e.key === 'ArrowDown') va = todos[Math.min(en + 1, todos.length - 1)];
+      else if (e.key === 'ArrowUp') va = todos[Math.max(en - 1, 0)];
+      else if (e.key === 'Home') va = todos[0];
+      else if (e.key === 'End') va = todos[todos.length - 1];
+      else if (e.key.length === 1 && (e.key !== ' ' || (tecleado && performance.now() - ultimaLetra < ENTRE_LETRAS))) {
+        const ahora = performance.now(), letra = plano(e.key);
+        tecleado = ahora - ultimaLetra < ENTRE_LETRAS ? tecleado + letra : letra;
+        ultimaLetra = ahora;
+        // La misma letra repetida («ddd») va pasando por los que empiezan por ella.
+        const repetida = tecleado.length > 1 && [...tecleado].every(c => c === letra);
+        const suyos = todos.filter(b => plano(b.textContent!).startsWith(repetida ? letra : tecleado));
+        va = repetida ? suyos[(suyos.indexOf(todos[en]) + 1) % suyos.length] : suyos[0];
+        e.preventDefault();
+        // Al saltar por letra, el nombre queda arriba y se ven los que le siguen.
+        if (va) lista.scrollTop += va.getBoundingClientRect().top - lista.getBoundingClientRect().top;
+        va?.focus({ preventScroll: true });
+        return;
+      } else return;
+      e.preventDefault();
+      va?.focus({ preventScroll: true });
+      va?.scrollIntoView({ block: 'nearest' });
+    }, { signal });
+
+    // Cambiar de vista o abrir un local del mapa: el panel ocuparía el mismo sitio.
+    window.addEventListener('mel-cerrar-hoja', cerrar, { signal });
+    // La lista sigue a la cifra si cambia con ella abierta.
+    window.addEventListener('mel-cifras', () => {
+      if (!abierta) return;
+      if (w.__melCifras.nombres[abierta.dataset.category!].size) { pintar(); colocar(); }
+      else cerrar();
+    }, { signal });
+
+    // Arrastrar hacia abajo la cierra, desde cualquier punto. Sobre la lista, solo
+    // cuando ya no queda nada que subir.
+    let inicio: number | null = null, delta = 0;
+    hoja.addEventListener('touchstart', (e) => {
+      if (enOrdenador.matches || e.touches.length > 1) return;
+      inicio = e.touches[0].clientY;
+      delta = 0;
+    }, { passive: true, signal });
+    hoja.addEventListener('touchmove', (e) => {
+      if (inicio === null) return;
+      const y = e.touches[0].clientY;
+      if (lista.contains(e.target as Node) && lista.scrollTop > 0) inicio = y;
+      delta = Math.max(0, y - inicio);
+      hoja.classList.toggle('arrastrando', delta > 0);
+      hoja.style.transform = delta ? `translate3d(0, ${delta}px, 0)` : '';
+    }, { passive: true, signal });
+    const soltar = () => {
+      if (inicio === null) return;
+      inicio = null;
+      hoja.classList.remove('arrastrando');
+      hoja.classList.toggle('soltada', delta > 0);
+      hoja.style.transform = '';
+      if (delta > 120) cerrar();
+    };
+    hoja.addEventListener('touchend', soltar, { signal });
+    hoja.addEventListener('touchcancel', soltar, { signal });
+  }
+
+  document.addEventListener('astro:page-load', iniciar);
+</script>

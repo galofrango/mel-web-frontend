@@ -469,6 +469,7 @@ const FRASE_QUIETA = 'en la memoria';
     function limpiarSearchDeLaUrl() {
       const url = new URL(window.location.href);
       url.searchParams.delete('search');
+      url.searchParams.delete('en');
       url.searchParams.delete('view');
       window.history.replaceState({}, '', url.toString());
     }
