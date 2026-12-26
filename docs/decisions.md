@@ -9353,7 +9353,7 @@ la interfaz no se escondía al bajar hasta sacar el ratón de la ventana y volve
 - **Apertura y cierre**: se despliega de arriba abajo y se recoge al revés, 360 ms con la curva de los viajes
   (D-392). Es un recorte, no un `scale`, para no aplastar las letras. La búsqueda espera a que se vaya cerrando.
 - **Barra de scroll propia**, clase `.barra-mel` (Figma «Scroll Bar», 1879:29497): estas listas, el panel del local,
-  la tabla de la Lista y el modal del panel. 8 px; en táctil, 4 px dibujados por `Layout.astro`, porque el iPhone no
+  la tabla de la Lista y el modal del panel. 8 px en todas partes; en táctil la dibuja `Layout.astro` (nació de 4 px y al propietario le supo a poco), porque el iPhone no
   deja darle estilo a la suya. En Firefox, la del navegador con nuestros colores.
 - **Un solo nombre marcado**, el último que señala el ratón o el teclado (clase `marcado`, sin `:hover`).
 - **Ratón**: abre al quedarse quieto 150 ms (500 como mucho) y cierra a los 500 ms de salir. Yendo en diagonal

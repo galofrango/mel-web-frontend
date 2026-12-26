@@ -888,7 +888,7 @@ button[aria-pressed='true'] { cursor: default; }
   .barra-mel { scrollbar-gutter: auto; scrollbar-width: none; }
   .barra-mel::-webkit-scrollbar { display: none; }
 }
-.barra-mel-tactil { position: absolute; right: 0; width: 4px; background: var(--mel-surface-mid); pointer-events: none; }
+.barra-mel-tactil { position: absolute; right: 0; width: 8px; background: var(--mel-surface-mid); pointer-events: none; }
 .barra-mel-tactil > div { background: var(--mel-bg-soft-brown); }
 
 /* --- Globo de notas del panel (dev) --------------------------------------

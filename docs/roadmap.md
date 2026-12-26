@@ -101,6 +101,8 @@
   mapa. Con su lista, como artistas, diseñadores y promotores (D-403). Boceto de pueblos en Figma: 1868:69188.
 - **Lista: el final del scroll baja por debajo de la línea de la caja** (propietario, 26/12/2026): revisar los píxeles
   de más del relleno para que la barra acabe donde acaba la caja.
+- **Barra de scroll: repasar los colores** (propietario, 26/12/2026; pidió que se le recuerde).
+  Hoy, carril Surface/Mid y tirador Soft Brown (Tinted con el ratón encima).
 - **Hojas del móvil: rebote raro al tirar fuerte para cerrarlas** (propietario, 26/12/2026): venía de la curva nueva y
   se quitó antes de publicar (D-403). Falta que lo confirme en su iPhone.
 - **Galería con más carteles que la cifra** (propietario, 26/12/2026): con Galo como artista, 2 eventos y muchos más
